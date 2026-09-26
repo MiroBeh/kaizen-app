@@ -83,3 +83,88 @@ The app uses a three-tab bottom navigation:
 - Weight trend: 7-day averages or raw values (see proposal above)?
 - Photo check-ins: fixed poses (front/side/back) or free-form?
 - Reminder notification for regular check-ins (e.g. weekly)?
+
+---
+
+# Prototype
+
+A SwiftUI prototype of all three tabs, built to the design in `Design.html`. Open
+`Kaizen.xcodeproj` and run.
+
+## Running it
+
+Select your team under **Signing & Capabilities** and add the **HealthKit**
+capability (the entitlement file is already in place). Without a team the app
+still builds and runs — it just reports `HEALTH · NOT LINKED` and falls back to
+manual weight entry.
+
+On first launch the app seeds ~120 days of sample weights and four check-ins so
+there is something to look at. All of it comes from one curve in
+`SampleData.weight(daysAgo:withNoise:)`, so the sparkline, the trend deltas and
+the weights next to each photo agree with each other.
+
+Debug launch arguments (`Product ▸ Scheme ▸ Edit Scheme ▸ Arguments`):
+
+| Argument | Effect |
+|---|---|
+| `-startTab plan` | Opens straight to a tab (`stats`, `plan`, `progress`) |
+| `-openCompare` | Opens Compare on the oldest and newest check-ins |
+| `-openEditor` | Opens the new-check-in sheet |
+| `-resetData` | Wipes the store and re-seeds the sample content |
+
+## Layout
+
+```
+Kaizen/
+  App/          KaizenApp, RootView (tab shell + first-launch bootstrap)
+  Design/       HUD tokens, panels, readouts, controls, sparkline, tab bar
+  Models/       PlanTargets, WeightEntry, CheckIn, ProgressPhoto (SwiftData)
+  Services/     WeightTrend, HealthKitService, PhotoStore
+  Features/     Stats, Plan, Progress
+  Support/      Sample data, placeholder photos, launch options
+```
+
+The design system lives entirely in `Design/`. `HUD` holds the palette and
+metrics, and the `Text` extensions in `HUDTheme.swift` carry the tracking values
+from the spec, so a screen never hard-codes a colour or a letter-spacing.
+
+## Decisions taken on the open questions
+
+These were open in the spec; the prototype picks one so it can be built, and each
+is easy to revisit.
+
+- **Units:** kg only. A `lb` toggle would touch every readout, so it is worth
+  doing deliberately rather than as a prototype flag.
+- **Weight trend:** 7-day averages, as proposed. `WeightTrend` compares week 0 to
+  week 1, week 1 to week 2, and week 0 to a window 23–30 days back. The
+  sparkline is a centred 7-day rolling mean, with gaps carried forward so the
+  line stays continuous. The Stats screen says so under the deltas.
+- **Poses:** fixed — front, side, back. Compare switches both sides at once, so
+  a comparison is always like-for-like. A check-in may have any subset; Compare
+  says which side is missing a pose rather than silently showing a placeholder.
+- **Reminders:** not built. Nothing in the model blocks it.
+
+## What is real and what is not
+
+Real: SwiftData persistence, the trend maths, photo capture and sandbox storage,
+plan editing with a draft/save cycle, and the HealthKit import path.
+
+Stubbed: seeded check-ins use a rendered silhouette instead of a photograph.
+They are written through `PhotoStore` as ordinary JPEGs, so they exercise the
+same code path a real capture does.
+
+Two deliberate departures from the mock, both easy to undo:
+
+- Corner brackets on a gallery card mark **selection**. The mock draws them on
+  every card; on a grid of four that reads as noise and leaves nothing to
+  distinguish the two cards picked for Compare.
+- The Stats header shows the real Health status (`NOT LINKED`, `SYNCING…`,
+  `HEALTH SYNC 07:42`) where the mock always shows a sync time.
+
+## Known gaps
+
+- Plan-change history ("cut phase started on …") is not implemented; it was
+  listed as optional. `PlanTargets.updatedAt` is the hook for it.
+- The camera path cannot be exercised in the simulator; the library picker can.
+- No tests yet. `WeightTrend` takes an injected `referenceDate` and `Calendar`
+  specifically so it can be tested without touching the store.
