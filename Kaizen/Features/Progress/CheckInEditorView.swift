@@ -10,7 +10,12 @@ struct CheckInEditorView: View {
     @State private var date: Date = .now
     @State private var images: [Pose: UIImage] = [:]
     @State private var weightKilograms: Double?
+    /// Drives the library picker's presentation only. SwiftUI clears it as the
+    /// picker dismisses, which happens before the selection arrives.
     @State private var pickerPose: Pose?
+    /// Where the picked image is headed. Kept apart from `pickerPose` so the
+    /// destination outlives the dismissal that clears it.
+    @State private var posePendingPhoto: Pose?
     @State private var pickedItem: PhotosPickerItem?
     @State private var cameraPose: Pose?
 
@@ -67,9 +72,10 @@ struct CheckInEditorView: View {
             matching: .images
         )
         .onChange(of: pickedItem) { _, item in
-            guard let item, let pose = pickerPose else { return }
-            load(item, into: pose)
+            guard let item, let pose = posePendingPhoto else { return }
             pickedItem = nil
+            posePendingPhoto = nil
+            load(item, into: pose)
         }
         .fullScreenCover(item: $cameraPose) { pose in
             CameraPicker { image in
@@ -134,6 +140,7 @@ struct CheckInEditorView: View {
 
             HStack(spacing: 4) {
                 Button {
+                    posePendingPhoto = pose
                     pickerPose = pose
                 } label: {
                     Image(systemName: "photo.on.rectangle")
@@ -255,9 +262,13 @@ private struct HUDSmallIconButtonStyle: ButtonStyle {
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
                     .strokeBorder(HUD.border, lineWidth: 1)
             }
-            // Keeps the tap target at 44pt even though the chrome is smaller.
+            // Full height for the tap target, but the width has to flex: a well
+            // is only about a third of the screen, so three 44pt-wide buttons
+            // would set a minimum the row cannot meet and would push the whole
+            // panel — labels, details and all — off both edges. `contentShape`
+            // comes after the frame so the grown area is what actually taps.
+            .frame(maxWidth: .infinity, minHeight: HUD.tapTarget)
             .contentShape(.rect)
-            .frame(width: HUD.tapTarget, height: HUD.tapTarget)
     }
 }
 
