@@ -54,6 +54,25 @@ weight entered last time on the same exercise is what has to hold the convention
 steady. No weight at all means no external load, never zero.
 _Avoid_: Set (bare, ambiguous with the collection), rep, log line
 
+**Last Time**:
+The most recent Session containing an Exercise, and every set performed against
+it there — the reference shown when that Exercise comes up again. Read across
+Routines, not within one: the last time you benched is the last time you
+benched, whatever Routine that Session came from, which is also the only reading
+that still answers inside an ad-hoc Session. Shown whole, verbatim and read
+only; the app never writes it into an input, because a weight's meaning is the
+user's own convention and a number they did not type is not their claim. An
+Exercise appearing twice in one Session has two nodes, and Last Time is both.
+_Avoid_: Previous, last set, suggested weight, prefill
+
+**Personal Best**:
+The heaviest Set Entry ever recorded against an Exercise, ties broken by reps.
+A readout of what happened, never a suggestion of what to do next — the moment
+it recommends, it has become the progression this app does not do. It belongs on
+that Exercise's own history, never on the history list and never in front of
+someone mid-set.
+_Avoid_: PR, record, target, goal
+
 ### Body progress
 
 **Weight Entry**:
