@@ -16,3 +16,6 @@ backups/
 
 # Machine-specific settings (team ID, which phone)
 scripts/local.env
+
+# Agent worktrees (created by Claude Code, not project content)
+.claude/worktrees/
