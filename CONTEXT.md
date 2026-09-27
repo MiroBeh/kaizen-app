@@ -30,6 +30,13 @@ A named movement that can be trained — "Barbell Bench Press". Either seeded fr
 the bundled catalog or created by the user.
 _Avoid_: Movement, lift, activity
 
+**Muscle Group**:
+One of six fixed groups every Exercise belongs to — chest, back, shoulders, arms,
+legs, core. Calves count as legs. Exactly one per Exercise, including ones the
+user creates. It exists to give the exercise picker its sections; it is not a
+description of the movement, and nothing else reads it.
+_Avoid_: Body part, category, target, primary muscle
+
 **Session Exercise**:
 One exercise as it appears within a Session, holding the sets performed against
 it. Exists from the moment the exercise comes up, so an exercise reached but not
@@ -39,7 +46,12 @@ _Avoid_: Exercise log, slot, block
 **Set Entry**:
 One logged set within a Session Exercise: the reps performed and the weight used.
 Always a working set — warm-ups are not logged. A Set Entry only exists once
-performed; there is no blank set waiting to be filled in.
+performed; there is no blank set waiting to be filled in. The weight is
+kilograms, and its *meaning* belongs to the user: whether it counts the bar, and
+whether a dumbbell figure is one hand or the pair, is their own convention held
+consistently. The app asserts none and validates none, which is why showing the
+weight entered last time on the same exercise is what has to hold the convention
+steady. No weight at all means no external load, never zero.
 _Avoid_: Set (bare, ambiguous with the collection), rep, log line
 
 ### Body progress

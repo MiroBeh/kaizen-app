@@ -165,6 +165,7 @@ What the suite covers today:
 | `StoreTests` | The schema loads, data survives reopening, an unreadable store is quarantined, deletes cascade |
 | `PlanTargetsTests` | Macro arithmetic, the calorie tolerance, the single-row targets |
 | `SeedingTests` | Demo content seeds once, never overwrites real data, and stays off the phone |
+| `SetWeightTests` | How the weight on a set displays, and what a typed weight field accepts |
 
 Tests run against the app target, so they can use SwiftData and UIKit. The
 simulator they run in is thrown away between runs; nothing they write reaches
