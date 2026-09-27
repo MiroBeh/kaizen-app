@@ -93,24 +93,45 @@ A SwiftUI prototype of all three tabs, built to the design in `Design.html`. Ope
 
 ## Running it
 
-Select your team under **Signing & Capabilities** and add the **HealthKit**
-capability (the entitlement file is already in place). Without a team the app
-still builds and runs — it just reports `HEALTH · NOT LINKED` and falls back to
-manual weight entry.
+```
+make doctor                        # checks the toolchain, signing, your phone
+make sim                           # build and run in a simulator
+make test                          # run the unit tests
+make install                       # back up, build, and install on your iPhone
+```
 
-On first launch the app seeds ~120 days of sample weights and four check-ins so
-there is something to look at. All of it comes from one curve in
+`make` on its own lists every target, `backup`, `restore`, `logs`, `files`,
+`devices` and `clean` among them. Each is one line that calls the matching
+script in `scripts/`, which is still the source of truth and still works called
+directly. Flags go in as variables:
+
+```
+make sim TAB=plan RESET=1
+make test FILTER=WeightTrendTests
+make restore BACKUP=backups/20260927T094100
+```
+
+`docs/WORKFLOW.md` is the full account: first-time setup, what keeps your data
+across updates, how to change a `@Model` without losing it, and what CI runs.
+
+The simulator seeds ~120 days of sample weights and four check-ins so there is
+something to look at. All of it comes from one curve in
 `SampleData.weight(daysAgo:withNoise:)`, so the sparkline, the trend deltas and
-the weights next to each photo agree with each other.
+the weights next to each photo agree with each other. **A build on your phone
+starts empty**, so your own weigh-ins are never mixed with invented ones;
+`-seedSampleData` asks for them anyway.
 
-Debug launch arguments (`Product ▸ Scheme ▸ Edit Scheme ▸ Arguments`):
+Debug launch arguments (`Product ▸ Scheme ▸ Edit Scheme ▸ Arguments`, or the
+variables on `make sim` / the flags on `scripts/sim.sh`):
 
 | Argument | Effect |
 |---|---|
 | `-startTab plan` | Opens straight to a tab (`stats`, `plan`, `progress`) |
 | `-openCompare` | Opens Compare on the oldest and newest check-ins |
 | `-openEditor` | Opens the new-check-in sheet |
-| `-resetData` | Wipes the store and re-seeds the sample content |
+| `-seedSampleData` | Seeds the sample history anywhere, including on a phone |
+| `-noSampleData` | Starts empty in the simulator too |
+| `-resetData` | Wipes the store and re-seeds (on a phone, needs `-resetDataForce`) |
 
 ## Layout
 
@@ -118,10 +139,14 @@ Debug launch arguments (`Product ▸ Scheme ▸ Edit Scheme ▸ Arguments`):
 Kaizen/
   App/          KaizenApp, RootView (tab shell + first-launch bootstrap)
   Design/       HUD tokens, panels, readouts, controls, sparkline, tab bar
-  Models/       PlanTargets, WeightEntry, CheckIn, ProgressPhoto (SwiftData)
+  Models/       PlanTargets, WeightEntry, CheckIn, ProgressPhoto, schema version
   Services/     WeightTrend, HealthKitService, PhotoStore
   Features/     Stats, Plan, Progress
-  Support/      Sample data, placeholder photos, launch options
+  Support/      ModelStore, sample data, placeholder photos, launch options
+KaizenTests/    Trend maths, store and migration safety, plan arithmetic, seeding
+scripts/        doctor, sim, test, device (install / backup / restore / logs)
+docs/           WORKFLOW.md
+Makefile        shorthand for the scripts — `make` lists the targets
 ```
 
 The design system lives entirely in `Design/`. `HUD` holds the palette and
@@ -166,5 +191,7 @@ Two deliberate departures from the mock, both easy to undo:
 - Plan-change history ("cut phase started on …") is not implemented; it was
   listed as optional. `PlanTargets.updatedAt` is the hook for it.
 - The camera path cannot be exercised in the simulator; the library picker can.
-- No tests yet. `WeightTrend` takes an injected `referenceDate` and `Calendar`
-  specifically so it can be tested without touching the store.
+- Nothing exports the data from inside the app. Backups go through
+  `scripts/device.sh backup`, which needs this Mac and a cable.
+- No UI tests. The 27 unit tests cover the trend maths, the store and the
+  seeding rules; the screens themselves are only checked by running them.

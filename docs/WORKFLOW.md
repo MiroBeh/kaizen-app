@@ -1,0 +1,204 @@
+# Working on Kaizen
+
+Three loops, in the order you reach for them:
+
+| Loop | Command | What it is for |
+|---|---|---|
+| Simulator | `scripts/sim.sh` | Iterating on a screen. Seeds the 120-day demo history. |
+| Tests | `scripts/test.sh` | The maths and the store. Seconds, no phone involved. |
+| Phone | `scripts/device.sh install` | Living with it: your weigh-ins, your photos, your Health data. |
+
+`scripts/doctor.sh` checks everything the three depend on and says what to do
+about anything missing. Run it first when something stops working.
+
+Every script below has a `make` target with the same name — `make sim`,
+`make test`, `make install`, `make doctor` — and flags become variables
+(`make sim TAB=plan`). This document spells out the scripts, since they are what
+the targets run and what the flags belong to.
+
+## One-time setup
+
+1. **The iOS platform.** Xcode's SDK has to have a matching simulator runtime,
+   or it rejects every destination — simulators *and* phones — with
+   "iOS 26.5 is not installed", even though the project is fine. About 8 GB:
+
+   ```
+   xcodebuild -downloadPlatform iOS
+   ```
+
+2. **An Apple ID in Xcode, and an accepted agreement.** Add your Apple ID under
+   **Xcode ▸ Settings ▸ Accounts**, and make sure
+   [developer.apple.com/account](https://developer.apple.com/account) has no
+   pending Program License Agreement. Either one missing stops Apple issuing a
+   provisioning profile, and the last line of the build failure is always the
+   unhelpful `No profiles for 'com.miro.kaizen' were found` — the real reason is
+   the line above it.
+
+3. **Your team.** The device build has to be signed by a team. The scripts take
+   it from `DEVELOPMENT_TEAM` in `scripts/local.env`, else from Xcode's signed-in
+   teams, else from the certificate in the keychain:
+
+   ```
+   cp scripts/local.env.example scripts/local.env
+   ```
+
+   The team ID is the **OU** of the certificate, not the id in brackets after
+   the name — that one is the individual developer, and passing it to xcodebuild
+   fails with `No Account for Team`:
+
+   ```
+   CN=Apple Development: you@example.com (XQU95N3575), OU=MT23DRL63Z
+                                          ^ developer      ^ team
+   ```
+
+   `scripts/local.env` is not in git — it is the one file with anything
+   machine-specific in it.
+
+4. **The first install.** Do this one from Xcode, with the phone connected:
+   select it in the toolbar and press ⌘R. Xcode registers the device and creates
+   the provisioning profile, which is interactive the first time and scripted
+   every time after. Then approve the developer certificate on the phone under
+   **Settings ▸ General ▸ VPN & Device Management**.
+
+5. **Health.** On the phone, open Stats and tap the sync glyph. iOS shows the
+   Health sheet; allow **Body Mass**. Your real weigh-ins import from there.
+   HealthKit is unavailable in the simulator, so this step only ever happens on
+   the phone.
+
+## The phone loop
+
+```
+scripts/device.sh install          # backup, build, install, launch
+scripts/device.sh install --no-backup
+scripts/device.sh backup           # just the backup
+scripts/device.sh restore backups/20260927T094100
+scripts/device.sh logs             # relaunch with the console attached
+scripts/device.sh files Library    # list what is in the app's container
+```
+
+`install` copies the app's data container into `backups/<timestamp>/` before it
+builds. That takes a few seconds and has saved the only copy of your history more
+than once — `--no-backup` is there for the first install, when there is nothing
+to copy yet.
+
+## Does your data survive an update?
+
+**Yes.** Installing over the app that is already on the phone is an update, not a
+fresh install: iOS keeps the app's container, so the SwiftData store, the
+check-in photos in Application Support, and your plan targets are all still
+there. You can rebuild and reinstall twenty times a day and never lose a
+weigh-in.
+
+Four things *do* destroy it, and all four are avoidable:
+
+| What | Why | What protects you |
+|---|---|---|
+| Deleting the app from the home screen | iOS deletes the container with it | Don't. If you must, `scripts/device.sh backup` first. |
+| Signing the next build as a different team | iOS refuses the update; the only way forward is to delete the app | `scripts/local.env` pins the team so it cannot drift |
+| A model change the store cannot be read with | SwiftData refuses to open the file | Versioned schema + `ModelStore` quarantine (below) |
+| `-resetData` in your Xcode scheme | Wipes and re-seeds | On a phone it is ignored unless `-resetDataForce` is also passed |
+
+### The schema
+
+`Kaizen/Models/KaizenSchema.swift` declares the store's version, and
+`KaizenMigrationPlan` declares how an older store gets to it. Before changing a
+`@Model`:
+
+- **Adding** a model, or a property that is optional or has a default, is a
+  lightweight migration. Add `KaizenSchemaV2`, list it in `schemas`, and append
+  `.lightweight(fromVersion: KaizenSchemaV1.self, toVersion: KaizenSchemaV2.self)`.
+- **Renaming or retyping** a property, or changing a relationship, needs a
+  `.custom` stage that copies values across, and the old shape has to stay
+  available for it to read from.
+
+`StoreTests.dataSurvivesReopening` is the test that fails when a change would
+have cost you your history: it writes a store, opens it again with the current
+schema, and expects the data back. Run `scripts/test.sh` after touching a model.
+
+### When the store cannot be opened anyway
+
+`ModelStore` does not crash. It moves the unreadable file — and its `-wal` and
+`-shm` sidecars — into `Application Support/Quarantine/<timestamp>/`, opens a
+fresh store, and the app launches with a banner saying so. Nothing is deleted, so:
+
+```
+scripts/device.sh backup                 # pulls the quarantine directory too
+scripts/device.sh files Library/Application\ Support/Quarantine
+```
+
+A crash-on-launch would have left you deleting the app, which is exactly the one
+action that loses everything.
+
+### Provisioning expiry
+
+On a free Apple ID the provisioning profile lasts **seven days**: after that the
+app refuses to launch until it is reinstalled. Re-running
+`scripts/device.sh install` fixes it, and **your data is untouched** — the app
+was never deleted. A paid Apple Developer membership makes it a year, and also
+opens up TestFlight, which would let you install without a Mac in reach.
+
+## The test pipeline
+
+```
+scripts/test.sh                       # everything
+scripts/test.sh --filter WeightTrendTests
+scripts/test.sh --clean
+```
+
+The destination is resolved at run time rather than pinned, so the same command
+works on a laptop and on a CI runner with different runtimes installed.
+
+`.github/workflows/ci.yml` runs on every push to `main`, every pull request, and
+on demand. Two jobs:
+
+- **Build and test** — `scripts/test.sh`, with the result count in the run
+  summary and the `.xcresult` bundle uploaded as an artifact when it fails.
+- **Release build** — Release is a genuinely different build: every launch
+  switch and the sample-data seeding are compiled out of it, so a mistake inside
+  an `#if DEBUG` block is invisible until something builds it.
+
+What the suite covers today:
+
+| Suite | What it pins down |
+|---|---|
+| `WeightTrendTests` | The 7-day averages, the week/month deltas, boundary days, gaps in the sparkline |
+| `StoreTests` | The schema loads, data survives reopening, an unreadable store is quarantined, deletes cascade |
+| `PlanTargetsTests` | Macro arithmetic, the calorie tolerance, the single-row targets |
+| `SeedingTests` | Demo content seeds once, never overwrites real data, and stays off the phone |
+
+Tests run against the app target, so they can use SwiftData and UIKit. The
+simulator they run in is thrown away between runs; nothing they write reaches
+your phone.
+
+## Sample data
+
+The simulator seeds ~120 days of fabricated weigh-ins and four check-ins so the
+screens have something to show. A build on the phone does not, because fabricated
+entries would sit in the same store as your real ones and drag every average with
+them.
+
+| Argument | Effect |
+|---|---|
+| `-startTab plan` | Opens straight to a tab (`stats`, `plan`, `progress`) |
+| `-openCompare` | Opens Compare on the oldest and newest check-ins |
+| `-openEditor` | Opens the new-check-in sheet |
+| `-seedSampleData` | Seeds the demo history anywhere, including the phone |
+| `-noSampleData` | Starts empty in the simulator, like the phone does |
+| `-resetData` | Wipes and re-seeds. On a phone, needs `-resetDataForce` too |
+
+`scripts/sim.sh` has flags for the common ones: `--tab`, `--reset`, `--compare`,
+`--editor`, `--no-sample-data`, `--console`.
+
+## When something breaks
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| "iOS 26.5 is not installed", no destinations | SDK newer than every installed runtime | `xcodebuild -downloadPlatform iOS` |
+| "No connected iPhone" | Locked, untrusted, or asleep | Unlock it, tap Trust, `scripts/device.sh list` |
+| `No Account for Team ...` | Wrong team ID, or no Apple ID in Xcode | `scripts/doctor.sh`; the team is the certificate's OU |
+| `No profiles for 'com.miro.kaizen' were found` | Apple refused to issue one — the line *above* it says why | Read the preceding error; on its own it usually means no Apple ID in Xcode ▸ Settings ▸ Accounts |
+| `PLA Update available` / `don't have access to this membership resource` | Apple changed the Program License Agreement and the account has not accepted it | Sign in at developer.apple.com/account and accept it, then re-run |
+| Install fails on the signature | Previous build signed by another team | Compare with `scripts/local.env`; if the app must be deleted, restore from `backups/` afterwards |
+| App stops launching after a week | Free-account profile expired | `scripts/device.sh install` |
+| `HEALTH · NOT LINKED` on the phone | Permission never granted | Tap the sync glyph in Stats |
+| `HEALTH · UNAVAILABLE` | You are in the simulator | Expected — HealthKit does not exist there |

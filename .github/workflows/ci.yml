@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  # A second push to the same branch makes the first run pointless.
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Build and test
+    runs-on: macos-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select the newest installed Xcode
+        # Pinning a version here means the pipeline breaks whenever GitHub
+        # retires an image. The project only needs "new enough", so take the
+        # newest the runner has and print it for the log.
+        run: |
+          latest="$(ls -d /Applications/Xcode*.app | sort -V | tail -1)"
+          sudo xcode-select -s "$latest"
+          xcodebuild -version
+          xcrun simctl list runtimes | grep -i ios || true
+
+      - name: Test
+        # scripts/test.sh resolves an available simulator at run time, so this
+        # is the same command that runs on a laptop.
+        run: ./scripts/test.sh
+
+      - name: Summarise results
+        if: always()
+        run: |
+          bundle=build/TestResults.xcresult
+          [ -d "$bundle" ] || exit 0
+          xcrun xcresulttool get test-results summary --path "$bundle" --format json > summary.json
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          summary = json.load(open("summary.json"))
+          icon = "✅" if summary.get("result") == "Passed" else "❌"
+          print(f"## {icon} {summary.get('result', 'Unknown')}")
+          print()
+          print(f"- **{summary.get('passedTests', 0)}** passed")
+          print(f"- **{summary.get('failedTests', 0)}** failed")
+          print(f"- **{summary.get('skippedTests', 0)}** skipped")
+          for failure in summary.get("testFailures", []):
+              print(f"\n**{failure.get('testName', '?')}** — {failure.get('failureText', '')}")
+          PY
+
+      - name: Upload the result bundle
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: TestResults.xcresult
+          path: build/TestResults.xcresult
+          retention-days: 7
+
+  release-build:
+    name: Release build
+    runs-on: macos-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select the newest installed Xcode
+        run: |
+          latest="$(ls -d /Applications/Xcode*.app | sort -V | tail -1)"
+          sudo xcode-select -s "$latest"
+
+      - name: Build Release
+        # Debug and Release are genuinely different builds here: every launch
+        # switch and the sample-data seeding are compiled out of Release, so a
+        # mistake in one of those `#if DEBUG` blocks is invisible until this
+        # runs. Unsigned, because CI has no certificates and does not need any.
+        run: |
+          xcodebuild \
+            -project Kaizen.xcodeproj \
+            -scheme Kaizen \
+            -configuration Release \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO \
+            build

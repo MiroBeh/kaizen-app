@@ -7,3 +7,12 @@ xcuserdata/
 
 # macOS
 .DS_Store
+
+# Build output from the scripts
+*.xcresult
+
+# Device data pulled off the phone — your own weigh-ins and photos
+backups/
+
+# Machine-specific settings (team ID, which phone)
+scripts/local.env

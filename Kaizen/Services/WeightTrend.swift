@@ -53,14 +53,20 @@ struct WeightTrend: Sendable {
 
         let today = calendar.startOfDay(for: referenceDate)
 
-        /// Mean of all entries in `[today - end days, today - start days)`.
+        /// Mean of every entry in a window counted in whole days, where
+        /// `0..<7` means today and the six days before it.
         func average(daysAgo range: Range<Int>) -> Double? {
             guard
-                let upper = calendar.date(byAdding: .day, value: -range.lowerBound, to: today),
-                let lower = calendar.date(byAdding: .day, value: -range.upperBound, to: today)
+                let start = calendar.date(byAdding: .day, value: -(range.upperBound - 1), to: today),
+                let lastDay = calendar.date(byAdding: .day, value: -range.lowerBound, to: today),
+                let end = calendar.date(byAdding: .day, value: 1, to: lastDay)
             else { return nil }
-            // Upper bound is inclusive of "today" so a weigh-in from this morning counts.
-            let window = sorted.filter { $0.date > lower && $0.date <= upper.addingTimeInterval(86_400) }
+            // Both ends sit on midnight and the interval is half-open, so
+            // neighbouring windows never share a day. Overlapping them would
+            // count a weigh-in on the boundary twice and pull both deltas
+            // towards zero. The end runs to midnight *after* the last day, so a
+            // weigh-in from this morning counts.
+            let window = sorted.filter { $0.date >= start && $0.date < end }
             guard !window.isEmpty else { return nil }
             return window.reduce(0) { $0 + $1.kilograms } / Double(window.count)
         }

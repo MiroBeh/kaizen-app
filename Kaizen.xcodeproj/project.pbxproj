@@ -8,14 +8,17 @@
 
 /* Begin PBXFileReference section */
 		BAC7493C5DCB402D9901A256 /* Kaizen.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Kaizen.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		E54390D97A1C41BF8BAAC6AC /* KaizenTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = KaizenTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		5AFDC5D12135460F9C77F612 /* Kaizen */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Kaizen; sourceTree = "<group>"; };
+		8B24160149D2432184438AD8 /* KaizenTests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = KaizenTests; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		488EC534A6E84CBA81B87EE8 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		87E744F95D584AFC8D93C3A4 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -23,6 +26,7 @@
 			isa = PBXGroup;
 			children = (
 				5AFDC5D12135460F9C77F612 /* Kaizen */,
+				8B24160149D2432184438AD8 /* KaizenTests */,
 				179841F0B73F4E97A6C308C1 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -31,6 +35,7 @@
 			isa = PBXGroup;
 			children = (
 				BAC7493C5DCB402D9901A256 /* Kaizen.app */,
+				E54390D97A1C41BF8BAAC6AC /* KaizenTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -56,7 +61,37 @@
 			productReference = BAC7493C5DCB402D9901A256 /* Kaizen.app */;
 			productType = "com.apple.product-type.application";
 		};
+		56EA1B6B49C74BAD90DBD7A2 /* KaizenTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 024C7A85005D455AB217F5F8;
+			buildPhases = (
+				F85BFFA52B4344DEBCDCF607,
+				87E744F95D584AFC8D93C3A4,
+				C602494938BB4CB8B147F6FA,
+			);
+			buildRules = ();
+			dependencies = (
+				B3B1210A963E427A8C736F62 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				8B24160149D2432184438AD8 /* KaizenTests */,
+			);
+			name = KaizenTests;
+			productName = KaizenTests;
+			productReference = E54390D97A1C41BF8BAAC6AC /* KaizenTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
+
+/* Begin PBXContainerItemProxy section */
+		8568ABFE85D043ED98BEF0E5 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A854B95AAC3A459FA3F5A602 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = D7892AF1310F42599B225881;
+			remoteInfo = Kaizen;
+		};
+/* End PBXContainerItemProxy section */
 
 /* Begin PBXProject section */
 		A854B95AAC3A459FA3F5A602 /* Project object */ = {
@@ -68,6 +103,10 @@
 				TargetAttributes = {
 					D7892AF1310F42599B225881 = {
 						CreatedOnToolsVersion = 26.6;
+					};
+					56EA1B6B49C74BAD90DBD7A2 = {
+						CreatedOnToolsVersion = 26.6;
+						TestTargetID = D7892AF1310F42599B225881;
 					};
 				};
 			};
@@ -86,16 +125,27 @@
 			projectRoot = "";
 			targets = (
 				D7892AF1310F42599B225881 /* Kaizen */,
+				56EA1B6B49C74BAD90DBD7A2 /* KaizenTests */,
 			);
 		};
 /* End PBXProject section */
 
+/* Begin PBXTargetDependency section */
+		B3B1210A963E427A8C736F62 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = D7892AF1310F42599B225881 /* Kaizen */;
+			targetProxy = 8568ABFE85D043ED98BEF0E5 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
 /* Begin PBXResourcesBuildPhase section */
 		71E674F0B9BF474CAD0A01B3 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		C602494938BB4CB8B147F6FA = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		8B0CB285EFF2457994B0EDAF = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		F85BFFA52B4344DEBCDCF607 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXSourcesBuildPhase section */
 
 /* Begin XCBuildConfiguration section */
@@ -222,6 +272,40 @@
 			};
 			name = Release;
 		};
+		D70AC8F975E049AC841DB36B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.miro.kaizen.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Kaizen.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Kaizen";
+			};
+			name = Debug;
+		};
+		51534ED1CD8C4316BCE66441 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.miro.kaizen.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Kaizen.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Kaizen";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -239,6 +323,15 @@
 			buildConfigurations = (
 				5EFD98A82B6C4349BE9A66CF /* Debug */,
 				D14676D71E314530975E6EEC /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		024C7A85005D455AB217F5F8 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D70AC8F975E049AC841DB36B /* Debug */,
+				51534ED1CD8C4316BCE66441 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
