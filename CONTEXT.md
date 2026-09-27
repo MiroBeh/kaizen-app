@@ -14,15 +14,24 @@ _Avoid_: Goals, budget, macros (as a noun for the whole set)
 
 **Routine**:
 A reusable, named, ordered list of exercises the user builds once and trains from
-repeatedly — "Push Day". A template; nothing about it records what happened.
+repeatedly — "Push Day". A template; nothing about it records what happened. It
+prescribes exercises and their order only — never a set count, a rep range or a
+weight.
 _Avoid_: Workout, plan, program, template, split
+
+**Routine Exercise**:
+One exercise as it appears within a Routine, holding its place in the order and
+nothing else. The counterpart to a Session Exercise: a Routine Exercise is
+intended, a Session Exercise is performed. The same exercise may appear twice in
+one Routine.
+_Avoid_: Slot, target, prescription, planned exercise
 
 ### Training
 
 **Session**:
 One performed instance of training, on a date, holding what was actually lifted.
 The counterpart to a Routine: a Routine is what you intend, a Session is what you
-did.
+did. A Session need not come from a Routine — an ad-hoc Session has none.
 _Avoid_: Workout, log, entry, activity
 
 **Exercise**:
