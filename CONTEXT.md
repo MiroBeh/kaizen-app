@@ -30,8 +30,16 @@ A named movement that can be trained — "Barbell Bench Press". Either seeded fr
 the bundled catalog or created by the user.
 _Avoid_: Movement, lift, activity
 
+**Session Exercise**:
+One exercise as it appears within a Session, holding the sets performed against
+it. Exists from the moment the exercise comes up, so an exercise reached but not
+yet started is a real state rather than a gap.
+_Avoid_: Exercise log, slot, block
+
 **Set Entry**:
-One logged set within a Session: the reps performed and the weight used.
+One logged set within a Session Exercise: the reps performed and the weight used.
+Always a working set — warm-ups are not logged. A Set Entry only exists once
+performed; there is no blank set waiting to be filled in.
 _Avoid_: Set (bare, ambiguous with the collection), rep, log line
 
 ### Body progress
