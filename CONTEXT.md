@@ -31,7 +31,10 @@ _Avoid_: Slot, target, prescription, planned exercise
 **Session**:
 One performed instance of training, on a date, holding what was actually lifted.
 The counterpart to a Routine: a Routine is what you intend, a Session is what you
-did. A Session need not come from a Routine — an ad-hoc Session has none.
+did. A Session need not come from a Routine — an ad-hoc Session has none. A
+Session is in progress from the moment it starts until it is explicitly
+finished, and only one is ever in progress at a time. Finishing is what turns it
+into history; a Session holding no sets is never kept.
 _Avoid_: Workout, log, entry, activity
 
 **Exercise**:
