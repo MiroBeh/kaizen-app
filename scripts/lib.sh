@@ -198,14 +198,59 @@ print(udid, name)
 '
 }
 
+# The destinations Xcode will actually accept for this scheme, one per line.
+#
+# `-showdestinations` prints the usable ones first and the rejected ones under a
+# second header, and the wording of both headers moves between Xcode releases:
+# 26 said "Available destinations"/"Ineligible destinations", 27 says
+# "Destinations compatible with"/"Destinations incompatible with". Matching the
+# header exactly is what silently broke here after the 27 update — the range
+# matched nothing, so every caller concluded there were no destinations at all.
+#
+# So: stop at whichever rejected-section header this Xcode prints, and belt and
+# braces, drop any line carrying `error:`, which only a rejected entry has.
+compatible_destinations() {
+    xcodebuild -project "$PROJECT" -scheme "$SCHEME" -showdestinations 2>/dev/null \
+        | awk '/[Ii]neligible destinations|[Dd]estinations incompatible/ { exit } !/error:/'
+}
+
 # Whether Xcode has a usable iOS simulator destination for this project. When the
 # SDK is newer than every installed runtime, Xcode rejects all of them and
 # nothing that needs a destination — running tests, installing on a phone — can
 # work until the platform is downloaded.
 has_eligible_simulator_destination() {
-    xcodebuild -project "$PROJECT" -scheme "$SCHEME" -showdestinations 2>/dev/null \
-        | awk '/Available destinations/,/Ineligible destinations/' \
-        | grep -q "platform:iOS Simulator"
+    compatible_destinations | grep -q "platform:iOS Simulator"
+}
+
+# The same question for the phone. "platform:iOS," with the comma so it cannot
+# match "platform:iOS Simulator".
+has_eligible_device_destination() {
+    compatible_destinations | grep -q "platform:iOS,"
+}
+
+# Opens the UI that shows a booted simulator's screen. Non-zero if it cannot.
+#
+# Xcode 27 deleted the standalone Simulator.app and replaced it with
+# DeviceHub.app, moving the bundled apps from Contents/Developer/Applications
+# to Contents/Applications. `open -a Simulator` does not degrade gracefully
+# there — it fails outright with "Unable to find application named 'Simulator'",
+# so the device boots and the app launches headlessly while no window ever
+# appears. `make sim` then reports success and shows nothing, which is exactly
+# what the old `|| true` on this call hid.
+#
+# Resolve inside the *active* Xcode first so a second Xcode on the machine
+# cannot win, then by bundle id, and finally fall back to the pre-27 app.
+open_simulator_ui() {
+    local devicehub
+    devicehub="$(xcode-select -p 2>/dev/null)/../Applications/DeviceHub.app"
+
+    if [[ -d "$devicehub" ]]; then
+        if open "$devicehub" 2>/dev/null; then return 0; fi
+    fi
+    # Xcode 27+ by bundle id, then the pre-27 app.
+    if open -b com.apple.dt.Devices 2>/dev/null; then return 0; fi
+    if open -a Simulator 2>/dev/null; then return 0; fi
+    return 1
 }
 
 platform_download_hint() {

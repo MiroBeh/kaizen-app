@@ -53,7 +53,11 @@ APP="$DERIVED/Build/Products/Debug-iphonesimulator/Kaizen.app"
 step "Booting $SIMULATOR_NAME"
 # Open the UI first, then wait for the boot to finish. Installing into a
 # half-booted device fails in ways that read as a signing or build problem.
-open -a Simulator >/dev/null 2>&1 || true
+#
+# Not fatal: the install and launch below work on a headless device, which is
+# all the tests need. But it must not be silent — a simulator that never
+# appears while the script prints "Running" is the whole bug this once hid.
+open_simulator_ui || warn "Could not open the simulator UI — the app will still run, but headlessly. Run scripts/doctor.sh."
 xcrun simctl boot "$UDID" >/dev/null 2>&1 || true   # already booted is fine
 xcrun simctl bootstatus "$UDID" -b >/dev/null 2>&1 || fail "Simulator $SIMULATOR_NAME would not boot."
 

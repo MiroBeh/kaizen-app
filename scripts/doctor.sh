@@ -27,10 +27,20 @@ if has_eligible_simulator_destination; then
 else
     miss "No eligible iOS simulator destination. Fix once (~8 GB): xcodebuild -downloadPlatform iOS"
 fi
-if xcodebuild -project "$PROJECT" -scheme "$SCHEME" -showdestinations 2>/dev/null | grep -q "platform:iOS,"; then
+if has_eligible_device_destination; then
     pass "Device destinations available"
 else
     miss "No iOS device destination — the same download fixes this."
+fi
+# Xcode 27 replaced Simulator.app with DeviceHub.app. Without this check a
+# missing UI app is invisible: the device boots headlessly and sim.sh looks fine.
+devicehub="$(xcode-select -p 2>/dev/null)/../Applications/DeviceHub.app"
+if [[ -d "$devicehub" ]]; then
+    pass "Simulator UI: DeviceHub.app (Xcode 27+)"
+elif open -Ra Simulator 2>/dev/null; then
+    pass "Simulator UI: Simulator.app (Xcode 26 and older)"
+else
+    miss "No simulator UI app found — simulators will only run headlessly. Reinstall Xcode."
 fi
 
 step "Signing"
