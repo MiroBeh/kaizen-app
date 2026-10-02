@@ -173,14 +173,20 @@ your phone.
 
 ## Sample data
 
-The simulator seeds ~120 days of fabricated weigh-ins and four check-ins so the
-screens have something to show. A build on the phone does not, because fabricated
-entries would sit in the same store as your real ones and drag every average with
-them.
+The simulator seeds ~120 days of fabricated weigh-ins, four check-ins and a
+couple of Routines with some finished Sessions, so the screens have something to
+show. A build on the phone does not, because fabricated entries would sit in the
+same store as your real ones and drag every average with them.
+
+**The exercise catalog is not sample data.** It seeds on the phone too, from
+`Kaizen/Resources/exercise-catalog.json`, because it is the app's own content
+rather than a demo convenience — and it is keyed on a stored version, not on the
+store being empty, so a later build can ship a longer list. See
+`docs/workout-tracker-spec.md` §4.3; `-noSampleData` does not turn it off.
 
 | Argument | Effect |
 |---|---|
-| `-startTab plan` | Opens straight to a tab (`stats`, `plan`, `progress`) |
+| `-startTab plan` | Opens straight to a tab (`stats`, `plan`, `progress`, `train`) |
 | `-openCompare` | Opens Compare on the oldest and newest check-ins |
 | `-openEditor` | Opens the new-check-in sheet |
 | `-seedSampleData` | Seeds the demo history anywhere, including the phone |

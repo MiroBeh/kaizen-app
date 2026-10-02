@@ -1,0 +1,977 @@
+# The TRAIN tab — workout tracker spec
+
+Build-ready, 2026-10-02. Map: [#1](https://github.com/MiroBeh/kaizen-app/issues/1).
+Assembled by [#11](https://github.com/MiroBeh/kaizen-app/issues/11).
+
+This is the destination of the workout-tracker map: the domain model,
+`KaizenSchemaV2` and its migration stage, the screen flow for a fourth `TRAIN`
+tab, the bundled seed catalog, and the history surfaces — settled to the point
+where one implementation session can build it without further decisions.
+
+**What it assembles.** Issues
+[#2](https://github.com/MiroBeh/kaizen-app/issues/2) (logged-set shape),
+[#3](https://github.com/MiroBeh/kaizen-app/issues/3) (seed catalog),
+[#4](https://github.com/MiroBeh/kaizen-app/issues/4) (custom exercises),
+[#5](https://github.com/MiroBeh/kaizen-app/issues/5) (four-tab bar),
+[#6](https://github.com/MiroBeh/kaizen-app/issues/6) (what a Routine
+prescribes), [#7](https://github.com/MiroBeh/kaizen-app/issues/7) (exercise
+attributes and weight semantics),
+[#8](https://github.com/MiroBeh/kaizen-app/issues/8) (Session lifecycle),
+[#9](https://github.com/MiroBeh/kaizen-app/issues/9) (history surfaces),
+[#10](https://github.com/MiroBeh/kaizen-app/issues/10) (schema),
+[#12](https://github.com/MiroBeh/kaizen-app/issues/12) (input mechanics), and
+[ADR 0001](adr/0001-history-is-a-journal-of-days.md),
+[ADR 0002](adr/0002-logging-is-ticking-off-the-sets-you-planned.md) and
+[ADR 0003](adr/0003-logged-history-is-never-reachable-by-a-delete.md).
+
+**How to read it.** Vocabulary is [`CONTEXT.md`](../CONTEXT.md) and is not
+repeated here. Most of this document ratifies a decision taken elsewhere and
+says where; the reasoning lives in the ticket or the ADR, not here, so that
+there is exactly one copy of it. §10 is the index of the eleven places this
+document decides something new, because those are the ones with no ticket
+behind them. Where this document and a ticket disagree, this wins. Where it and
+an ADR disagree, the ADR carries an amendment saying so — there is one, in §7.3.
+
+---
+
+## 1. Scope
+
+Fixed at **"how much did I lift this time"**: building Routines, starting one,
+logging sets, reps and weight, seeing history, and seeing what you lifted last
+time on the same exercise.
+
+**In.** Routines with a Prescription per exercise. Ad-hoc Sessions. Per-set
+logging. A bundled exercise catalog plus user-created exercises. A history
+journal, a per-exercise history with a Personal Best and a sparkline, and Last
+Time at the moment of entry.
+
+**Out, and not graduating.** Volume, 1RM, progression, time under tension,
+rest timers, Session duration, supersets, drop-set structure, folders or
+programmes over Routines, plan-versus-actual against Plan Targets, `lb`, cloud
+sync, and anything cardio- or time-shaped. Plan Targets stay targets-only.
+
+**Standing constraints from the map.** kg only. The HUD design system in
+`Kaizen/Design/` owns every colour and tracking value; no screen hard-codes
+either. Schema changes are declared in `KaizenSchema.swift`, never discovered at
+launch. Device-local: no backend, no iCloud, so the store on the phone holds
+the only copy.
+
+---
+
+## 2. The domain model
+
+Six new models. Four existing ones (`PlanTargets`, `WeightEntry`, `CheckIn`,
+`ProgressPhoto`) are untouched — nothing here links a Session to a `CheckIn` or
+a `WeightEntry`, which is what keeps the migration additive (§3.2).
+
+### 2.1 Shapes
+
+```swift
+@Model final class Exercise {
+    var name: String
+    var muscleGroupRaw: String      // MuscleGroup, the ProgressPhoto.poseRaw pattern
+    var catalogID: String?          // minted slug when seeded, nil when user-created
+    var hiddenAt: Date?             // soft hide, with an unhide path
+}
+
+enum MuscleGroup: String, CaseIterable, Hashable, Identifiable {
+    case chest, back, shoulders, arms, legs, core
+}
+
+@Model final class Routine {
+    var name: String
+    var position: Int               // contiguous, manual order, set only by drag
+    var deletedAt: Date?            // tombstone: invisible, permanent, no unhide
+    @Relationship(deleteRule: .cascade, inverse: \RoutineExercise.routine)
+    var exercises: [RoutineExercise]
+}
+
+@Model final class RoutineExercise {
+    var position: Int
+    @Relationship(deleteRule: .noAction) var exercise: Exercise?
+    var routine: Routine?
+    // The Prescription.
+    var prescribedSets: Int
+    var prescribedReps: Int
+    var prescribedWeightKilograms: Double?
+}
+
+@Model final class Session {
+    var date: Date                  // full Date; normalized at read
+    var isFinished: Bool
+    @Relationship(deleteRule: .noAction) var routine: Routine?   // nil = ad-hoc
+    @Relationship(deleteRule: .cascade, inverse: \SessionExercise.session)
+    var exercises: [SessionExercise]
+}
+
+@Model final class SessionExercise {
+    var position: Int
+    @Relationship(deleteRule: .noAction) var exercise: Exercise?
+    var session: Session?
+    // The Prescription as it stood when this exercise came up. 0 sets = none.
+    var prescribedSets: Int
+    var prescribedReps: Int
+    var prescribedWeightKilograms: Double?
+    @Relationship(deleteRule: .cascade, inverse: \SetEntry.sessionExercise)
+    var sets: [SetEntry]
+}
+
+@Model final class SetEntry {
+    var position: Int
+    var reps: Int                   // non-optional: a Set Entry cannot exist unfilled
+    var weightKilograms: Double?    // nil = no external load, never 0
+    var repsWereTyped: Bool
+    var weightWasTyped: Bool
+    var sessionExercise: SessionExercise?
+}
+
+@Model final class CatalogSeedState {
+    var seededCatalogVersion: Int
+}
+```
+
+Suggested files, following the repo's habit of one file per cluster
+(`CheckIn.swift` already holds `CheckIn`, `Pose` and `ProgressPhoto`):
+`Kaizen/Models/Exercise.swift` (with `MuscleGroup`),
+`Kaizen/Models/Routine.swift` (with `RoutineExercise`),
+`Kaizen/Models/Session.swift` (with `SessionExercise` and `SetEntry`),
+`Kaizen/Models/CatalogSeedState.swift`.
+
+### 2.2 Why each field is what it is
+
+Ratified, not re-decided. The reasoning is in the ticket named.
+
+- **`position: Int`, contiguous, renumbered on delete**, at all four levels
+  (Routine, Routine Exercise, Session Exercise, Set Entry) — #2, and #6's third
+  use of the same pattern. The only way a `Routine.position` or a
+  `RoutineExercise.position` is ever set is drag-to-reorder.
+- **`reps` non-optional, `weightKilograms: Double?`** where nil means no
+  external load and never a stored `0` — #2 and #7. Nothing validates the
+  weight, because **the app takes no position on what it means**: bar included
+  or not, per-hand or pair, is the user's own consistent convention.
+- **No exercise kind** on `Exercise`, which is why the weight is optional on
+  every exercise — #7. `equipment` was dropped: its only defensible job was
+  deriving a weight convention, and there is no convention to derive.
+- **Six muscle groups, calves folded into legs** — #7, against #3's seven. It
+  exists solely to give the picker its sections; nothing else reads it.
+- **`catalogID: String?` with no `@Attribute(.unique)`** — #4. Many nulls
+  collide, so the seeder enforces uniqueness instead (§4.3).
+- **Custom-ness is derived, never stored** — #4. `catalogID == nil`.
+- **`hiddenAt` and `deletedAt` are not the same mechanism**, despite the
+  identical shape — #6, #10. `Exercise.hiddenAt` is user-visible state with an
+  unhide path; `Routine.deletedAt` is invisible and permanent and exists only so
+  old Sessions still resolve a name.
+- **`isFinished: Bool`, not a `finishedAt`** — #8. The brief rules out
+  timestamps beyond the Session's date, and a Bool is what stops a tempting
+  half-duration from existing to be reached for.
+- **`Session.routine` optional** — #6. An ad-hoc Session is a real entry point,
+  and forcing a Routine would breed a junk "Misc" one.
+- **The Prescription on `RoutineExercise`** — ADR 0002, reversing #6. A set
+  count, a rep target and a weight. It is the only thing that can plan an
+  exercise never performed before, and that is the whole of the margin for the
+  reversal.
+- **No cached counts, no cached `lastPerformed`, no note on anything, no
+  `createdAt`** — #10. One traversal away, and a cached copy drifts.
+
+### 2.3 The reference fields are optional in the store and never nil in practice
+
+`exercise` on both `RoutineExercise` and `SessionExercise`, and
+`Session.routine`, are declared optional because they are the non-inverse side
+of a reference with no delete rule, which is the shape SwiftData wants and the
+shape `ProgressPhoto.checkIn` already uses. Nothing in the app ever hard-deletes
+an `Exercise` or a `Routine` (ADR 0003), so they are never nil in a store the
+app wrote.
+
+A nil is therefore a data error, not a state. Render it as a placeholder name
+rather than dropping the row, so a bug is visible instead of silently hiding a
+logged set — the same instinct as `ModelStore`'s quarantine banner.
+
+### 2.4 Delete rules
+
+These are invariants, not preferences. ADR 0003 is the record.
+
+| From | To | Rule |
+|---|---|---|
+| `Routine` | `RoutineExercise` | `.cascade` — holds no history |
+| `Session` | `SessionExercise` | `.cascade` |
+| `SessionExercise` | `SetEntry` | `.cascade` |
+| `RoutineExercise` | `Exercise` | `.noAction` — **never**, in any form |
+| `SessionExercise` | `Exercise` | `.noAction` — **never**, in any form |
+| `Session` | `Routine` | `.noAction` — **never** |
+
+`Routine` has **no `sessions` array**, and that absence is itself the guarantee:
+there is no relationship for SwiftData to infer a cascade on. Declare every
+`.noAction` explicitly rather than relying on the default, so the invariant is
+readable in the model rather than implied by its absence.
+
+Deleting a Session destroys its Session Exercises and its Set Entries and must
+not touch the `Exercise` rows they point at — a deleted Session may not take a
+movement out of the catalog with it.
+
+---
+
+## 3. `KaizenSchemaV2`
+
+### 3.1 The declaration
+
+```swift
+enum KaizenSchemaV2: VersionedSchema {
+    static var versionIdentifier: Schema.Version { Schema.Version(2, 0, 0) }
+
+    static var models: [any PersistentModel.Type] {
+        [
+            PlanTargets.self, WeightEntry.self, CheckIn.self, ProgressPhoto.self,
+            Exercise.self, Routine.self, RoutineExercise.self,
+            Session.self, SessionExercise.self, SetEntry.self,
+            CatalogSeedState.self,
+        ]
+    }
+}
+
+typealias CurrentSchema = KaizenSchemaV2
+
+enum KaizenMigrationPlan: SchemaMigrationPlan {
+    static var schemas: [any VersionedSchema.Type] {
+        [KaizenSchemaV1.self, KaizenSchemaV2.self]
+    }
+    static var stages: [MigrationStage] {
+        [.lightweight(fromVersion: KaizenSchemaV1.self, toVersion: KaizenSchemaV2.self)]
+    }
+}
+```
+
+`KaizenSchemaV1` stays exactly as it is, listing its four models at 1.0.0.
+
+### 3.2 The stage is `.lightweight`, and that is confirmed rather than assumed
+
+Per the rules in `KaizenSchema.swift` and `docs/WORKFLOW.md`: adding a model is
+additive, and additive is `.lightweight`. Every model in §2 is new and **not one
+of the four existing models changes** — no property added, renamed or retyped,
+and no new relationship into them. The thing that would have broken this is a
+link from a Session to a `CheckIn` or a `WeightEntry`, and nothing in #9 or #12
+asked for one.
+
+`catalogID` and `hiddenAt` are in V2 **from the start**, on a model that is new
+in V2. Adding them to an already-shipped model later would not be additive in
+the same cheap way, which is why #3 put them here rather than deferring them.
+
+### 3.3 Seeding is not migration
+
+Two separate things happen on the launch after an update, in this order:
+
+1. **The migration.** SwiftData applies the lightweight stage. The store now has
+   empty tables for six models.
+2. **The catalog seed** (§4.3), which is launch-time work keyed on
+   `CatalogSeedState`, not a migration stage. It runs on a first install and on
+   an update alike, and it is idempotent, so a relaunch cannot double-seed.
+
+Putting the seed in a migration stage would mean the catalog could only ever
+arrive once, which is exactly what §4.3's version bump exists to avoid.
+
+The catalog is **the app's own content, not demo content**: it seeds on a real
+device too. That is the opposite of `SampleData`, which is a simulator
+convenience and stays off on the phone (§8).
+
+### 3.4 Test cover
+
+`KaizenTests` uses Swift Testing with `makeInMemoryContext()` and `Fixture` from
+`TestSupport.swift`; new suites follow that. What must be asserted:
+
+**Extend `StoreTests`** — it is the suite `docs/WORKFLOW.md` names as the one
+that fails when a change would cost you your history.
+
+- The V2 schema loads and every one of the eleven models can be stored
+  (extends `schemaLoads`).
+- `KaizenMigrationPlan.stages.count == 1` and
+  `CurrentSchema.versionIdentifier == Schema.Version(2, 0, 0)`, so a second
+  change cannot quietly ship without a stage.
+- A store holding **only** the four V1 models opens under V2 and still reads
+  them back.
+- Deleting a Session leaves its `Exercise` rows and its `Routine` standing, and
+  takes its Session Exercises and Set Entries with it.
+- Hiding an `Exercise` changes no Routine and no Session: the row count in both
+  is unmoved.
+
+The one assertion none of these makes is that a store written by the *shipped
+V1 build* opens under V2, because the V1 shape is no longer in the source to
+write with. The only way to prove that is a V1 store checked in as a fixture
+(`KaizenTests/Fixtures/v1.store` plus its `-wal`), opened under the current
+schema and read back. It is worth the binary: this is the migration that meets
+real data on a phone, and every later version gets the same guard for free.
+
+**New `TrainingModelTests`** — the cascades and renumbering of §2.4 and §6.4,
+and that `SetEntry.weightKilograms` is nil rather than `0` for a bodyweight set.
+
+**New `CatalogTests`** — §4.4.
+
+**New `TrainingHistoryTests`** — §5.2.
+
+**New `SessionLifecycleTests`** — §6.6, and the typed-flag rule of §7.2.
+
+---
+
+## 4. The seed catalog
+
+Source, licence and coverage are #3; the findings are
+`docs/research/exercise-catalog.md` on branch `research/exercise-catalog`.
+
+**Free Exercise DB, metadata only, hand-curated.** Take `name` and
+`primaryMuscles` as raw material; take **no** `instructions` and **no**
+`images`, whose provenance is third-party and traced to an upstream repo whose
+own maintainer disclaims the image copyright. The Unlicense imposes **no
+obligations at all** — no attribution, no notice, no ShareAlike — which is the
+whole reason it was chosen over better-named alternatives.
+
+Record the provenance beside the seed file anyway, as hygiene: source repo,
+commit SHA, date, licence, and the explicit statement that instructions and
+images were excluded deliberately. That note is what makes the decision
+auditable later. Ship nothing from `exercises/*/[01].jpg`, and copy no
+`instructions` string into the app, a comment, a test fixture or `SampleData`.
+
+RepDB is the runner-up with exactly one switch trigger: wanting a thumbnail per
+exercise in the picker, since only RepDB's images are licensed for in-app use.
+That would also pull an attribution surface into scope, and it would replace only
+the curation input.
+
+### 4.1 Format
+
+`Kaizen/Resources/exercise-catalog.json`, bundled.
+
+```json
+{
+  "catalogVersion": 1,
+  "exercises": [
+    {
+      "id": "barbell-bench-press",
+      "name": "Barbell Bench Press",
+      "muscleGroup": "chest",
+      "introducedIn": 1
+    },
+    {
+      "id": "seated-cable-row",
+      "name": "Seated Cable Row",
+      "muscleGroup": "back",
+      "introducedIn": 1
+    }
+  ]
+}
+```
+
+- **`id`** — a Kaizen-minted slug, stable forever, the join key for re-seeding.
+  Never reused, never renamed; correcting a name leaves the id alone. Minting
+  our own decouples the app from upstream renames and survives a change of
+  source dataset.
+- **`name`** — house convention `[Modifier] [Equipment] Movement`, singular,
+  Title Case, no grip suffixes unless the variant is genuinely separate in the
+  user's training. `Barbell Bench Press`, not
+  `Barbell Bench Press - Medium Grip`; `Pec Deck`, not `Butterfly`.
+- **`muscleGroup`** — one of the **six** values of `MuscleGroup`.
+- **`introducedIn`** — the `catalogVersion` this entry first shipped in.
+  Diagnostic rather than functional; the id check in §4.3 does the real work.
+
+**Two corrections to the shape #3 proposed**, both forced by #7, which closed
+after it: there is **no `equipment` field** (dropped outright), and there are
+**six muscle groups, not seven** — calves fold into legs. A seed file carrying
+`equipment` or `"muscleGroup": "calves"` is wrong.
+
+### 4.2 Curation
+
+**~70 entries, bounded 60–85.** The ceiling is a UI fact: the picker's only
+structure is muscle-group sections, so ~70 over six groups is roughly a
+scroll-free screen per section, and search stays an accelerator rather than a
+requirement. The floor is the movement patterns — below ~60 something normal
+goes missing and the catalog reads as unfinished.
+
+The costs are asymmetric, which is why the small end is the safe end:
+under-covering costs one add-custom tap, once; over-covering taxes every picker
+interaction forever and makes every entry a dedup hazard against the custom
+exercise the user creates because they could not find ours. The version bump in
+§4.3 exists so a later release can ship a longer list, so starting lean is
+reversible and starting bloated is not.
+
+A reasonable shape, collapsing #3's calves into legs: Chest 9, Back 12,
+Shoulders 10, Arms 12, Legs 19, Core 8. Each group covers the barbell, dumbbell,
+machine and cable route into its main patterns, and nothing whose name a user
+would not recognise on the gym floor.
+
+### 4.3 The seeder
+
+`Kaizen/Support/ExerciseCatalog.swift`, following `SampleData`'s shape, called
+from `RootView.bootstrap()`.
+
+On every launch:
+
+1. Decode the bundled file. Read `CatalogSeedState.current(in:)`, creating it
+   at version `0` on first access — the `PlanTargets.current(in:)` pattern.
+2. If `bundle.catalogVersion <= state.seededCatalogVersion`, stop.
+3. Fetch every existing `Exercise` with a non-nil `catalogID`, **including
+   hidden rows**. This is the step that makes a hidden row block its own
+   reinsertion.
+4. Insert only the entries whose `id` is absent from that set.
+5. Write `state.seededCatalogVersion = bundle.catalogVersion` and save.
+
+**Never rewrite an already-seeded row's `name` or `muscleGroup`.** The user may
+have renamed it (#4 allows renaming any exercise), and a catalog bump adds — it
+does not reconcile. If a later version must correct a shipped entry, that is an
+explicit migration, not the seeder.
+
+The seeder is also where `catalogID` uniqueness is enforced, since #4 dropped
+`@Attribute(.unique)` as unworkable against a column full of nulls. A duplicate
+id in the bundled file is a build-time mistake, so a test catches it (§4.4)
+rather than the seeder silently picking one.
+
+### 4.4 `CatalogTests`
+
+- Seeding an empty store inserts every entry in the bundled file.
+- Seeding twice inserts nothing the second time.
+- A bump from 1 to 2 inserts only the entries whose id is absent.
+- A hidden row is **not** reinserted by a bump.
+- A renamed row keeps the user's name across a bump.
+- Every `id` in the bundled file is unique, every `muscleGroup` parses to a
+  `MuscleGroup` case, and no entry carries an `equipment` key.
+- The entry count is within 60–85, so curation cannot drift past the bound the
+  picker was sized for.
+
+---
+
+## 5. Reading history
+
+### 5.1 Query shape
+
+`Kaizen/Services/TrainingHistory.swift`, a pure-query service in the shape of
+`WeightTrend`.
+
+Four read patterns, all of them **per-`Exercise`**, all of them obliged to
+tolerate the same exercise appearing **twice in one Session** — a Routine may
+list bench at the start and a back-off set at the end, so no query may assume
+one node per exercise per Session or treat the first hit as the whole story.
+
+1. **Last Time** — the most recent finished Session containing the Exercise, and
+   every Set Entry against it there, including both nodes if there were two.
+   Read across Routines: the last time you benched is the last time you benched,
+   whatever Routine that Session came from, which is also the only reading that
+   still answers inside an ad-hoc Session. No Routine join.
+2. **Personal Best** — the heaviest Set Entry ever against the Exercise, ties
+   broken by reps. One row out.
+3. **Top set per Session, oldest first** — the sparkline series.
+4. **Every finished Session containing the Exercise**, newest first, with its
+   sets — the per-exercise history list.
+
+All four read **finished Sessions only** (§10, ruling 6).
+
+#10 flagged the cost: if a Set Entry's Exercise is only reachable by walking
+every Session, these get expensive as history grows. With the shape in §2.1 it
+is not — **fetch `SessionExercise` filtered by `exercise`, never `Session`**,
+then read its `sets` and its `session.date`. One predicated fetch, not a walk.
+
+### 5.2 `TrainingHistoryTests`
+
+- Last Time excludes the Session in progress, and is the one before it.
+- Last Time returns **both** nodes when the exercise appeared twice, in order.
+- Last Time inside an ad-hoc Session still answers.
+- Personal Best breaks a tie on reps.
+- The sparkline series is one point per Session, oldest first.
+- An exercise with no history reports nothing rather than zero — the
+  `WeightTrendTests.emptyHistory` instinct.
+
+---
+
+## 6. Screen flow
+
+### 6.1 The tab bar
+
+`AppTab` gains `case train`, **appended last**: `STATS · PLAN · PROGRESS ·
+TRAIN`. Glyph plus full label, unchanged at `Font.hudLabel(10)` with
+`.tracking(1.6)`. **Nothing abbreviates** — `PROGRESS` measures 62.3pt against a
+93.8pt column at 375pt, the narrowest width iOS 18 supports, and the tap target
+is 94×72 against a floor of 44.
+
+`TRAIN` goes last for muscle memory *and* because putting `PROGRESS` last would
+leave it 15.7pt from the screen edge, inside the app's own 20pt gutter. Five
+tabs is where the type would give.
+
+`TRAIN` gets a barbell glyph — bar, two collars, two plates — in the same
+24-unit `Canvas` idiom as the other three, reading at 22pt. Labels-only,
+abbreviating and icon-first were all built and rejected; the bar already has
+glyphs, so the real question was whether to remove them.
+
+`LaunchOptions.startTab` picks it up for free: `-startTab train`.
+
+### 6.2 `TRAIN` root
+
+Top to bottom:
+
+- **A pinned resume card**, when a Session is in progress. Not a takeover and
+  not auto-navigation, which a forgotten Session would hijack forever.
+- **The Routine list**, in `position` order. Tapping a row **starts a Session
+  from that Routine**. Flat — no folders, no programmes, no "duplicate
+  Routine". Manual order, not recency: recency-ordering is actively wrong on a
+  push/pull/legs split. Drag to reorder.
+- `+ NEW ROUTINE` → the Routine editor.
+- `START AD-HOC SESSION`.
+- `HISTORY ›` → the history list (§6.5).
+
+**While a Session is in progress, both start affordances are replaced by
+resume.** The illegal action is never presented, because a prompt would have the
+app finish a Session the user cannot see. At most one Session is in progress,
+enforced as a precondition on start.
+
+A `⋯` on a Routine row offers `EDIT` and `DELETE`. Deleting writes
+`deletedAt` — invisible, permanent, no unhide and no `SHOW HIDDEN` — and the
+confirmation says that past Sessions keep its name.
+
+### 6.3 The Routine editor
+
+- The Routine's name.
+- Its Routine Exercises in `position` order, drag to reorder. Each row shows the
+  exercise name and its Prescription (`3 × 80 × 8`), and taps through to the
+  Prescription editor.
+- `+ ADD EXERCISE` → the picker (§6.7). The picker **never filters or greys out
+  an exercise already in the Routine**, because the same exercise may
+  legitimately appear twice and nothing warns.
+- A **hidden** exercise stays in its Routine, dimmed, and still becomes a
+  Session Exercise — a hide can never silently change what a Routine trains.
+- Removing an exercise from the Routine deletes the `RoutineExercise` and
+  renumbers. It touches no Session.
+
+**The Prescription editor** is the screen ADR 0002 calls a feature rather than a
+tweak: sets, a rep target, and a weight. Sets and reps are `Int` and required;
+the weight is optional and goes through `SetWeightInput`, so a blank or a `0`
+both mean no prescribed load, which is right for a pull-up. Adding an exercise
+opens this editor immediately, with the fields **empty** — nothing is defaulted,
+so the Routine never holds a number the user did not choose (§10, ruling 8).
+
+Editing a Routine **cannot touch past Sessions**, and cannot change a Session
+already in progress either (§7.1).
+
+### 6.4 The logging screen
+
+`L · STAGE`, from ADR 0002. One screen, used both for an in-progress Session and
+for editing a finished one (§6.5).
+
+**Header.** The Routine's name, or `AD-HOC SESSION`. The date. `FINISH`
+bracketed in it. A `⋯` carrying `DISCARD`.
+
+**Body.** One scroll of every Session Exercise in `position` order. Each panel:
+
+- The exercise name, a `n / m SETS` count **in one tone**, and a `⋯` offering
+  `DELETE EXERCISE` and reorder.
+- **The rows** — exactly as many as the Prescription asked for, with **no spare
+  row waiting**, which is what makes "this exercise is done" readable at a
+  glance.
+- `+ SET n` at the end of the rows. A prescription is a plan, never a cap:
+  a fourth set of three is ordinary and costs one tap.
+- **The last-time block**: Last Time verbatim, read-only, every set, above the
+  input. Variable height — five rows when the Routine listed that exercise
+  twice, one row for a single set, nothing at all for an exercise never
+  performed. It is the only reference block on the screen; the Prescription is
+  not summarised above it, because two reference blocks above one input
+  disagree with each other by nature, and the Prescription is already the row
+  count and the ghost inside each row.
+
+**A row.** Three states:
+
+| State | Renders as |
+|---|---|
+| Draft (no Set Entry yet) | One line: the index and its **ghost** numbers, dim |
+| Open (the set you are doing) | Two large fields, a **full-width tick directly under them**, `BW` beside the fields when the ghost carries a weight |
+| Written (holds a Set Entry) | One line: index, `reps × weight`, a `−`, and a filled tick |
+
+**The commit is the tick.** It writes the Set Entry with the values present,
+typed or ghosted or a mix. There is no bar, no bottom sheet, nothing that opens,
+and the screen never asks for a second confirmation of a set. The tick sits
+under the fields rather than beside them so the commit is in the same block as
+the input and **cannot end up behind the keyboard**.
+
+**The cursor.** Exactly one row on the whole screen is open: **the first row the
+Session still owes** — the earliest exercise with an unwritten row, and the
+earliest such row in it. Ticking hands it to the next row, and on into the next
+exercise when a plan is full. Tapping any row takes it there instead, including
+backwards past unfinished exercises. A Session whose every planned row is
+written has **no open row at all**, and then `+ SET n` or tapping a row is the
+only way to input. The cursor is derived on every render and never stored
+(§7.1).
+
+**Un-ticking a written set deletes it**, renumbers the survivors contiguously,
+and hands its numbers back to the open row, so a mis-tap costs a re-tick rather
+than a retype. For a middle row those numbers travel to the bottom of the panel,
+because renumbering shifts every later row up. That is correct, and it is
+surprising the first time.
+
+**Correcting a set** is tapping its values, which re-opens that row holding
+them.
+
+**`+ ADD EXERCISE`** at the foot of the scroll reaches the same picker, and is
+the entry point for the whole of an ad-hoc Session. The Session Exercise it adds
+has `prescribedSets == 0`.
+
+**An exercise with no Prescription** — ad-hoc, or added mid-Session — has no plan
+and no ghost. It falls back to one open row with genuinely empty fields and no
+`BW` control, and the old #7 rule applies unchanged: an empty weight field is a
+complete Set Entry meaning no external load. The panel says why it has no plan,
+rather than looking broken.
+
+**Nothing on the screen says you fell short.** The `n / m SETS` count stays, in
+one tone, whether you are ahead, level or behind. No deviation marker, no arrow,
+no second colour, no "behind target" anywhere. The app records what you did; it
+does not grade it.
+
+**The keyboard** is `decimalPad`, which has no return key, so committing cannot
+be a keystroke — that is forced by iOS. See §7.4 for how it is dismissed.
+
+### 6.5 History
+
+**The list.** Reverse-chronological under **day headers**. A day header is never
+a row identity: two Sessions on one day sit under one header and neither is
+special, because two-a-day training is real and a one-per-day rule would be
+enforced against a date the user can freely edit anyway. Every Session in the
+list is finished — an in-progress one is the resume card's job, not history's.
+
+**A row shows what you did, not how much**: the Routine's name, the time of day,
+the exercises in the order performed, and the set count. A Session with no
+Routine reads as an ad-hoc Session; one whose Routine was since deleted still
+resolves the name from the tombstone and is marked as deleted. **There is no
+volume figure, no total, and no duration on any history surface** — a journal
+does not add things up, and a duration is unobtainable by design (§7.3).
+
+**Session detail.** Every Session Exercise with its Set Entries. It carries two
+things:
+
+- **`EDIT`**, which is a requirement rather than a convenience. A finished
+  Session is editable forever, including adding an exercise you forgot, and this
+  is the only screen that path can be reached from. Editing opens §6.4's screen
+  with `FINISH` replaced by `DONE` and no `DISCARD`.
+- **`DELETE SESSION`**, with a confirmation that states this is the only copy.
+  Distinct in kind from #8's `DISCARD` of a Session in progress.
+
+The editable date is unbounded. Resuming a Session never rewrites it.
+
+Tapping an exercise inside a Session detail opens the per-exercise history.
+
+**Per-exercise history.** Reachable from there and **nowhere else** — not the
+catalog, not the picker. If you want to know about bench, you go and read your
+bench days. It carries a sparkline of the top set per Session and the **Personal
+Best**, and those two readouts live only here: never on the history list and
+never on the logging screen, and neither suggests what to lift next. A Personal
+Best is a readout of what happened; the moment it recommends, it has become the
+progression this app does not do.
+
+### 6.6 Session lifecycle
+
+- **A Session is written on start.** It hits the store the moment it begins,
+  paying the debt #2's nested model was chosen for, and so it survives a cold
+  launch mid-workout and resumes exactly where it was.
+- Starting from a Routine creates one `SessionExercise` per `RoutineExercise`,
+  in the Routine's order, each carrying a **copy** of its Prescription (§7.1).
+  Routine order seeds the Session's `position` values and is not a constraint
+  thereafter. A hidden exercise still becomes a Session Exercise.
+- **At most one Session in progress**, a precondition on start (§6.2).
+- **No expiry, no timer, no automatic finishing, ever.** Auto-finishing would
+  fire the pruning below behind the user's back, and with time tracking out of
+  scope the only available signal is a day boundary, which is wrong on its face.
+- **`FINISH`** prunes empty Session Exercises, renumbers the survivors, shows
+  **no summary** — the numbers a summary would show are volume and duration,
+  both out of scope — and **discards the Session outright if it holds zero Set
+  Entries**, rather than writing a row that answers "what did I lift" with
+  silence.
+- **Pruning is an invariant over finished Sessions, not an action of the
+  `FINISH` button.** A finished Session is editable forever, so you can add an
+  exercise to one and leave it empty: **leaving the edit surface prunes and
+  renumbers exactly as finishing does.**
+- **`DISCARD`** is a hard delete cascading to Session Exercises and Set Entries,
+  behind a confirmation.
+- **Deleting a finished Session's last Set Entry removes the Session**, and the
+  confirmation says so *before* it happens — the user tapped "delete this set",
+  not "delete this session".
+- A Session carries nothing else. No note, no `createdAt`, no cached counts.
+
+### 6.7 The exercise picker and the exercise edit sheet
+
+**The picker**, reached from the Routine editor and from the logging screen —
+the same one in both places.
+
+- **Sections by Muscle Group**, six, in `MuscleGroup.allCases` order. That is
+  its only structure: `equipment` is gone, so a later "dumbbell only" filter
+  would cost a new field and a re-curation pass.
+- It **never filters out or greys out** an exercise already added.
+- Hidden exercises are absent, and a **`SHOW HIDDEN`** toggle is the only way
+  back to one.
+- `+ NEW EXERCISE`: a name and a muscle group, and that is all. **Name
+  collisions are not the app's business** — nothing is detected and nothing is
+  warned at create time, there is no uniqueness on `name`, and a later catalog
+  bump lets rows coexist without reconciling names or attributes.
+- **No search.** 60–85 entries over six sections is about a screen per section,
+  so search is an accelerator rather than a requirement. It is the first thing
+  to add if the catalog grows past the §4.2 bound.
+
+**The exercise edit sheet**, off a long press on a picker row: `name`,
+`muscleGroup`, and `HIDE` / `UNHIDE`.
+
+- **Rename is allowed on any exercise**, catalog or custom, and **history shows
+  the new name** — the name is read live, nothing is snapshotted. The muscle
+  group is equally editable.
+- **Removal is always a soft hide**, one path for catalog and custom alike. It
+  is a pure flag flip: it never edits a Routine or a Session, and the surviving
+  row is its own tombstone, so a catalog bump cannot resurrect it.
+- A custom exercise is **first-class and unmarked** in the model. Whether the
+  picker should distinguish the two is deliberately unsettled (§11).
+
+---
+
+## 7. What this spec settles that nothing else did
+
+Five things were handed on to #10 or to "the build" and never recorded; one is a
+contradiction between two records. They are settled here because an
+implementation session cannot proceed without them.
+
+### 7.1 The plan survives a cold launch, by being copied onto the Session Exercise
+
+A `SessionExercise` carries `prescribedSets` / `prescribedReps` /
+`prescribedWeightKilograms`, **copied from its `RoutineExercise` at the moment
+the Session starts**, not read live.
+
+ADR 0002 left this open and said which way to lean: *"If the rows are still laid
+out after a relaunch, the plan is stored rather than computed, and #10 has to
+carry it. The prototype's `RESUMED` state assumes it is — that is the assumption
+to confirm, because the alternative is asking for the plan again mid-workout,
+which is worse."* So it is stored. The question this answers is **how**, and the
+copy wins over two alternatives:
+
+- **A stored draft row per planned set** would put an unfilled thing in the
+  store, which is the exact shape #2 refused and ADR 0002 preserved ("a row that
+  holds no Set Entry is a draft: it has no position, it is not in the set list,
+  it never reaches history"). The copy keeps the store free of unfilled rows:
+  three numbers, not three rows.
+- **A live read of `RoutineExercise`** would let editing a Routine change the
+  rows under a Session in progress. #6 settled that editing a Routine cannot
+  touch past Sessions; a running Session deserves the same protection, and a
+  live read is how it would lose it.
+
+The copy is also the pattern the codebase already uses for exactly this reason —
+`CheckIn.weightKilograms` is *"copied from the nearest weight entry when the
+check-in is created, so the number shown next to a photo never shifts
+afterwards"*.
+
+Consequences, all of them intended:
+
+- `prescribedSets == 0` is the single marker for "no plan, no ghost": an ad-hoc
+  Session, or an exercise added mid-Session. It is what §6.4's fall-back tests.
+- The rows a panel renders are `max(prescribedSets, sets.count)` — so a plan
+  that has been exceeded still shows every set written against it.
+- **A `+ SET n` row that was never ticked does not survive a relaunch.** It
+  carries nothing (no ghost, empty fields), so losing it costs one tap, and that
+  is cheaper than storing an unfilled row to keep it.
+- **The cursor is derived, never stored.** It is the first row the Session still
+  owes, which is a function of what is written — so a cold launch recomputes it
+  and lands on the right row without a field to go stale. A finished plan
+  derives *no* open row, which is the state ADR 0002 wants.
+
+### 7.2 A Set Entry records whether each number was typed
+
+`repsWereTyped: Bool` and `weightWasTyped: Bool`, written at the moment of
+entry. ADR 0002 asked for them and left the definition open; it has to be exact
+or the audit it exists for cannot be run.
+
+**A flag is `false` only when the stored number came from the Prescription.**
+Everything else is `true`: typing it, clearing a field that had a ghost in it,
+and tapping `BW`. Under that definition `weightWasTyped == false` means exactly
+one thing — the weight on this set is a number nobody chose today — which is the
+only definition under which ADR 0001's question ("how many stored sets hold a
+weight the user did not type?") has an answer.
+
+Two corollaries. On an exercise with no Prescription there is no ghost, so both
+flags are always `true`, including the empty weight field that means no load —
+without a ghost, not typing *is* the user's claim. And `BW` is an explicit act,
+so it is a typed claim of no load, not an absence of one.
+
+**Nothing on screen reads these flags.** The prototype's `UNTYPED n / n` counter
+was its instrument, not a feature: a number on the logging screen counting what
+you did not type is one step from the grading ADR 0002 refuses. The question is
+answerable off a backup (`scripts/device.sh backup`, then the store), which is
+where ADR 0001's amendment says to go looking after a few months of real
+Sessions.
+
+### 7.3 There is no duration, anywhere — and ADR 0001 is amended to say so
+
+ADR 0001 says a history row shows *"the Routine's name, the time of day, the
+exercises in the order performed, the duration and the set count."* **The
+duration cannot exist.** #8 refused a `finishedAt` explicitly, because *"the
+brief rules out timestamps beyond the Session's date and a `finishedAt` is a
+tempting half-duration"*, and #10 restated it as *"no `finishedAt`, no
+`createdAt`, no duration on `Session`"*. A Session has one timestamp. There is
+nothing to subtract.
+
+The line came from the #9 prototype's fixture, which carried a `duration: Int`
+on its sample Sessions as scenery. No ticket argued for it and #8 had already
+ruled it out by the time #9's verdict was written.
+
+So: **no duration on any history surface**, and ADR 0001 carries an amendment
+saying the word should not have been there. The **time of day stays** — it is
+`Session.date`, which is stored as a full `Date`, so it costs nothing and
+answers "was that the morning one".
+
+### 7.4 The keyboard is dismissed by the scroll and by a tap, and no toolbar comes back
+
+ADR 0002 deleted the keyboard accessory bar and handed its one unsolved
+consequence to the build: `decimalPad` has no return key, and a half-typed row
+you decide *not* to log leaves the keyboard up.
+
+Ship with `.scrollDismissesKeyboard(.interactively)` plus a tap-outside-to-
+dismiss background, and **no toolbar**. Ticking already clears focus, so the
+common path never needs either. A toolbar would re-create the control ADR 0002
+deleted, and finding 30 is the reason not to: the bar's problem was that it
+accumulated passengers — the commit, `DELETE` and `BW` — and solved the
+keyboard-overlap problem by putting the commit somewhere the layout could not
+reach.
+
+If this proves insufficient in use, the escalation is a keyboard toolbar
+carrying **nothing but a dismiss**, and ADR 0002's "Dismissing the keyboard"
+consequence is where that was predicted.
+
+### 7.5 `seededCatalogVersion` lives in the store, not in `UserDefaults`
+
+As a `CatalogSeedState` model listed in `KaizenSchemaV2`. #3 left it open
+between "the settings store, or a small `SeedState` model"; it has to be the
+model, and `ModelStore` is why.
+
+When the store cannot be read, `ModelStore` moves it aside into `Quarantine/`
+and **opens a fresh, empty one** — moving only the store file and its `-wal`
+and `-shm` sidecars, never `Library/Preferences`. With the version in
+`UserDefaults`, that fresh store would hold zero Exercises while
+`UserDefaults` still claimed the catalog was seeded, so the seeder would never
+run: the app would come up with an empty exercise picker and no way to fix it
+short of deleting the app, which is the one action that loses everything. The
+state has to travel with the store it describes.
+
+It also keeps the schema honest in the way `KaizenSchema.swift` asks for —
+*"every model the app stores is listed here exactly once, so the container, the
+migration plan and the tests cannot drift apart"* — and it makes §4.4's tests
+possible against an in-memory context, with no global state to reset between
+them.
+
+---
+
+## 8. Sample data and empty states
+
+**The catalog is not sample data** (§3.3). It seeds everywhere, including on the
+phone.
+
+**`SampleData` gains Routines and finished Sessions**, and still seeds nothing
+on a real device. It keeps the discipline the #9 fixture had — every case the
+closed tickets pinned down is present, so a surface that cannot render one fails
+visibly:
+
+- Two Routines, `PUSH DAY` and `PULL DAY`, with Prescriptions.
+- Roughly eight finished Sessions across the seeded 120 days, including: **two
+  on one day**; one **ad-hoc** Session with no Routine; one from a **deleted
+  Routine**, whose name still resolves from the tombstone; one listing an
+  exercise **twice**; and one holding only **bodyweight** sets, with no weight
+  at all.
+- **No Session in progress.** That would put every simulator launch into the
+  resume state and hide the empty tab, the start flow and the replaced start
+  affordance.
+
+`SampleData.reset` must delete the new models **child-to-parent** — Set Entry,
+Session Exercise, Session, Routine Exercise, Routine, then Exercise and
+`CatalogSeedState` — so no `.noAction` reference is ever left pointing at a
+deleted row, and so the catalog re-seeds afterwards.
+
+**The `TRAIN` empty state**, which is what a real device shows on first launch:
+no Routines, no history. The Routine list is replaced by a line saying what a
+Routine is — a list of exercises you build once and train from repeatedly — with
+`+ NEW ROUTINE` under it. **`START AD-HOC SESSION` stays live**, because #6
+removed the functional dependency: a Session needs no Routine, so the tab's
+primary action works at zero Routines.
+
+---
+
+## 9. What the design system grows
+
+`Kaizen/Design/` is a display system. Exactly one component takes a number *in*
+today — `HUDStepperRow`, which is `Int`-only with a fixed 84pt field — so this
+screen needs three new things and no more:
+
+1. **A plain monospaced numeric field**, carrying `SetWeightInput`'s typing rule
+   for the weight and an `Int` rule for the reps. Plain fields were by far the
+   cheapest answer the prototype found: one small component, against a
+   hand-rolled keypad, a `Double` stepper or a hand-rolled wheel.
+2. **A ghost state on that field** — the number dim and the field genuinely
+   empty, so typing *replaces* rather than edits.
+3. **A row that commits**, which is a different component from a row that
+   displays. The design system has no row vocabulary at all today.
+
+Plus the barbell glyph for the tab bar (§6.1). **Not** a keyboard accessory bar
+(§7.4).
+
+Two colours acquire meaning a display-only system has never asked of them, and
+both deserve a note in `HUDTheme.swift` where the token is declared:
+**`HUD.dim` now means "a number nobody typed"**, read at arm's length in a gym,
+and a filled tick means "written".
+
+---
+
+## 10. The eleven rulings this document makes
+
+Everything else here is assembled. These are not, and this is the list to argue
+with:
+
+1. **The spec lives at `docs/workout-tracker-spec.md`**, with `README.md`
+   pointing at it, rather than as a new `README.md` section — the README is
+   already carrying both the MVP spec and the prototype's readme, and this is
+   longer than the two of them together.
+2. **The Prescription is three fields** — `prescribedSets: Int`,
+   `prescribedReps: Int`, `prescribedWeightKilograms: Double?` — named for the
+   glossary term, with the weight optional so a pull-up can be prescribed
+   (§2.1).
+3. **The plan survives a cold launch as a copy on the Session Exercise**, not as
+   stored draft rows and not as a live read (§7.1).
+4. **`prescribedSets == 0` is the marker for "no plan, no ghost"** (§7.1).
+5. **The cursor is derived, never stored**, and a `+ SET` row that was never
+   ticked does not survive a relaunch (§7.1).
+6. **Last Time, Personal Best and both history series read finished Sessions
+   only**, excluding the Session in progress — otherwise mid-Session "last time"
+   would be the set you just did, and a Personal Best could appear and then
+   vanish when a Session is discarded (§5.1).
+7. **A typed flag is `false` only when the number came from the Prescription**,
+   and nothing on screen reads the flags (§7.2).
+8. **Adding an exercise to a Routine opens its Prescription editor immediately,
+   with empty fields.** Nothing is defaulted, so a Routine never holds a number
+   the user did not choose (§6.3).
+9. **No duration on any history surface**, with ADR 0001 amended (§7.3).
+10. **The keyboard is dismissed by scroll and tap, with no toolbar**, and the
+    escalation is a dismiss-only toolbar (§7.4).
+11. **`seededCatalogVersion` is a model in the store, not `UserDefaults`**
+    (§7.5).
+
+Two smaller calls, for completeness: the picker **ships without search** (§6.7),
+and `SampleData` **seeds Routines and finished Sessions** but no Session in
+progress (§8).
+
+---
+
+## 11. Deliberately not in this spec
+
+None of these blocks building what is above. They are the map's remaining fog,
+carried forward so it is not mistaken for an oversight.
+
+- **Whether training surfaces on the `STATS` tab at all.** Stats is
+  targets-only today and plan-versus-actual is out of scope, but "last session"
+  or "sessions this week" as a pure readout is a different question. ADR 0001
+  constrains history surfaces only and says nothing about `STATS`.
+- **Dynamic Type in the HUD tab bar.** `Font.hudLabel` is `.system(size:)`,
+  fixed, so the bar never scales with the user's text size — which is *why*
+  §6.1's fit numbers are safe. True of the three-tab bar today, so it is an
+  existing accessibility gap rather than a cost of `TRAIN`, and it wants its own
+  ticket.
+- **Accessibility of the logging screen.** It is the app's first dense grid of
+  numeric inputs, and §6.4's cursor, ghost and in-row commit are all new things
+  to describe to VoiceOver. The screen is settled now, so this is ticketable
+  rather than fog.
+- **Whether the picker should distinguish a custom exercise from a catalog
+  one**, and how a growing custom list stays findable. #4 settled that the model
+  marks a custom exercise in no way at all, so nothing in the store forces or
+  blocks a distinction. It still carries the thumbnail decision: wanting a
+  thumbnail per exercise flips the catalog source to RepDB and pulls an
+  attribution surface into scope (§4).
+- **Repeating a set three rows up in one tap**, which no variant after round 1
+  could do. A drop set is the case for it.

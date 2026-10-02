@@ -32,7 +32,9 @@ Written at a desk, once, and read by the logging screen, which lays out that man
 rows and shows those numbers in them. A plan, never a cap — doing a fourth set of
 three is ordinary, and nothing records that you did. It is the only thing that
 can plan an exercise never performed before, which is why it exists; a plan
-derived from history has nothing to say there.
+derived from history has nothing to say there. A Session Exercise *copies* the
+one that applied to it when it came up, so editing a Routine can no more change
+a Session in progress than it can change a finished one.
 _Avoid_: Goal, target (bare), programming, prescribed weight (as a thing on its
 own)
 
@@ -61,8 +63,11 @@ _Avoid_: Body part, category, target, primary muscle
 
 **Session Exercise**:
 One exercise as it appears within a Session, holding the sets performed against
-it. Exists from the moment the exercise comes up, so an exercise reached but not
-yet started is a real state rather than a gap.
+it and the Prescription that was asked of it. Exists from the moment the exercise
+comes up, so an exercise reached but not yet started is a real state rather than
+a gap. Its Prescription is a copy taken then, not a live reading, and it may have
+none at all — an exercise in an ad-hoc Session, or one added mid-Session, was
+never prescribed anything, which is what leaves its fields empty and unghosted.
 _Avoid_: Exercise log, slot, block
 
 **Set Entry**:
