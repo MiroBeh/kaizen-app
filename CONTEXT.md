@@ -103,6 +103,15 @@ rather than editing it, and so that a set nobody typed looks different from one
 they did. A Ghost is only ever the Prescription — never Last Time.
 _Avoid_: Default, placeholder, suggestion, prefill
 
+**Open Row**:
+The one row on the logging screen that is open for input: the set you are doing.
+It is the first row the Session still owes — the earliest exercise with a row
+left, and the earliest row in it — and it walks down the screen on its own as
+rows are ticked. Exactly one exists anywhere on the screen, and a Session whose
+every planned row is written has none at all. Derived from what is written, never
+stored, so a cold launch lands on the right row.
+_Avoid_: Cursor, active row, current set, focus
+
 **Personal Best**:
 The heaviest Set Entry ever recorded against an Exercise, ties broken by reps.
 A readout of what happened, never a suggestion of what to do next — the moment

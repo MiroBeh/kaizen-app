@@ -15,11 +15,11 @@ shape — a `deleteRule` that tidies up after a removal — would mean that dele
 an exercise from a picker, or a Routine from a list, silently destroys logged
 history that mentions it.
 
-This is not a hypothetical. SwiftData **infers** a rule when none is declared,
-and the inferred behaviour on a to-one relationship is to nullify. A single
-`@Relationship` written without thinking is enough to turn "I don't do cable
-flies any more" into "the four months of cable flies I did are gone", and there
-is no backend and no iCloud: the store on the phone holds the only copy.
+This is not a hypothetical. A single `@Relationship` written with `.cascade` on
+it — the rule the relationship graph suggests if you draw it without asking what
+the rows mean — is enough to turn "I don't do cable flies any more" into "the
+four months of cable flies I did are gone". There is no backend and no iCloud:
+the store on the phone holds the only copy.
 
 Three tickets each ruled on their own corner of this, and #10 restated all of
 them as invariants. They are collected here because they are one decision, and
@@ -28,9 +28,17 @@ model that it has.
 
 ## Decision
 
-**No delete rule from an `Exercise` into anything that references it, ever.**
-Not from `RoutineExercise`, not from `SessionExercise`, and so never into a
-`SetEntry`.
+**No delete may ever reach a `SetEntry`.** Nothing cascades from an `Exercise`
+into anything that references it — not `RoutineExercise`, not `SessionExercise`,
+and so never a `SetEntry`.
+
+**The rule is `.nullify`, written out explicitly**, on `RoutineExercise.exercise`,
+`SessionExercise.exercise` and `Session.routine`. It is what SwiftData infers
+when nothing is declared, and that is precisely why it is declared: an invariant
+this important should be readable in the model rather than resting on a default
+nobody checked. What it buys is that a delete nothing expects costs a *name* and
+never a *set* — the reference goes nil, the logged set survives, and the screen
+renders a placeholder.
 
 **Removing an exercise is always a soft hide** — `Exercise.hiddenAt` — and there
 is one path for it, for catalog entries and user-created ones alike. A hide is a
@@ -57,8 +65,9 @@ whose confirmation states that this is the only copy. Deleting a finished
 Session's **last** Set Entry removes the Session too, and that confirmation says
 so before it happens rather than after.
 
-**Every `.noAction` is declared explicitly** rather than left to the default, so
-the invariant is readable in the model instead of implied by an absence.
+**A nil reference is therefore a state the screens must render**, not one they
+may assume away: a placeholder name, never a dropped row, so that a bug stays
+visible instead of silently hiding a logged set.
 
 ## Consequences
 
@@ -89,7 +98,8 @@ invisible and permanent. The names differ deliberately, and nothing should
 factor them into a shared protocol.
 
 **This is the invariant most likely to be broken by accident**, because breaking
-it looks like tidying up. The guard is in `StoreTests`: deleting a Session
+it looks like tidying up — and because `.cascade` is a shorter word than the rule
+that is correct. The guard is in `StoreTests`: deleting a Session
 leaves its `Exercise` rows and its `Routine` standing, and hiding an `Exercise`
 changes no Routine and no Session.
 
@@ -101,11 +111,21 @@ the catalog the owner of the log, when the log is the only thing in the app that
 cannot be reconstructed.
 
 **`.deny` on the references into `Exercise`**, which would have SwiftData refuse
-to delete a referenced exercise rather than quietly nullifying. It is the
-strictest reading and it is tempting, but it turns `SampleData.reset`'s bulk
-delete into an ordering puzzle enforced at runtime, and the app has no other
-code path that deletes an exercise at all. `.noAction` plus a child-to-parent
-reset order says the same thing without the trap.
+to delete a referenced exercise outright. It is the strictest reading of "never",
+and it is tempting precisely because it makes the store enforce the invariant
+rather than the code remember it. It loses on one practical point: it turns
+`SampleData.reset`'s bulk delete into an ordering puzzle enforced at runtime,
+failing the reset instead of the mistake, and the app has no other code path that
+deletes an exercise at all. `.nullify` plus a documented child-to-parent reset
+order holds the same line without that trap.
+
+**`.noAction`**, which was the first answer here and is the wrong one. It sounds
+like "do nothing", and the appeal is that it refuses to touch history even to nil
+a pointer — but what it leaves behind is a reference to a row that is gone, which
+faults on read rather than reading as absent. That trades a placeholder the user
+can see for a crash they cannot, in a store that is the only copy of the data,
+and it contradicts the one thing this record is for: a stray delete should
+degrade, not detonate.
 
 **Hard-deleting an unused exercise** — one the user has never logged against, so
 nothing would be orphaned. It is defensible and it was ruled out on uniformity:

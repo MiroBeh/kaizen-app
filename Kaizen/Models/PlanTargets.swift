@@ -4,14 +4,9 @@ import SwiftData
 /// The planned values for a normal week. There is exactly one of these; see
 /// `PlanTargets.current(in:)`.
 ///
-/// These are *targets the user sets*, never logged actuals. Nothing is logged
-/// against them and nothing computes plan-versus-actual: calories, macros, steps
-/// and cardio are planned values only.
-///
-/// The app does log actuals elsewhere — the `TRAIN` tab records what was
-/// lifted, see `docs/workout-tracker-spec.md` — so the blanket "logging is out
-/// of scope" this comment used to carry is no longer true of the app. It is
-/// still true of Plan Targets.
+/// These are *targets the user sets*, never logged actuals: nothing is logged
+/// against them and nothing computes plan-versus-actual. Lifting *is* logged,
+/// but not here — see the `TRAIN` tab.
 @Model
 final class PlanTargets {
     var calories: Int
