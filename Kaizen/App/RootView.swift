@@ -41,6 +41,8 @@ struct RootView: View {
             StatsView()
         case .plan:
             PlanView()
+        case .train:
+            TrainView()
         case .progress:
             NavigationStack {
                 #if DEBUG

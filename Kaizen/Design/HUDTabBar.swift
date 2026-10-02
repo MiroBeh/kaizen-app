@@ -1,19 +1,27 @@
 import SwiftUI
 
 enum AppTab: String, CaseIterable, Hashable {
-    case stats, plan, progress
+    /// `TRAIN` is **appended last**, for muscle memory and for the gutter:
+    /// putting `PROGRESS` last would leave its label 15.7pt from the screen
+    /// edge, inside the app's own 20pt one.
+    case stats, plan, progress, train
 
     var title: String {
         switch self {
         case .stats: "STATS"
         case .plan: "PLAN"
         case .progress: "PROGRESS"
+        case .train: "TRAIN"
         }
     }
 }
 
-/// Three-tab bottom navigation. Custom rather than `TabView` so the active
+/// Four-tab bottom navigation. Custom rather than `TabView` so the active
 /// indicator can be a 2pt rule along the top edge, as the design calls for.
+///
+/// Nothing abbreviates at four: `PROGRESS` measures 62.3pt against a 93.8pt
+/// column at 375pt — the narrowest width iOS 18 supports — and the tap target is
+/// 94×72 against a floor of 44. Five tabs is where the type would give.
 struct HUDTabBar: View {
     @Binding var selection: AppTab
 
@@ -52,8 +60,8 @@ struct HUDTabBar: View {
         }
     }
 
-    /// Line-art glyphs matching the design: a 2×2 grid, a signal/plan row, and
-    /// an aperture for photos.
+    /// Line-art glyphs matching the design: a 2×2 grid, a signal/plan row, an
+    /// aperture for photos, and a barbell.
     @ViewBuilder
     private func icon(for tab: AppTab) -> some View {
         switch tab {
@@ -116,6 +124,30 @@ struct HUDTabBar: View {
                     width: 7 * unit, height: 7 * unit
                 )
                 context.stroke(Path(ellipseIn: lens), with: .color(.white), lineWidth: 1.6 * unit)
+            }
+            .foregroundStyle(.white)
+
+        case .train:
+            Canvas { context, size in
+                let unit = size.width / 24
+                let stroke = 1.6 * unit
+                let white = GraphicsContext.Shading.color(.white)
+
+                // A barbell: bar, two collars, two plates. It reads at 22pt,
+                // which is the whole reason it is five rectangles and no more.
+                var bar = Path()
+                bar.move(to: CGPoint(x: 7 * unit, y: 12 * unit))
+                bar.addLine(to: CGPoint(x: 17 * unit, y: 12 * unit))
+                context.stroke(bar, with: white, lineWidth: stroke)
+
+                for x in [4.0, 19.0] {
+                    let plate = CGRect(x: (x - 1) * unit, y: 6 * unit, width: 2 * unit, height: 12 * unit)
+                    context.stroke(Path(plate), with: white, lineWidth: stroke)
+                }
+                for x in [7.0, 17.0] {
+                    let collar = CGRect(x: (x - 0.75) * unit, y: 9 * unit, width: 1.5 * unit, height: 6 * unit)
+                    context.stroke(Path(collar), with: white, lineWidth: stroke)
+                }
             }
             .foregroundStyle(.white)
         }

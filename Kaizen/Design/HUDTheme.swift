@@ -21,13 +21,18 @@ enum HUD {
     static let track = Color(hex: 0x26272A)
     /// Hairline borders and dividers.
     static let border = Color(hex: 0x2C2D30)
-    /// Placeholder glyphs.
+    /// Placeholder glyphs — and, on the logging screen, **a number nobody
+    /// typed**: a Ghost is the Prescription's figure shown dim inside a field
+    /// that is genuinely empty. That is a second meaning for one token, and it
+    /// is deliberate: the two readings never appear in the same place, and both
+    /// say "not yours yet" at arm's length in a gym.
     static let dim = Color(hex: 0x4A4C51)
     /// Labels, units, de-emphasised values.
     static let secondary = Color(hex: 0x909297)
     /// Body text.
     static let primary = Color(hex: 0xE6E6E8)
-    /// Primary values, active states, brackets.
+    /// Primary values, active states, brackets — and a filled tick, which on
+    /// the logging screen means **written**: a Set Entry exists.
     static let accent = Color.white
 
     // MARK: - Metrics

@@ -25,6 +25,31 @@ extension Date {
     }
 }
 
+extension Date {
+    /// `18:30`, 24-hour and locale-independent.
+    ///
+    /// The time of day is the one thing a Session's timestamp is read for
+    /// besides its day — it answers "was that the morning one". There is no
+    /// duration anywhere to pair it with: a Session has a single timestamp, so
+    /// there is nothing to subtract.
+    var hudTime: String {
+        formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute().locale(Locale(identifier: "en_GB")))
+    }
+
+    /// `TODAY`, `YESTERDAY`, or `24 SEP 2026` — the heading a day of training
+    /// sits under, and the date a resume card shows when it is not today's.
+    func hudDayLabel(relativeTo now: Date = .now, calendar: Calendar = .current) -> String {
+        let day = calendar.startOfDay(for: self)
+        let today = calendar.startOfDay(for: now)
+        let days = calendar.dateComponents([.day], from: day, to: today).day ?? 0
+        switch days {
+        case 0: return "TODAY"
+        case 1: return "YESTERDAY"
+        default: return hudDate
+        }
+    }
+}
+
 extension Double {
     /// The weight on a Set Entry, in kilograms: `80`, `77.5`, `82.25`.
     ///
@@ -48,6 +73,52 @@ extension Double {
                 .precision(.fractionLength(0...2))
                 .locale(Locale(identifier: "en_US_POSIX"))
         )
+    }
+}
+
+/// What the user typed into a Set Entry's rep field.
+///
+/// The counterpart to `SetWeightInput`, and deliberately a different shape in
+/// one place: there is no "no reps" reading. A Set Entry cannot exist unfilled,
+/// so an empty rep field is incomplete rather than a statement, where an empty
+/// weight field is a complete set carrying no external load.
+enum SetRepsInput: Equatable {
+    /// A usable rep count.
+    case reps(Int)
+    /// Nothing typed yet. Not a value — the set cannot be written on this.
+    case empty
+    /// Not a rep count, and the keystroke that produced it should not land.
+    case rejected
+
+    init(_ typed: String) {
+        let trimmed = typed.trimmingCharacters(in: .whitespaces)
+        if trimmed.isEmpty {
+            self = .empty
+        } else if trimmed.count <= Self.maximumDigits,
+                  trimmed.allSatisfy(\.isNumber),
+                  let value = Int(trimmed),
+                  value > 0 {
+            self = .reps(value)
+        } else {
+            self = .rejected
+        }
+    }
+
+    var value: Int? {
+        switch self {
+        case .reps(let reps): reps
+        case .empty, .rejected: nil
+        }
+    }
+
+    /// Three digits: 1 to 999 covers a plank held in seconds, which is the
+    /// longest honest rep count there is.
+    static let maximumDigits = 3
+
+    /// Keeps what is still typeable and drops the keystroke that is not, so a
+    /// field cannot be left holding something this type would reject.
+    static func sanitized(_ typed: String) -> String {
+        String(typed.filter(\.isNumber).prefix(maximumDigits))
     }
 }
 
@@ -110,5 +181,18 @@ enum SetWeightInput: Equatable {
         let digits = parts.joined()
         guard !digits.isEmpty, digits.allSatisfy({ $0.isASCII && $0.isNumber }) else { return false }
         return parts.count < 2 || parts[1].count <= 2
+    }
+}
+
+extension SetWeightInput {
+    /// Six characters is the widest sensible load — `1000.5` — and anything
+    /// `SetWeightInput` would reject loses its last keystroke instead of
+    /// landing, so "80." on the way to "80.5" is kept and "8..5" never appears.
+    static func sanitized(_ typed: String) -> String {
+        var candidate = String(typed.prefix(6))
+        while !candidate.isEmpty, SetWeightInput(candidate) == .rejected {
+            candidate.removeLast()
+        }
+        return candidate
     }
 }
