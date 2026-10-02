@@ -6,6 +6,9 @@ Prototype: branch `prototype/logging-input` — `make sim PROTOTYPE=l`
 Amends: [ADR 0001](0001-history-is-a-journal-of-days.md), and the **Routine** and
 **Routine Exercise** entries in the glossary, which were settled by
 [#6](https://github.com/MiroBeh/kaizen-app/issues/6)
+Open consequences since settled by [the spec](../workout-tracker-spec.md):
+whether the plan survives a cold launch (§7.1), what the typed-or-not flags mean
+(§7.2), and how the keyboard is dismissed (§7.4)
 
 ## Context
 

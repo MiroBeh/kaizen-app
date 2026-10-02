@@ -1,7 +1,8 @@
 # 1. History is a journal of days
 
 Status: Accepted, 2026-09-27 — amended 2026-10-02 by
-[ADR 0002](0002-logging-is-ticking-off-the-sets-you-planned.md)
+[ADR 0002](0002-logging-is-ticking-off-the-sets-you-planned.md), and again by
+[the spec](../workout-tracker-spec.md) §7.3, which strikes the duration
 Issue: [#9](https://github.com/MiroBeh/kaizen-app/issues/9)
 Prototype: branch `prototype/history-surfaces` — `make sim PROTOTYPE=1`
 
@@ -32,7 +33,8 @@ one header, and neither is special.
 **A row shows what you did, not how much.** The Routine's name, the time of day,
 the exercises in the order performed, the duration and the set count. There is
 no volume figure and no total anywhere on a history surface — a journal does not
-add things up. A Session with no Routine reads as an ad-hoc Session; one whose
+add things up. — *Amended: there is no duration either. It cannot be computed.
+See the second amendment below.* A Session with no Routine reads as an ad-hoc Session; one whose
 Routine was since deleted still resolves the name from the tombstone and is
 marked as deleted.
 
@@ -132,3 +134,31 @@ Whether the dim number stops being read. The prototype measured this with an
 the real app should be able to answer the same question after a few months. If the
 answer is "nearly all of them", the ghost became an autopilot, and this amendment
 is the thing to withdraw.
+
+## Second amendment, 2026-10-02
+
+The decision above says a history row shows "the duration and the set count".
+**There is no duration.** It was never obtainable, and this record should not
+have claimed it.
+
+**Where it came from.** The prototype this ADR was written from carried a
+`duration: Int` on each fixture Session, as scenery for the row designs. Nothing
+in the ticket asked for it, and nothing argued for it.
+
+**Why it cannot exist.** A Session has exactly one timestamp, its `date`.
+[#8](https://github.com/MiroBeh/kaizen-app/issues/8) refused a `finishedAt`
+outright — the brief rules out timestamps beyond the Session's date, and
+`isFinished` is a Bool precisely so that a tempting half-duration never exists
+to be reached for — and
+[#10](https://github.com/MiroBeh/kaizen-app/issues/10) restated it as "no
+`finishedAt`, no `createdAt`, no duration on `Session`". Both of those were
+settled before this ADR was written. There is nothing to subtract.
+
+**What the row shows instead:** the Routine's name, the time of day, the
+exercises in the order performed, and the set count. The time of day survives,
+because it is `Session.date` itself, stored as a full `Date`.
+
+**What is unchanged.** The rest of this record, including the rule it was
+really making: there is no volume figure and no total anywhere on a history
+surface. A duration would have been the one number on the row that *was* a
+total, so striking it makes the record more consistent than it was, not less.

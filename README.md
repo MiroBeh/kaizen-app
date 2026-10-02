@@ -1,7 +1,8 @@
 # Kaizen – Progression Tracker
 
 ## Vision
-A personal iOS app that shows my fitness plan and body progress at a glance. The look is a lean, tactical dark HUD — monochrome black and grey, monospaced uppercase readouts — without any game mechanics. No XP, ranks, or achievements in the MVP; the styling is purely visual.
+A personal iOS app that shows my fitness plan, my body progress and the lifts I
+log, at a glance. The look is a lean, tactical dark HUD — monochrome black and grey, monospaced uppercase readouts — without any game mechanics. No XP, ranks, or achievements in the MVP; the styling is purely visual.
 
 ## Platform & Tech Stack
 - **Platform:** Native iOS (iPhone)
@@ -49,6 +50,25 @@ Shows my **planned values for a normal week**. These are targets I set manually,
 - Timeline / gallery of all check-ins
 - **Compare:** side-by-side view of two check-ins you pick (e.g. today vs. 3 months ago), showing both dates and the weight difference
 
+### 5. Train (Workout Tracker)
+Logs **what was actually lifted** — the one place the app records actuals rather
+than targets.
+
+- **Routines**: a reusable, ordered list of exercises, each prescribing a set
+  count, a rep target and a weight
+- **Sessions**: one performed instance, started from a Routine or ad-hoc, logged
+  set by set as reps and weight in kilograms
+- **History**: a journal of days, with a per-exercise history carrying a
+  personal best and a top-set sparkline
+- **Last time**: what you lifted on this exercise last time, shown read-only at
+  the moment of entry
+- A bundled catalog of ~70 exercises, plus any the user creates
+
+The build-ready spec is [`docs/workout-tracker-spec.md`](docs/workout-tracker-spec.md):
+the domain model, `KaizenSchemaV2`, the screen flow, the seed catalog format and
+the history surfaces. The decisions behind it are in
+[`docs/adr/`](docs/adr/) and the glossary is [`CONTEXT.md`](CONTEXT.md).
+
 ## Visual Design: Monochrome Dark HUD
 - **Colors:** Black-grey monochrome palette — near-black backgrounds (`#0C0C0D`, `#111113`, `#161618`), dark grey panels (`#1D1E21`, `#26272A`, `#2C2D30`), mid grey for borders and secondary text (`#4A4C51`, `#909297`), light grey / white for primary text (`#E6E6E8`, `#FFFFFF`). No colored accents.
 - **Typography:** Monospaced, uppercase labels (e.g. `PROTEIN // 180G`)
@@ -59,19 +79,28 @@ Shows my **planned values for a normal week**. These are targets I set manually,
 - **Motion:** Short "boot-up" animation when Stats loads, tick-up animation on numbers
 
 ## Screen Structure
-The app uses a three-tab bottom navigation:
+The app uses a four-tab bottom navigation:
 1. **Stats** (overview): planned stats and weight trend
 2. **Plan** (edit): change planned values
 3. **Progress** (photos): check-in gallery and side-by-side compare
+4. **Train** (workout tracker): routines, logging a session, lifting history
+
+`Train` is appended last rather than slotted in, for muscle memory and because
+putting `Progress` at the right edge would leave its label inside the app's own
+20pt gutter.
 
 ## Out of Scope (MVP)
-- Logging actual daily intake, steps or cardio against the plan
+- Logging actual daily intake, steps or cardio against the plan. **Lifting is
+  logged** — see *Train* above; nothing else is, and nothing is ever logged
+  against the planned values, which stay targets-only
+- Volume, 1RM, progression, rest timers and session duration — the workout
+  tracker records what you lifted and does not add it up or grade it
 - Game mechanics (XP, ranks, achievements)
 - Cloud sync / backend
 - Apple Watch app / widgets
 
 ## Possible Future Extensions
-- Log actual values against targets (plan vs. actual completion percentage)
+- Log actual *intake* against targets (plan vs. actual completion percentage)
 - Read steps and workouts from HealthKit automatically
 - iCloud sync and backup for data and photos
 - Swipe slider or ghost overlay for photo comparison
@@ -126,7 +155,7 @@ variables on `make sim` / the flags on `scripts/sim.sh`):
 
 | Argument | Effect |
 |---|---|
-| `-startTab plan` | Opens straight to a tab (`stats`, `plan`, `progress`) |
+| `-startTab plan` | Opens straight to a tab (`stats`, `plan`, `progress`, `train`) |
 | `-openCompare` | Opens Compare on the oldest and newest check-ins |
 | `-openEditor` | Opens the new-check-in sheet |
 | `-seedSampleData` | Seeds the sample history anywhere, including on a phone |
@@ -139,11 +168,15 @@ variables on `make sim` / the flags on `scripts/sim.sh`):
 Kaizen/
   App/          KaizenApp, RootView (tab shell + first-launch bootstrap)
   Design/       HUD tokens, panels, readouts, controls, sparkline, tab bar
-  Models/       PlanTargets, WeightEntry, CheckIn, ProgressPhoto, schema version
-  Services/     WeightTrend, HealthKitService, PhotoStore
-  Features/     Stats, Plan, Progress
-  Support/      ModelStore, sample data, placeholder photos, launch options
-KaizenTests/    Trend maths, store and migration safety, plan arithmetic, seeding
+  Models/       PlanTargets, WeightEntry, CheckIn, ProgressPhoto,
+                Exercise, Routine, Session, catalog seed state, schema version
+  Services/     WeightTrend, TrainingHistory, HealthKitService, PhotoStore
+  Features/     Stats, Plan, Progress, Train
+  Resources/    exercise-catalog.json — the bundled seed catalog
+  Support/      ModelStore, sample data, exercise catalog seeder,
+                placeholder photos, launch options
+KaizenTests/    Trend maths, store and migration safety, plan arithmetic,
+                seeding, set-weight input, the training model and its history
 scripts/        doctor, sim, test, device (install / backup / restore / logs)
 docs/           WORKFLOW.md
 Makefile        shorthand for the scripts — `make` lists the targets

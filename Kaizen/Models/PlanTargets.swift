@@ -4,8 +4,9 @@ import SwiftData
 /// The planned values for a normal week. There is exactly one of these; see
 /// `PlanTargets.current(in:)`.
 ///
-/// These are *targets the user sets*, never logged actuals — logging is
-/// explicitly out of scope for the MVP.
+/// These are *targets the user sets*, never logged actuals: nothing is logged
+/// against them and nothing computes plan-versus-actual. Lifting *is* logged,
+/// but not here — see the `TRAIN` tab.
 @Model
 final class PlanTargets {
     var calories: Int
