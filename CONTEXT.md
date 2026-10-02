@@ -15,16 +15,26 @@ _Avoid_: Goals, budget, macros (as a noun for the whole set)
 **Routine**:
 A reusable, named, ordered list of exercises the user builds once and trains from
 repeatedly — "Push Day". A template; nothing about it records what happened. It
-prescribes exercises and their order only — never a set count, a rep range or a
-weight.
+prescribes the exercises, their order, and what to do on each of them — see
+Prescription. It never records what was done; that is a Session.
 _Avoid_: Workout, plan, program, template, split
 
 **Routine Exercise**:
 One exercise as it appears within a Routine, holding its place in the order and
-nothing else. The counterpart to a Session Exercise: a Routine Exercise is
+its Prescription. The counterpart to a Session Exercise: a Routine Exercise is
 intended, a Session Exercise is performed. The same exercise may appear twice in
 one Routine.
-_Avoid_: Slot, target, prescription, planned exercise
+_Avoid_: Slot, target, planned exercise
+
+**Prescription**:
+What a Routine Exercise asks for: a number of sets, a rep target and a weight.
+Written at a desk, once, and read by the logging screen, which lays out that many
+rows and shows those numbers in them. A plan, never a cap — doing a fourth set of
+three is ordinary, and nothing records that you did. It is the only thing that
+can plan an exercise never performed before, which is why it exists; a plan
+derived from history has nothing to say there.
+_Avoid_: Goal, target (bare), programming, prescribed weight (as a thing on its
+own)
 
 ### Training
 
@@ -58,7 +68,9 @@ _Avoid_: Exercise log, slot, block
 **Set Entry**:
 One logged set within a Session Exercise: the reps performed and the weight used.
 Always a working set — warm-ups are not logged. A Set Entry only exists once
-performed; there is no blank set waiting to be filled in. The weight is
+performed; there is no blank set waiting to be filled in. The rows the logging
+screen lays out ahead of you are drafts, not Set Entries: they hold no position,
+they are not in the set list, and nothing is written until one is ticked. The weight is
 kilograms, and its *meaning* belongs to the user: whether it counts the bar, and
 whether a dumbbell figure is one hand or the pair, is their own convention held
 consistently. The app asserts none and validates none, which is why showing the
@@ -72,10 +84,19 @@ it there — the reference shown when that Exercise comes up again. Read across
 Routines, not within one: the last time you benched is the last time you
 benched, whatever Routine that Session came from, which is also the only reading
 that still answers inside an ad-hoc Session. Shown whole, verbatim and read
-only; the app never writes it into an input, because a weight's meaning is the
-user's own convention and a number they did not type is not their claim. An
+only; **the app never writes it into an input**, because a weight's meaning is the
+user's own convention and a number they did not type is not their claim. What a
+field may arrive holding is the Prescription, as a Ghost, and never this. An
 Exercise appearing twice in one Session has two nodes, and Last Time is both.
 _Avoid_: Previous, last set, suggested weight, prefill
+
+**Ghost**:
+A Prescription's number shown dim inside an empty field on the logging screen,
+which is what gets written if nothing is typed over it. The field is genuinely
+empty and the number is dim rather than entered, so that typing replaces it
+rather than editing it, and so that a set nobody typed looks different from one
+they did. A Ghost is only ever the Prescription — never Last Time.
+_Avoid_: Default, placeholder, suggestion, prefill
 
 **Personal Best**:
 The heaviest Set Entry ever recorded against an Exercise, ties broken by reps.
