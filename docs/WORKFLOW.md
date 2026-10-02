@@ -105,8 +105,8 @@ Four things *do* destroy it, and all four are avoidable:
 `@Model`:
 
 - **Adding** a model, or a property that is optional or has a default, is a
-  lightweight migration. Add `KaizenSchemaV2`, list it in `schemas`, and append
-  `.lightweight(fromVersion: KaizenSchemaV1.self, toVersion: KaizenSchemaV2.self)`.
+  lightweight migration. Add `KaizenSchemaV3`, list it in `schemas`, and append
+  `.lightweight(fromVersion: KaizenSchemaV2.self, toVersion: KaizenSchemaV3.self)`.
 - **Renaming or retyping** a property, or changing a relationship, needs a
   `.custom` stage that copies values across, and the old shape has to stay
   available for it to read from.
@@ -114,6 +114,11 @@ Four things *do* destroy it, and all four are avoidable:
 `StoreTests.dataSurvivesReopening` is the test that fails when a change would
 have cost you your history: it writes a store, opens it again with the current
 schema, and expects the data back. Run `scripts/test.sh` after touching a model.
+
+`StoreTests.theShippedV1StoreMigrates` is the one that proves the migration
+against data the *old* build wrote, from a store checked in at
+`KaizenTests/Fixtures/v1.store`. Capture one of those per schema version while
+the old shape is still in the source — its README says how.
 
 ### When the store cannot be opened anyway
 

@@ -96,6 +96,44 @@ struct StoreTests {
         #expect(try context.fetchCount(FetchDescriptor<Session>()) == 0)
     }
 
+    @Test("A store written by the shipped V1 build opens under V2 with its data intact")
+    func theShippedV1StoreMigrates() throws {
+        let fixture = try #require(
+            Fixture.v1StoreURL,
+            "KaizenTests/Fixtures/v1.store is missing from the test bundle"
+        )
+        // Copied out of the bundle first: opening it migrates it in place, and
+        // a fixture that migrates itself only proves anything once.
+        let url = try temporaryStoreURL()
+        try FileManager.default.copyItem(at: fixture, to: url)
+
+        let opened = ModelStore.open(at: url)
+        #expect(opened.quarantine == nil, "the real V1 store was rejected rather than migrated")
+        let context = ModelContext(opened.container)
+
+        // What was in it when V1 wrote it.
+        let weights = try context.fetch(FetchDescriptor<WeightEntry>(sortBy: [SortDescriptor(\.date)]))
+        #expect(weights.count == 6)
+        #expect(weights.last?.kilograms == 83.4)
+        #expect(weights.first?.source == .appleHealth)
+        let checkIns = try context.fetch(FetchDescriptor<CheckIn>())
+        #expect(checkIns.count == 1)
+        #expect(checkIns.first?.note == "week 4")
+        #expect(checkIns.first?.capturedPoses == Pose.allCases)
+        #expect(PlanTargets.current(in: context).calories == 2310)
+
+        // And the training tables arrive empty, ready for the catalog seed.
+        #expect(try context.fetchCount(FetchDescriptor<Exercise>()) == 0)
+        #expect(try context.fetchCount(FetchDescriptor<Session>()) == 0)
+        #expect(try context.fetchCount(FetchDescriptor<Routine>()) == 0)
+
+        // It is a real store afterwards, not a read-only curiosity.
+        let bench = Fixture.exercise(in: context)
+        _ = Fixture.session(performed: [(bench, [(8, 80)])], in: context)
+        try context.save()
+        #expect(try context.fetchCount(FetchDescriptor<SetEntry>()) == 1)
+    }
+
     @Test("A Prescription survives a store reopen, including the nils inside it")
     func prescriptionRoundTripsAcrossALaunch() throws {
         let url = try temporaryStoreURL()

@@ -68,6 +68,20 @@ func expectClose(
     )
 }
 
+/// Resolves the test bundle, which is where checked-in fixture files land.
+private final class TestBundleToken {}
+
+extension Fixture {
+    /// A store written by the shipped V1 build, checked in as a binary.
+    ///
+    /// It is the only way to prove the migration that actually meets real data
+    /// on a phone: the V1 shape is no longer in the source, so nothing in the
+    /// test suite can write one any more.
+    static var v1StoreURL: URL? {
+        Bundle(for: TestBundleToken.self).url(forResource: "v1", withExtension: "store")
+    }
+}
+
 // MARK: - Training fixtures
 
 extension Fixture {
