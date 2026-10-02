@@ -129,18 +129,28 @@ enum SessionCaption {
     }
 
     static func note(for session: Session) -> String? {
-        session.routine?.isDeleted == true ? "ROUTINE DELETED" : nil
+        session.routine?.isTombstoned == true ? "ROUTINE DELETED" : nil
     }
 
     static func exercises(in session: Session) -> String {
         let names = session.orderedExercises.map(\.exerciseName)
         guard !names.isEmpty else { return "NO EXERCISES" }
-        return names.joined(separator: " · ").uppercased()
+        return list(names)
+    }
+
+    /// Exercise names in the order performed, as one line.
+    static func list(_ names: [String]) -> String {
+        names.joined(separator: " · ").uppercased()
+    }
+
+    /// `1 SET` / `11 SETS`. A count, never a total: a journal does not add
+    /// things up, and there is no volume figure anywhere to pair this with.
+    static func setCount(_ count: Int) -> String {
+        count == 1 ? "1 SET" : "\(count) SETS"
     }
 
     static func setCount(for session: Session) -> String {
-        let count = session.setCount
-        return count == 1 ? "1 SET" : "\(count) SETS"
+        setCount(session.setCount)
     }
 }
 
@@ -316,7 +326,7 @@ struct SessionDetailView: View {
                 .lineLimit(2)
                 .multilineTextAlignment(.leading)
             Spacer(minLength: 0)
-            Text(node.sets.count == 1 ? "1 SET" : "\(node.sets.count) SETS")
+            Text(SessionCaption.setCount(node.sets.count))
                 .font(.hudLabel(9))
                 .foregroundStyle(HUD.secondary)
             if chevron {

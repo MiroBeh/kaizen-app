@@ -76,6 +76,14 @@ extension Double {
     }
 }
 
+/// `80 × 8`, or `BW × 8` when there is no external load.
+///
+/// The one place a weight-and-reps pair is spelled, so what a plan ghosts, what
+/// a tick is about to write and what a written row shows cannot drift apart.
+func hudSetSummary(weightKilograms: Double?, reps: Int) -> String {
+    "\(weightKilograms.map(\.hudSetWeight) ?? "BW") × \(reps)"
+}
+
 /// What the user typed into a Set Entry's rep field.
 ///
 /// The counterpart to `SetWeightInput`, and deliberately a different shape in

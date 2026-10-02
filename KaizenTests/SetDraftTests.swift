@@ -1,4 +1,5 @@
 import Foundation
+import SwiftData
 import Testing
 
 @testable import Kaizen
@@ -156,6 +157,43 @@ struct SetDraftTests {
         #expect(draft.weight == "80.", "mid-type on the way to 80.5")
         draft.type(weight: "8..5")
         #expect(draft.weight == "8.")
+    }
+
+    @MainActor
+    @Test("A panel lays out the plan's rows, with no spare row waiting")
+    func rowsFollowThePlan() throws {
+        let context = try makeInMemoryContext()
+        let bench = Fixture.exercise(in: context)
+        let session = Fixture.session(finished: false, performed: [(bench, [])], in: context)
+        let node = try #require(session.orderedExercises.first)
+        node.prescription = Prescription(sets: 3, reps: 8, weightKilograms: 80)
+
+        #expect(SessionRows.count(for: node) == 3)
+        // `+ SET 4` adds a row; a plan is a plan and never a cap.
+        #expect(SessionRows.count(for: node, extra: 1) == 4)
+
+        for _ in 0..<5 {
+            SessionLifecycle.log(.typed(reps: 8, weightKilograms: 80), to: node, in: context)
+        }
+        // Five written against a plan of three still shows all five.
+        #expect(SessionRows.count(for: node) == 5)
+    }
+
+    @MainActor
+    @Test("An exercise with no plan opens with one row and grows a tap at a time")
+    func rowsWithoutAPlan() throws {
+        let context = try makeInMemoryContext()
+        let bench = Fixture.exercise(in: context)
+        let session = Fixture.session(finished: false, performed: [(bench, [])], in: context)
+        let node = try #require(session.orderedExercises.first)
+
+        // Nothing prescribed it, so there is no plan to have finished: one row.
+        #expect(SessionRows.count(for: node) == 1)
+
+        SessionLifecycle.log(.typed(reps: 12, weightKilograms: nil), to: node, in: context)
+        // And no spare row waiting afterwards — the next one is a `+ SET` away.
+        #expect(SessionRows.count(for: node) == 1)
+        #expect(SessionRows.count(for: node, extra: 1) == 2)
     }
 
     @Test("The reps rule reads a count, an empty field and a refusal apart")

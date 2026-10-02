@@ -123,51 +123,32 @@ struct HUDNumberField<Focus: Hashable>: View {
 
 // MARK: - The tick
 
-/// The control that writes a set, in the three states a row can be in.
+/// The control on a written row. Filled, because a written Set Entry is the
+/// only thing on the logging screen that is a fact — and filled the same way
+/// whatever the numbers came from, since nothing on screen reads the
+/// from-the-plan flags.
 ///
-/// `done` is filled, because a written Set Entry is the only thing on the
-/// logging screen that is a fact. `ready` is hollow with a dim glyph: there is
-/// something to write, typed or ghosted. `blocked` is hollow and empty — no reps
-/// anywhere, so there is no set to write, and the control says so by holding
-/// nothing rather than by going grey-on-grey.
+/// Tapping it un-ticks, which is a real delete of a real Set Entry. A draft row
+/// carries no tick at all: there is nothing to un-tick, and a draft is discarded
+/// by not ticking it.
 struct HUDTick: View {
-    enum Mode {
-        case done, ready, blocked
-    }
-
-    let mode: Mode
     var size: CGFloat = 30
-    /// Marked when the set it wrote holds a number nobody typed.
-    var ghosted = false
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             ZStack {
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .fill(mode == .done ? (ghosted ? HUD.secondary : HUD.accent) : .clear)
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .strokeBorder(stroke, lineWidth: mode == .done ? 0 : 1)
-                if mode != .blocked {
-                    Text("✓")
-                        .font(.hudDisplay(size * 0.45))
-                        .foregroundStyle(mode == .done ? HUD.background : HUD.dim)
-                }
+                    .fill(HUD.accent)
+                Text("✓")
+                    .font(.hudDisplay(size * 0.45))
+                    .foregroundStyle(HUD.background)
             }
             .frame(width: size, height: size)
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .disabled(mode == .blocked)
-        .accessibilityLabel(mode == .done ? "Logged, tap to undo" : "Log this set")
-    }
-
-    private var stroke: Color {
-        switch mode {
-        case .done: .clear
-        case .ready: HUD.secondary
-        case .blocked: HUD.border
-        }
+        .accessibilityLabel("Logged, tap to undo")
     }
 }
 

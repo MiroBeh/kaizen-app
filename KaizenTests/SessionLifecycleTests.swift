@@ -89,7 +89,7 @@ struct SessionLifecycleTests {
         let first = try #require(SessionLifecycle.inProgress(in: context))
         let bench = Fixture.exercise(in: context)
         let node = SessionLifecycle.add(bench, to: first, in: context)
-        SessionLifecycle.log(reps: 8, weightKilograms: 80, repsFromPrescription: false, weightFromPrescription: false, to: node, in: context)
+        SessionLifecycle.log(.typed(reps: 8, weightKilograms: 80), to: node, in: context)
         SessionLifecycle.finish(first, in: context)
 
         #expect(SessionLifecycle.inProgress(in: context) == nil)
@@ -123,7 +123,7 @@ struct SessionLifecycleTests {
 
         // Bench and the incline press were done; the fly in the middle was not.
         for node in [session.orderedExercises[0], session.orderedExercises[2]] {
-            SessionLifecycle.log(reps: 8, weightKilograms: 80, repsFromPrescription: false, weightFromPrescription: false, to: node, in: context)
+            SessionLifecycle.log(.typed(reps: 8, weightKilograms: 80), to: node, in: context)
         }
 
         SessionLifecycle.finish(session, in: context)
@@ -214,7 +214,7 @@ struct SessionLifecycleTests {
         let bench = Fixture.exercise(in: context)
         let session = try #require(SessionLifecycle.startAdHoc(in: context))
         let node = SessionLifecycle.add(bench, to: session, in: context)
-        let logged = SessionLifecycle.log(reps: 8, weightKilograms: 80, repsFromPrescription: false, weightFromPrescription: false, to: node, in: context)
+        let logged = SessionLifecycle.log(.typed(reps: 8, weightKilograms: 80), to: node, in: context)
 
         SessionLifecycle.delete(logged, in: context)
         try context.save()
@@ -230,7 +230,7 @@ struct SessionLifecycleTests {
         let bench = Fixture.exercise(in: context)
         let session = try #require(SessionLifecycle.startAdHoc(in: context))
         let node = SessionLifecycle.add(bench, to: session, in: context)
-        SessionLifecycle.log(reps: 8, weightKilograms: 80, repsFromPrescription: false, weightFromPrescription: false, to: node, in: context)
+        SessionLifecycle.log(.typed(reps: 8, weightKilograms: 80), to: node, in: context)
 
         SessionLifecycle.discard(session, in: context)
         try context.save()
@@ -247,26 +247,21 @@ struct SessionLifecycleTests {
         let session = try #require(SessionLifecycle.startAdHoc(in: context))
         let node = SessionLifecycle.add(bench, to: session, in: context)
 
+        // Ticked without a keystroke: both numbers came from the plan.
         let ghosted = SessionLifecycle.log(
-            reps: 8,
-            weightKilograms: 80,
-            repsFromPrescription: true,
-            weightFromPrescription: true,
+            SetValues(reps: 8, weightKilograms: 80, repsFromPrescription: true, weightFromPrescription: true),
             to: node,
             in: context
         )
-        #expect(ghosted.isFullyTyped == false)
+        #expect(ghosted.repsFromPrescription)
+        #expect(ghosted.weightFromPrescription)
 
-        SessionLifecycle.update(
-            ghosted,
-            reps: 7,
-            weightKilograms: 82.5,
-            repsFromPrescription: false,
-            weightFromPrescription: false,
-            in: context
-        )
+        // Corrected by hand, which makes both of them the user's.
+        SessionLifecycle.update(ghosted, to: .typed(reps: 7, weightKilograms: 82.5), in: context)
         #expect(ghosted.reps == 7)
-        #expect(ghosted.isFullyTyped)
+        #expect(ghosted.weightKilograms == 82.5)
+        #expect(ghosted.repsFromPrescription == false)
+        #expect(ghosted.weightFromPrescription == false)
         #expect(ghosted.position == 0)
     }
 
@@ -277,7 +272,7 @@ struct SessionLifecycleTests {
         let session = try #require(SessionLifecycle.startAdHoc(in: context))
         let started = session.date
         let node = SessionLifecycle.add(bench, to: session, in: context)
-        SessionLifecycle.log(reps: 8, weightKilograms: 80, repsFromPrescription: false, weightFromPrescription: false, to: node, in: context)
+        SessionLifecycle.log(.typed(reps: 8, weightKilograms: 80), to: node, in: context)
 
         #expect(SessionLifecycle.inProgress(in: context)?.date == started)
         SessionLifecycle.finish(session, in: context)

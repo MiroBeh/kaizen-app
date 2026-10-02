@@ -72,7 +72,7 @@ struct TrainingModelTests {
         try context.save()
 
         #expect(session.routine?.name == "LEG DAY")
-        #expect(session.routine?.isDeleted == true)
+        #expect(session.routine?.isTombstoned == true)
     }
 
     @Test("Removing an exercise from a Routine renumbers the survivors and touches no Session")
@@ -134,10 +134,7 @@ struct TrainingModelTests {
 
         for index in 0..<4 {
             SessionLifecycle.log(
-                reps: 8,
-                weightKilograms: 80,
-                repsFromPrescription: false,
-                weightFromPrescription: false,
+                SetValues(reps: 8, weightKilograms: 80, repsFromPrescription: false, weightFromPrescription: false),
                 to: node,
                 in: context
             )

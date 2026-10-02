@@ -171,6 +171,11 @@ What the suite covers today:
 | `PlanTargetsTests` | Macro arithmetic, the calorie tolerance, the single-row targets |
 | `SeedingTests` | Demo content seeds once, never overwrites real data, and stays off the phone |
 | `SetWeightTests` | How the weight on a set displays, and what a typed weight field accepts |
+| `TrainingModelTests` | The delete rules, contiguous positions after a delete or a drag, a bodyweight set storing no weight |
+| `SessionLifecycleTests` | Start, resume, finish, discard, and the rule that no finished Session holds zero sets |
+| `SetDraftTests` | What the Ghost writes, and which of a set's numbers the user actually chose |
+| `TrainingHistoryTests` | Last Time, Personal Best and the sparkline — finished Sessions only, and an exercise twice in one |
+| `CatalogTests` | The seeder adds and never reconciles, and the bundled file stays inside its bound |
 
 Tests run against the app target, so they can use SwiftData and UIKit. The
 simulator they run in is thrown away between runs; nothing they write reaches

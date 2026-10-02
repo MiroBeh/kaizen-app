@@ -39,10 +39,10 @@ typealias CurrentSchema = KaizenSchemaV2
 
 /// How an older store on disk is brought up to `CurrentSchema`.
 ///
-/// V1 to V2 adds eleven models and changes none, so it is a single
-/// `.lightweight` stage. When a model changes, the store on the device already
-/// holds real weigh-ins, check-ins and Sessions, so the change has to be
-/// declared here rather than discovered as a launch failure:
+/// V1 to V2 adds seven models and changes none of the four already there, so it
+/// is a single `.lightweight` stage. When a model changes, the store on the
+/// device already holds real weigh-ins, check-ins and Sessions, so the change
+/// has to be declared here rather than discovered as a launch failure:
 ///
 /// - **Additive** changes — a new model, or a new property that is optional or
 ///   has a default — are handled by a `.lightweight` stage. Add

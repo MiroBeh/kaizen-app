@@ -63,26 +63,12 @@ struct SetDraft: Equatable {
 
     // MARK: - What the tick writes
 
-    /// The set a tick would write, or `nil` when there is no set to write.
-    struct Resolution: Equatable {
-        var reps: Int
-        var weightKilograms: Double?
-        /// True only when the stored number came from the Prescription.
-        var repsFromPrescription: Bool
-        var weightFromPrescription: Bool
-
-        /// In the same words the written row will use.
-        var summary: String {
-            "\(weightKilograms.map(\.hudSetWeight) ?? "BW") × \(reps)"
-        }
-    }
-
     /// Resolves the two fields against the Ghost — which is only ever the
     /// Prescription, and is `nil` for an exercise that was prescribed nothing.
     ///
     /// Reps gate the set: no rep count typed and none prescribed means there is
     /// nothing to write, which is the `blocked` tick.
-    func resolved(against prescription: Prescription?) -> Resolution? {
+    func resolved(against prescription: Prescription?) -> SetValues? {
         let typedReps = SetRepsInput(reps)
         if typedReps == .rejected { return nil }
 
@@ -132,7 +118,7 @@ struct SetDraft: Equatable {
             weightFromPrescription = false
         }
 
-        return Resolution(
+        return SetValues(
             reps: reps,
             weightKilograms: weightKilograms,
             repsFromPrescription: repsFromPrescription,
@@ -155,5 +141,23 @@ struct SetDraft: Equatable {
     /// and neither does one with no plan, where an empty field already says it.
     static func offersNoLoad(for prescription: Prescription?) -> Bool {
         prescription?.weightKilograms != nil
+    }
+}
+
+/// How many rows one panel lays out.
+///
+/// Exactly as many as the Prescription asked for, with **no spare row waiting**,
+/// which is what makes "this exercise is done" readable at a glance — plus any
+/// `+ SET` the user has tapped, and never fewer than the sets already written,
+/// because a plan is a plan and never a cap.
+///
+/// An exercise with no plan has no finished state to read, so it opens with one
+/// empty row and grows by `+ SET` from there, exactly as it would under a plan.
+enum SessionRows {
+    static func count(for node: SessionExercise, extra: Int = 0) -> Int {
+        guard let prescription = node.prescription else {
+            return max(node.sets.count + extra, 1)
+        }
+        return max(node.rowCount, prescription.sets + extra)
     }
 }

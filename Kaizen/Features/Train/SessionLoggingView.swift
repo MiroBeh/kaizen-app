@@ -56,7 +56,6 @@ struct SessionLoggingView: View {
 
     @State private var showingPicker = false
     @State private var confirmingDiscard = false
-    @State private var confirmingEmptyFinish = false
     @State private var pendingSetDeletion: SetEntry?
     @State private var pendingExerciseRemoval: SessionExercise?
     /// Set when this Session has been finished or discarded out from under the
@@ -138,12 +137,6 @@ struct SessionLoggingView: View {
             } message: {
                 Text("Every set logged in it goes with it. This cannot be undone.")
             }
-            .confirmationDialog("Nothing was logged", isPresented: $confirmingEmptyFinish, titleVisibility: .visible) {
-                Button("Finish and discard", role: .destructive) { end { SessionLifecycle.finish(session, in: context) } }
-                Button("Keep logging", role: .cancel) {}
-            } message: {
-                Text("A session with no sets in it is not kept — finishing now discards it.")
-            }
             .confirmationDialog(
                 "Delete this set?",
                 isPresented: Binding(
@@ -199,7 +192,7 @@ struct SessionLoggingView: View {
                     .frame(width: 24, height: HUD.tapTarget)
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(session.routine?.name ?? "AD-HOC SESSION")
+                    Text(SessionCaption.title(for: session))
                         .font(.hudDisplay(17))
                         .foregroundStyle(HUD.accent)
                         .lineLimit(1)
@@ -217,8 +210,6 @@ struct SessionLoggingView: View {
 
                 if !isEditingHistory {
                     Menu {
-                        Button("ADD EXERCISE") { showingPicker = true }
-                        Divider()
                         Button("DISCARD SESSION", role: .destructive) { confirmingDiscard = true }
                     } label: {
                         Text("⋯")
@@ -312,13 +303,11 @@ struct SessionLoggingView: View {
             }
 
             // A prescription is a plan, never a cap: a fourth set of three is
-            // ordinary and costs one tap. An exercise with no plan already has
-            // its next row open, so it needs no button.
-            if node.prescription != nil {
-                HUDSmallAction(label: "SET \(rows + 1)") {
-                    extraRows[node.persistentModelID, default: 0] += 1
-                    opened = RowKey(node: node.persistentModelID, row: rows + 1)
-                }
+            // ordinary and costs one tap. Adding a row also opens it — you
+            // tapped `+ SET` because that is the set you are about to do.
+            HUDSmallAction(label: "SET \(rows + 1)") {
+                extraRows[node.persistentModelID, default: 0] += 1
+                opened = RowKey(node: node.persistentModelID, row: rows + 1)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -456,11 +445,11 @@ struct SessionLoggingView: View {
                 .frame(width: 14, alignment: .leading)
 
             if let written {
-                // A filled tick means written. Tapping it un-ticks, which is a
-                // real delete of a real Set Entry.
-                HUDTick(mode: .done, ghosted: !written.isFullyTyped) {
-                    untick(node: node, entry: written)
-                }
+                // A filled tick means written, and it looks the same whether the
+                // numbers were typed or ghosted: nothing on screen reads those
+                // flags, because a counter of what you did not type is one step
+                // from the grading this app refuses.
+                HUDTick { untick(node: node, entry: written) }
             } else {
                 // A draft row carries no tick: there is nothing to un-tick, and
                 // a draft is discarded by not ticking it. Tapping it opens it.
@@ -507,23 +496,9 @@ struct SessionLoggingView: View {
         guard let resolved = draft.resolved(against: node.prescription) else { return }
 
         if let written {
-            SessionLifecycle.update(
-                written,
-                reps: resolved.reps,
-                weightKilograms: resolved.weightKilograms,
-                repsFromPrescription: resolved.repsFromPrescription,
-                weightFromPrescription: resolved.weightFromPrescription,
-                in: context
-            )
+            SessionLifecycle.update(written, to: resolved, in: context)
         } else {
-            SessionLifecycle.log(
-                reps: resolved.reps,
-                weightKilograms: resolved.weightKilograms,
-                repsFromPrescription: resolved.repsFromPrescription,
-                weightFromPrescription: resolved.weightFromPrescription,
-                to: node,
-                in: context
-            )
+            SessionLifecycle.log(resolved, to: node, in: context)
         }
 
         drafts[key] = nil
@@ -586,11 +561,8 @@ struct SessionLoggingView: View {
             return
         }
         // Finishing prunes, shows no summary, and discards the Session outright
-        // if it holds no sets — which is worth saying out loud first.
-        guard session.setCount > 0 else {
-            confirmingEmptyFinish = true
-            return
-        }
+        // if it holds no sets rather than writing a row that answers "what did I
+        // lift" with silence.
         end { SessionLifecycle.finish(session, in: context) }
     }
 
@@ -605,16 +577,9 @@ struct SessionLoggingView: View {
 
     // MARK: - Reads
 
-    /// How many rows a panel lays out: exactly as many as the Prescription asked
-    /// for, with no spare row waiting, which is what makes "this exercise is
-    /// done" readable at a glance.
-    ///
-    /// An exercise with no plan is the exception: it falls back to one open row
-    /// at the end, since there is no plan to have finished.
+    /// How many rows a panel lays out, including the `+ SET`s tapped here.
     private func displayRows(for node: SessionExercise) -> Int {
-        guard let prescription = node.prescription else { return node.sets.count + 1 }
-        let extra = extraRows[node.persistentModelID] ?? 0
-        return max(prescription.sets + extra, node.sets.count)
+        SessionRows.count(for: node, extra: extraRows[node.persistentModelID] ?? 0)
     }
 
     /// The one row on the screen that is open: the row the user tapped, or the
@@ -692,12 +657,5 @@ struct SessionLoggingView: View {
         }
         guard sets > 0 else { return "Nothing is logged against it." }
         return "Its \(sets) logged \(sets == 1 ? "set goes" : "sets go") with it."
-    }
-}
-
-extension Prescription {
-    /// What a draft row shows: the Ghost's pair, dim, on the row it applies to.
-    var rowGhost: String {
-        "\(weightKilograms.map(\.hudSetWeight) ?? "BW") × \(reps)"
     }
 }

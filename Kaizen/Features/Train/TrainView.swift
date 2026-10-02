@@ -203,7 +203,7 @@ struct TrainView: View {
                 // The Routine's name always, and the date whenever it is not
                 // today — a Session you forgot about last week should say so.
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(session.routine?.name ?? "AD-HOC SESSION")
+                    Text(SessionCaption.title(for: session))
                         .font(.hudDisplay(18))
                         .foregroundStyle(HUD.accent)
                         .lineLimit(2)
@@ -214,20 +214,8 @@ struct TrainView: View {
                             .foregroundStyle(HUD.secondary)
                     }
                 }
-
-                Text(progressLine(session))
-                    .font(.hudLabel(10))
-                    .foregroundStyle(HUD.secondary)
             }
         }
-    }
-
-    private func progressLine(_ session: Session) -> String {
-        let sets = session.setCount
-        let exercises = session.exercises.count
-        let setWord = sets == 1 ? "SET" : "SETS"
-        let exerciseWord = exercises == 1 ? "EXERCISE" : "EXERCISES"
-        return "\(sets) \(setWord) LOGGED · \(exercises) \(exerciseWord)"
     }
 
     private func routineRow(_ routine: Routine) -> some View {
@@ -270,10 +258,13 @@ struct TrainView: View {
         }
     }
 
+    /// A row whose exercise reference came back nil keeps its place and reads as
+    /// a placeholder, rather than quietly shortening the list — a bug stays
+    /// visible instead of looking like a Routine the user shortened.
     private func summary(of routine: Routine) -> String {
-        let names = routine.orderedExercises.compactMap { $0.exercise?.name }
+        let names = routine.orderedExercises.map(\.exerciseName)
         guard !names.isEmpty else { return "NO EXERCISES YET" }
-        return names.joined(separator: " · ").uppercased()
+        return SessionCaption.list(names)
     }
 }
 

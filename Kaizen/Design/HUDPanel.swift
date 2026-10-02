@@ -79,6 +79,16 @@ extension View {
     }
 }
 
+extension View {
+    /// A `List` row that keeps the HUD's own surfaces: no system background, no
+    /// separator, no inset. `List` is used only where rows drag to reorder.
+    func hudRow() -> some View {
+        listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
+            .listRowInsets(EdgeInsets(top: 2, leading: HUD.screenPadding, bottom: 2, trailing: HUD.screenPadding))
+    }
+}
+
 /// Hairline that eats the remaining horizontal space in a status row.
 struct HUDRule: View {
     var body: some View {

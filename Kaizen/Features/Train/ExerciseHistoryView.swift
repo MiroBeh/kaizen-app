@@ -96,10 +96,14 @@ struct ExerciseHistoryView: View {
                         WeightSparkline(values: weights)
                             .frame(height: 48)
                     }
-                } else if weights.isEmpty {
-                    Text("NO LOADED SETS — NOTHING TO PLOT.")
-                        .font(.hudLabel(9))
-                        .foregroundStyle(HUD.dim)
+                } else {
+                    Text(
+                        weights.isEmpty
+                            ? "NO LOADED SETS — NOTHING TO PLOT."
+                            : "ONE SESSION SO FAR — A CURVE NEEDS TWO."
+                    )
+                    .font(.hudLabel(9))
+                    .foregroundStyle(HUD.dim)
                 }
             }
         }

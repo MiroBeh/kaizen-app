@@ -94,7 +94,7 @@ final class SessionExercise {
 
     /// The name to show for an exercise, including when a bug has left the
     /// reference nil — the row stays visible rather than silently disappearing.
-    var exerciseName: String { exercise?.name ?? "UNKNOWN EXERCISE" }
+    var exerciseName: String { exercise?.exerciseName ?? Exercise.missingName }
 }
 
 extension SessionExercise: Positioned {}
@@ -139,13 +139,34 @@ final class SetEntry {
 
     /// `80 × 8`, or `BW × 8` for a set carrying no external load — weight then
     /// reps, the order `Prescription.summary` states them in.
-    var summary: String {
-        "\(weightKilograms.map(\.hudSetWeight) ?? "BW") × \(reps)"
-    }
+    var summary: String { hudSetSummary(weightKilograms: weightKilograms, reps: reps) }
+}
 
-    /// True when both numbers are the user's own. Read off a backup, never on
-    /// screen.
-    var isFullyTyped: Bool { !repsFromPrescription && !weightFromPrescription }
+/// The four numbers a Set Entry is written from, travelling together because
+/// they are decided together: what was done, and which of it the user chose.
+///
+/// It is what the logging screen's draft resolves to and what `SessionLifecycle`
+/// writes, so neither side can set three of the four and forget the last.
+struct SetValues: Equatable {
+    var reps: Int
+    var weightKilograms: Double?
+    /// True only when the stored number came from the Prescription.
+    var repsFromPrescription: Bool
+    var weightFromPrescription: Bool
+
+    /// In the same words the written row will use.
+    var summary: String { hudSetSummary(weightKilograms: weightKilograms, reps: reps) }
+
+    /// Both numbers chosen by the user, which is every set written anywhere but
+    /// the logging screen's Ghost — sample data included.
+    static func typed(reps: Int, weightKilograms: Double?) -> SetValues {
+        SetValues(
+            reps: reps,
+            weightKilograms: weightKilograms,
+            repsFromPrescription: false,
+            weightFromPrescription: false
+        )
+    }
 }
 
 extension SetEntry: Positioned {}

@@ -30,7 +30,11 @@ final class Routine {
         self.exercises = exercises
     }
 
-    var isDeleted: Bool { deletedAt != nil }
+    /// Named for the tombstone rather than for the delete, because
+    /// `PersistentModel` already has an `isDeleted` meaning "removed from the
+    /// context" — one word for two states on one type is how the wrong one gets
+    /// read at three in the morning.
+    var isTombstoned: Bool { deletedAt != nil }
 
     /// The Routine Exercises in the order the user arranged them.
     var orderedExercises: [RoutineExercise] { exercises.inPositionOrder }
@@ -80,6 +84,11 @@ final class RoutineExercise {
         self.exercise = exercise
         self.prescription = prescription
     }
+
+    /// The name to show, including when a bug has left the reference nil — the
+    /// row stays visible and says so, rather than disappearing from a Routine
+    /// the user built.
+    var exerciseName: String { exercise?.exerciseName ?? Exercise.missingName }
 }
 
 extension RoutineExercise: Positioned {}
@@ -106,7 +115,9 @@ struct Prescription: Codable, Hashable, Sendable {
 
     /// `3 × 80 × 8`: sets, weight, reps, the order the Routine editor and the
     /// spec state it in. `3 × BW × 8` when there is no prescribed load.
-    var summary: String {
-        "\(sets) × \(weightKilograms.map(\.hudSetWeight) ?? "BW") × \(reps)"
-    }
+    var summary: String { "\(sets) × \(rowGhost)" }
+
+    /// What one planned row shows: the Ghost's pair, dim, on the row it applies
+    /// to — `80 × 8`.
+    var rowGhost: String { hudSetSummary(weightKilograms: weightKilograms, reps: reps) }
 }

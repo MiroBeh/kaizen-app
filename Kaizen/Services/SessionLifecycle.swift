@@ -86,19 +86,16 @@ enum SessionLifecycle {
     /// Writes a Set Entry at the end of a Session Exercise — the tick.
     @discardableResult
     static func log(
-        reps: Int,
-        weightKilograms: Double?,
-        repsFromPrescription: Bool,
-        weightFromPrescription: Bool,
+        _ values: SetValues,
         to node: SessionExercise,
         in context: ModelContext
     ) -> SetEntry {
         let entry = SetEntry(
             position: node.sets.count,
-            reps: reps,
-            weightKilograms: weightKilograms,
-            repsFromPrescription: repsFromPrescription,
-            weightFromPrescription: weightFromPrescription
+            reps: values.reps,
+            weightKilograms: values.weightKilograms,
+            repsFromPrescription: values.repsFromPrescription,
+            weightFromPrescription: values.weightFromPrescription
         )
         context.insert(entry)
         entry.sessionExercise = node
@@ -107,18 +104,11 @@ enum SessionLifecycle {
     }
 
     /// Corrects a written set in place, keeping its position in the order.
-    static func update(
-        _ entry: SetEntry,
-        reps: Int,
-        weightKilograms: Double?,
-        repsFromPrescription: Bool,
-        weightFromPrescription: Bool,
-        in context: ModelContext
-    ) {
-        entry.reps = reps
-        entry.weightKilograms = weightKilograms
-        entry.repsFromPrescription = repsFromPrescription
-        entry.weightFromPrescription = weightFromPrescription
+    static func update(_ entry: SetEntry, to values: SetValues, in context: ModelContext) {
+        entry.reps = values.reps
+        entry.weightKilograms = values.weightKilograms
+        entry.repsFromPrescription = values.repsFromPrescription
+        entry.weightFromPrescription = values.weightFromPrescription
         try? context.save()
     }
 

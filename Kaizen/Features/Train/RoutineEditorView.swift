@@ -117,7 +117,7 @@ struct RoutineEditorView: View {
     private func exerciseRow(_ row: RoutineExercise) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             VStack(alignment: .leading, spacing: 3) {
-                Text((row.exercise?.name ?? "UNKNOWN EXERCISE").uppercased())
+                Text(row.exerciseName.uppercased())
                     .font(.hudLabel(13))
                     // A hidden exercise stays in its Routine, dimmed, and still
                     // becomes a Session Exercise: a hide can never silently
@@ -194,7 +194,7 @@ struct PrescriptionEditorView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    Text((row.exercise?.name ?? "UNKNOWN EXERCISE").uppercased())
+                    Text(row.exerciseName.uppercased())
                         .font(.hudDisplay(20))
                         .foregroundStyle(HUD.accent)
 
@@ -269,15 +269,5 @@ struct PrescriptionEditorView: View {
         row.prescription = Prescription(sets: setCount, reps: repCount, weightKilograms: prescribedWeight)
         try? context.save()
         dismiss()
-    }
-}
-
-extension View {
-    /// A `List` row that keeps the HUD's own surfaces: no system background, no
-    /// separator, no inset.
-    func hudRow() -> some View {
-        listRowBackground(Color.clear)
-            .listRowSeparator(.hidden)
-            .listRowInsets(EdgeInsets(top: 2, leading: HUD.screenPadding, bottom: 2, trailing: HUD.screenPadding))
     }
 }
