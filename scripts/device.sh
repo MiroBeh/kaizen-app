@@ -147,7 +147,7 @@ do_install() {
     device="$(resolve_device)"
     team="$(resolve_team)"
 
-    if ! xcodebuild -project "$PROJECT" -scheme "$SCHEME" -showdestinations 2>/dev/null | grep -q "platform:iOS,"; then
+    if ! has_eligible_device_destination; then
         platform_download_hint
         exit 1
     fi

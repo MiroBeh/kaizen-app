@@ -200,7 +200,9 @@ store being empty, so a later build can ship a longer list. See
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| "iOS 26.5 is not installed", no destinations | SDK newer than every installed runtime | `xcodebuild -downloadPlatform iOS` |
+| "iOS X.Y is not installed", destinations listed as ineligible | SDK newer than every installed runtime | `xcodebuild -downloadPlatform iOS` |
+| "No eligible iOS destination" right after an Xcode update, but `xcodebuild -showdestinations` does list simulators | The scripts parse `-showdestinations`, and Xcode renames its section headers between releases (26: "Available"/"Ineligible destinations"; 27: "Destinations compatible/incompatible with") | Widen the match in `compatible_destinations` in `scripts/lib.sh` — the download is *not* the fix here |
+| `make sim` says "Running" but no simulator window appears | Xcode 27 deleted Simulator.app and replaced it with DeviceHub.app, so `open -a Simulator` fails and the device runs headlessly | Already handled by `open_simulator_ui` in `scripts/lib.sh`; if it warns, run `scripts/doctor.sh` — it checks for the UI app |
 | "No connected iPhone" | Locked, untrusted, or asleep | Unlock it, tap Trust, `scripts/device.sh list` |
 | `No Account for Team ...` | Wrong team ID, or no Apple ID in Xcode | `scripts/doctor.sh`; the team is the certificate's OU |
 | `No profiles for 'com.miro.kaizen' were found` | Apple refused to issue one — the line *above* it says why | Read the preceding error; on its own it usually means no Apple ID in Xcode ▸ Settings ▸ Accounts |
