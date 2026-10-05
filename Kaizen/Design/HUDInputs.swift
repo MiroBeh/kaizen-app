@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The three things the logging screen costs a display-only design system: a
-/// numeric field, a ghost state on it, and a row whose tick writes a record.
+/// The two things the logging screen costs a display-only design system: a
+/// numeric field, and a row whose tick writes a record.
 ///
 /// `HUDStepperRow` is the only input this system had, and it is an `Int` stepper
 /// for the Plan screen — a row that *commits* has no precedent here, which is
@@ -9,12 +9,12 @@ import SwiftUI
 
 // MARK: - A plain monospaced numeric field
 
-/// One field, with one job: the keyboard, the typing rule, and — when it is
-/// empty and something was prescribed — the Ghost.
+/// One field, with one job: the keyboard and the typing rule.
 ///
-/// The Ghost is `HUD.dim` and the field is **genuinely empty** underneath it, so
-/// typing replaces rather than edits, and a number nobody typed never looks like
-/// one they did.
+/// It starts empty and stays empty until the user types. Nothing is ever placed
+/// in it for them — not the plan, which holds no weight and no rep count, and
+/// not last time, which is shown whole above the input and never written into
+/// it. A number in this field is always one somebody chose.
 struct HUDNumberField<Focus: Hashable>: View {
     enum Kind {
         case reps, weight
@@ -48,34 +48,20 @@ struct HUDNumberField<Focus: Hashable>: View {
     /// Overrides the field's own caption, for a number that is typed like reps
     /// but is not reps — a set count, say.
     var label: String?
-    /// The Prescription's number for this field, shown dim while the field is
-    /// empty. Only ever the Prescription — never Last Time.
-    var ghost: String?
-    /// Set when the user has said `BW`: the prescribed load is still on screen
-    /// but it is no longer what will be written.
-    var overridden = false
     var size: CGFloat = 26
     var focus: FocusState<Focus?>.Binding
     let equals: Focus
 
     private var isFocused: Bool { focus.wrappedValue == equals }
-    private var showsGhost: Bool { text.isEmpty && ghost != nil && !overridden }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 1) {
-            HStack(spacing: 4) {
-                Text(caption).hudRowLabel(9, color: isFocused ? HUD.accent : HUD.secondary)
-                if showsGhost {
-                    Text("PLAN")
-                        .font(.hudLabel(8))
-                        .foregroundStyle(HUD.dim)
-                }
-            }
+            Text(caption).hudRowLabel(9, color: isFocused ? HUD.accent : HUD.secondary)
             ZStack(alignment: .leading) {
                 if text.isEmpty {
-                    Text(placeholder)
+                    Text("—")
                         .font(.hudDisplay(size))
-                        .foregroundStyle(overridden ? HUD.secondary : HUD.dim)
+                        .foregroundStyle(HUD.dim)
                 }
                 TextField("", text: $text)
                     .textFieldStyle(.plain)
@@ -110,23 +96,13 @@ struct HUDNumberField<Focus: Hashable>: View {
 
     private var caption: String { label ?? kind.label }
 
-    private var placeholder: String {
-        if overridden { return "BW" }
-        return ghost ?? "—"
-    }
-
-    private var accessibilityLabel: String {
-        guard let ghost, text.isEmpty, !overridden else { return caption }
-        return "\(caption), \(ghost) from the plan"
-    }
+    private var accessibilityLabel: String { caption }
 }
 
 // MARK: - The tick
 
 /// The control on a written row. Filled, because a written Set Entry is the
-/// only thing on the logging screen that is a fact — and filled the same way
-/// whatever the numbers came from, since nothing on screen reads the
-/// from-the-plan flags.
+/// only thing on the logging screen that is a fact.
 ///
 /// Tapping it un-ticks, which is a real delete of a real Set Entry. A draft row
 /// carries no tick at all: there is nothing to un-tick, and a draft is discarded
@@ -199,9 +175,9 @@ struct HUDCommitRow: View {
 
 // MARK: - A chip that states a fact about the set
 
-/// `BW`. Small, inline, and only offered when the Ghost carries a weight — with
-/// a prescribed load in the field, an empty field resolves to *that*, so this is
-/// the only way to say "no load today".
+/// A small inline toggle stating one fact about what is being entered — the
+/// exercise picker's muscle group. Not used on the logging screen: its two
+/// fields are the whole of the input there.
 struct HUDFactChip: View {
     let label: String
     let isOn: Bool

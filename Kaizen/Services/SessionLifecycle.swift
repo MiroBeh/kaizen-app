@@ -25,8 +25,8 @@ enum SessionLifecycle {
     }
 
     /// Starts a Session from a Routine, writing it — and one Session Exercise
-    /// per Routine Exercise, each carrying a **copy** of its Prescription —
-    /// immediately, so a cold launch mid-workout resumes where it was.
+    /// per Routine Exercise, each carrying a **copy** of its prescribed set
+    /// count — immediately, so a cold launch mid-workout resumes where it was.
     ///
     /// A hidden exercise still becomes a Session Exercise: a hide can never
     /// silently change what a Routine trains.
@@ -43,7 +43,7 @@ enum SessionLifecycle {
             let node = SessionExercise(
                 position: index,
                 exercise: row.exercise,
-                prescription: row.prescription
+                prescribedSets: row.prescribedSets
             )
             context.insert(node)
             node.session = session
@@ -68,8 +68,8 @@ enum SessionLifecycle {
 
     // MARK: - Growing
 
-    /// Appends an exercise to a Session. It has no Prescription: nothing
-    /// prescribed it, which is what leaves its fields empty and unghosted.
+    /// Appends an exercise to a Session. It has no set count: nothing prescribed
+    /// it, so it opens with one row rather than a plan's worth.
     @discardableResult
     static func add(
         _ exercise: Exercise,
@@ -93,9 +93,7 @@ enum SessionLifecycle {
         let entry = SetEntry(
             position: node.sets.count,
             reps: values.reps,
-            weightKilograms: values.weightKilograms,
-            repsFromPrescription: values.repsFromPrescription,
-            weightFromPrescription: values.weightFromPrescription
+            weightKilograms: values.weightKilograms
         )
         context.insert(entry)
         entry.sessionExercise = node
@@ -107,8 +105,6 @@ enum SessionLifecycle {
     static func update(_ entry: SetEntry, to values: SetValues, in context: ModelContext) {
         entry.reps = values.reps
         entry.weightKilograms = values.weightKilograms
-        entry.repsFromPrescription = values.repsFromPrescription
-        entry.weightFromPrescription = values.weightFromPrescription
         try? context.save()
     }
 

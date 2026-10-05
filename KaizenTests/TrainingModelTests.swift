@@ -15,7 +15,7 @@ struct TrainingModelTests {
     func deletingASessionSparesTheExercise() throws {
         let context = try makeInMemoryContext()
         let bench = Fixture.exercise(in: context)
-        let routine = Fixture.routine(exercises: [(bench, Prescription(sets: 3, reps: 8, weightKilograms: 80))], in: context)
+        let routine = Fixture.routine(exercises: [(bench, 3)], in: context)
         let session = Fixture.session(
             routine: routine,
             performed: [(bench, [(8, 80), (8, 80)])],
@@ -129,29 +129,31 @@ struct TrainingModelTests {
         let session = Fixture.session(finished: false, performed: [(bench, [])], in: context)
         let node = try #require(session.orderedExercises.first)
 
-        node.prescription = Prescription(sets: 3, reps: 8, weightKilograms: 80)
+        node.prescribedSets = 3
         #expect(node.rowCount == 3)
 
         for index in 0..<4 {
-            SessionLifecycle.log(
-                SetValues(reps: 8, weightKilograms: 80, repsFromPrescription: false, weightFromPrescription: false),
-                to: node,
-                in: context
-            )
+            SessionLifecycle.log(SetValues(reps: 8, weightKilograms: 80), to: node, in: context)
             #expect(node.orderedSets.last?.position == index)
         }
         #expect(node.rowCount == 4)
 
         // No plan at all: the rows are exactly what was written.
-        node.prescription = nil
+        node.prescribedSets = nil
         #expect(node.rowCount == 4)
     }
 
-    @Test("A Prescription reads as sets, weight and reps — and says BW when it prescribes no load")
-    func prescriptionReadsInOneOrder() {
-        #expect(Prescription(sets: 3, reps: 8, weightKilograms: 80).summary == "3 × 80 × 8")
-        #expect(Prescription(sets: 4, reps: 12, weightKilograms: 22.5).summary == "4 × 22.5 × 12")
-        #expect(Prescription(sets: 3, reps: 8).summary == "3 × BW × 8")
+    @Test("What a Routine Exercise prescribes reads as a count of sets, and nothing else")
+    func whatARoutinePrescribes() throws {
+        let context = try makeInMemoryContext()
+        let bench = Fixture.exercise(in: context)
+        let routine = Fixture.routine(exercises: [(bench, 3), (bench, 1), (bench, nil)], in: context)
+        let rows = routine.orderedExercises
+
+        #expect(rows[0].prescriptionSummary == "3 SETS")
+        #expect(rows[1].prescriptionSummary == "1 SET")
+        // A half-built row: added, and left before its count was filled in.
+        #expect(rows[2].prescriptionSummary == nil)
     }
 
     @Test("Custom-ness and hiddenness are read off the row, never stored twice")

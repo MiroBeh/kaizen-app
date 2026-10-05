@@ -50,7 +50,7 @@ final class Session {
 }
 
 /// One exercise as it appears within a Session, holding the sets performed
-/// against it and the Prescription that was asked of it.
+/// against it and the number of sets that was asked of it.
 ///
 /// Exists from the moment the exercise comes up, so an exercise reached but not
 /// yet started is a real state rather than a gap.
@@ -62,13 +62,15 @@ final class SessionExercise {
     /// not — so a stray delete costs a name and never a set.
     @Relationship(deleteRule: .nullify) var exercise: Exercise?
     var session: Session?
-    /// The Prescription as it stood when this exercise came up — a *copy* taken
-    /// at start, not a live read of the Routine, so editing a Routine can no
-    /// more change a Session in progress than it can change a finished one.
+    /// The set count as it stood when this exercise came up — a *copy* taken at
+    /// start, not a live read of the Routine, so editing a Routine can no more
+    /// change a Session in progress than it can change a finished one.
     ///
-    /// `nil` is the single marker for "no plan, no ghost": an ad-hoc Session, or
-    /// an exercise added mid-Session.
-    var prescription: Prescription?
+    /// `nil` is the single marker for "no plan": an ad-hoc Session, or an
+    /// exercise added mid-Session. It is how many rows to lay out and nothing
+    /// more — no row arrives holding a weight or a rep count, because the
+    /// Routine never had one to give.
+    var prescribedSets: Int?
 
     @Relationship(deleteRule: .cascade, inverse: \SetEntry.sessionExercise)
     var sets: [SetEntry]
@@ -76,12 +78,12 @@ final class SessionExercise {
     init(
         position: Int,
         exercise: Exercise? = nil,
-        prescription: Prescription? = nil,
+        prescribedSets: Int? = nil,
         sets: [SetEntry] = []
     ) {
         self.position = position
         self.exercise = exercise
-        self.prescription = prescription
+        self.prescribedSets = prescribedSets
         self.sets = sets
     }
 
@@ -89,8 +91,8 @@ final class SessionExercise {
     var orderedSets: [SetEntry] { sets.inPositionOrder }
 
     /// How many rows the logging screen lays out: the plan, or further if the
-    /// plan has been exceeded. A prescription is a plan, never a cap.
-    var rowCount: Int { max(prescription?.sets ?? 0, sets.count) }
+    /// plan has been exceeded. A prescribed set count is a plan, never a cap.
+    var rowCount: Int { max(prescribedSets ?? 0, sets.count) }
 
     /// The name to show for an exercise, including when a bug has left the
     /// reference nil — the row stays visible rather than silently disappearing.
@@ -111,62 +113,38 @@ final class SetEntry {
     /// included or not, one hand or the pair — is the user's own convention, and
     /// the app asserts none and validates none.
     var weightKilograms: Double?
-    /// `true` only when the stored number came from the Prescription: the Ghost
-    /// went in untouched. Typing the number, clearing a field that had a ghost
-    /// in it, and tapping `BW` are all `false`.
-    ///
-    /// Named for the Prescription rather than for typing because two of those
-    /// three cases are not typing. Nothing on screen reads either flag; they
-    /// exist so the question "how many of these numbers did nobody choose" can
-    /// be answered off a backup months from now.
-    var repsFromPrescription: Bool
-    var weightFromPrescription: Bool
     var sessionExercise: SessionExercise?
 
     init(
         position: Int,
         reps: Int,
-        weightKilograms: Double? = nil,
-        repsFromPrescription: Bool = false,
-        weightFromPrescription: Bool = false
+        weightKilograms: Double? = nil
     ) {
         self.position = position
         self.reps = reps
         self.weightKilograms = weightKilograms
-        self.repsFromPrescription = repsFromPrescription
-        self.weightFromPrescription = weightFromPrescription
     }
 
     /// `80 × 8`, or `BW × 8` for a set carrying no external load — weight then
-    /// reps, the order `Prescription.summary` states them in.
+    /// reps, the order every set reads in.
     var summary: String { hudSetSummary(weightKilograms: weightKilograms, reps: reps) }
 }
 
-/// The four numbers a Set Entry is written from, travelling together because
-/// they are decided together: what was done, and which of it the user chose.
+/// What a Set Entry is written from: the reps performed and the weight used,
+/// travelling together because they are decided together.
+///
+/// Every number in it was typed by the user. Nothing else can write a set — the
+/// plan holds no weight and no rep count to fall back on — so there is no
+/// provenance to record alongside them.
 ///
 /// It is what the logging screen's draft resolves to and what `SessionLifecycle`
-/// writes, so neither side can set three of the four and forget the last.
+/// writes, so neither side can set one and forget the other.
 struct SetValues: Equatable {
     var reps: Int
     var weightKilograms: Double?
-    /// True only when the stored number came from the Prescription.
-    var repsFromPrescription: Bool
-    var weightFromPrescription: Bool
 
     /// In the same words the written row will use.
     var summary: String { hudSetSummary(weightKilograms: weightKilograms, reps: reps) }
-
-    /// Both numbers chosen by the user, which is every set written anywhere but
-    /// the logging screen's Ghost — sample data included.
-    static func typed(reps: Int, weightKilograms: Double?) -> SetValues {
-        SetValues(
-            reps: reps,
-            weightKilograms: weightKilograms,
-            repsFromPrescription: false,
-            weightFromPrescription: false
-        )
-    }
 }
 
 extension SetEntry: Positioned {}

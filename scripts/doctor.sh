@@ -78,7 +78,11 @@ else
 fi
 
 step "iPhone"
-if device="$(resolve_device 2>/dev/null)"; then
+# resolve_device's own message says which of "not plugged in", "not trusted"
+# and "more than one phone" it is. Discarding it and printing a generic
+# "no iPhone" is what made a phone that devicectl could see look absent.
+reason="$(mktemp)"
+if device="$(resolve_device 2>"$reason")"; then
     pass "$(device_name "$device") ($device)"
     if apps="$(xcrun devicectl device info apps --device "$device" --bundle-id "$BUNDLE_ID" 2>/dev/null)" \
         && grep -q "$BUNDLE_ID" <<<"$apps"; then
@@ -87,8 +91,9 @@ if device="$(resolve_device 2>/dev/null)"; then
         soft "Kaizen is not installed yet. First install: scripts/device.sh install --no-backup"
     fi
 else
-    soft "No connected iPhone. Plug it in, unlock it, tap Trust."
+    soft "$(< "$reason")"
 fi
+rm -f "$reason"
 
 step "Backups"
 if [[ -d "$BACKUP_DIR" ]] && newest="$(find "$BACKUP_DIR" -mindepth 1 -maxdepth 1 -type d | sort | tail -1)" && [[ -n "$newest" ]]; then

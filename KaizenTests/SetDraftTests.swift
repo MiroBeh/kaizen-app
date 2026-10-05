@@ -4,119 +4,62 @@ import Testing
 
 @testable import Kaizen
 
-/// The Ghost, and the two flags that record who chose each number.
+/// What a tick writes, and the rule underneath it: every number in a set was
+/// typed into the field it is in. A Routine prescribes how many sets and nothing
+/// else, so there is nothing for an untouched field to resolve to.
 @Suite("Set draft")
 struct SetDraftTests {
 
-    private let bench = Prescription(sets: 3, reps: 8, weightKilograms: 80)
-    private let pullUp = Prescription(sets: 3, reps: 8)
+    @Test("An untouched row writes nothing — reps gate the set and nothing supplies them")
+    func anUntouchedRowWritesNothing() {
+        let draft = SetDraft()
 
-    @Test("Ticking an untouched row writes the plan's numbers, and says they are the plan's")
-    func theGhostGoesInUntouched() throws {
-        let resolved = try #require(SetDraft().resolved(against: bench))
-
-        #expect(resolved.reps == 8)
-        #expect(resolved.weightKilograms == 80)
-        #expect(resolved.repsFromPrescription)
-        #expect(resolved.weightFromPrescription)
-        #expect(resolved.summary == "80 × 8")
+        #expect(draft.resolved() == nil)
+        #expect(draft.isReady == false)
+        #expect(draft.preview == "—")
     }
 
-    @Test("A typed number is the user's, and only that field's flag comes off")
-    func typingClearsTheFlag() throws {
+    @Test("Typed reps and a typed weight are the whole of a set")
+    func aTypedSet() throws {
         var draft = SetDraft()
+        draft.type(reps: "8")
         draft.type(weight: "77.5")
 
-        let resolved = try #require(draft.resolved(against: bench))
+        let resolved = try #require(draft.resolved())
+        #expect(resolved.reps == 8)
         #expect(resolved.weightKilograms == 77.5)
-        #expect(resolved.weightFromPrescription == false)
-        // Reps were still left to the plan.
-        #expect(resolved.reps == 8)
-        #expect(resolved.repsFromPrescription)
+        #expect(resolved.summary == "77.5 × 8")
+        #expect(draft.preview == "77.5 × 8")
     }
 
-    @Test("Clearing a field that had a Ghost in it is a decision, not an absence")
-    func clearingAFieldIsNotTheGhost() throws {
+    @Test("An empty weight field is a complete set meaning no external load")
+    func anEmptyWeightIsBodyweight() throws {
         var draft = SetDraft()
-        draft.type(reps: "6")
-        draft.type(reps: "")
+        draft.type(reps: "10")
 
-        let resolved = try #require(draft.resolved(against: bench))
-        // The plan still supplies the number — there is nothing else to write —
-        // but it is no longer true that nobody chose it.
-        #expect(resolved.reps == 8)
-        #expect(resolved.repsFromPrescription == false)
-    }
-
-    @Test("BW is a claim of no load, and never reads as the plan's")
-    func bodyweightIsSaidOutLoud() throws {
-        var draft = SetDraft()
-        draft.toggleNoLoad()
-
-        let resolved = try #require(draft.resolved(against: bench))
+        let resolved = try #require(draft.resolved())
+        #expect(resolved.reps == 10)
         #expect(resolved.weightKilograms == nil)
-        #expect(resolved.weightFromPrescription == false)
-        #expect(resolved.summary == "BW × 8")
-
-        // And it comes off again by typing a weight.
-        draft.type(weight: "80")
-        #expect(draft.declaredNoLoad == false)
-        #expect(draft.resolved(against: bench)?.weightKilograms == 80)
+        #expect(resolved.summary == "BW × 10")
     }
 
     @Test("A typed zero means no external load rather than a stored zero")
     func aTypedZeroIsNoLoad() throws {
         var draft = SetDraft()
+        draft.type(reps: "10")
         draft.type(weight: "0")
 
-        let resolved = try #require(draft.resolved(against: bench))
+        let resolved = try #require(draft.resolved())
         #expect(resolved.weightKilograms == nil)
-        #expect(resolved.weightFromPrescription == false)
     }
 
-    @Test("A plan that prescribes no load ghosts the absence as well as the reps")
-    func aPrescribedBodyweightSet() throws {
-        let resolved = try #require(SetDraft().resolved(against: pullUp))
-
-        #expect(resolved.reps == 8)
-        #expect(resolved.weightKilograms == nil)
-        #expect(resolved.repsFromPrescription)
-        #expect(resolved.weightFromPrescription)
-        #expect(resolved.summary == "BW × 8")
-        // There is no load to escape from, so no `BW` control is offered.
-        #expect(SetDraft.offersNoLoad(for: pullUp) == false)
-        #expect(SetDraft.offersNoLoad(for: bench))
-        #expect(SetDraft.offersNoLoad(for: nil) == false)
-    }
-
-    @Test("With no plan there is no Ghost, so both flags are always false")
-    func noPlanMeansNoGhost() throws {
-        #expect(SetDraft().resolved(against: nil) == nil, "reps gate the set, and nothing supplies them")
-
+    @Test("A weight with no reps beside it still writes nothing")
+    func aWeightAloneIsNotASet() {
         var draft = SetDraft()
-        draft.type(reps: "12")
+        draft.type(weight: "80")
 
-        let resolved = try #require(draft.resolved(against: nil))
-        #expect(resolved.reps == 12)
-        // The empty weight field is a complete Set Entry meaning no load, and
-        // without a Ghost, not typing is the user's own claim.
-        #expect(resolved.weightKilograms == nil)
-        #expect(resolved.repsFromPrescription == false)
-        #expect(resolved.weightFromPrescription == false)
-    }
-
-    @Test("A half-typed weight blocks the tick rather than writing something else")
-    func anUnreadableWeightBlocksTheTick() {
-        var draft = SetDraft()
-        // The field's own rule drops the keystroke that would not parse, so the
-        // only way to hold "." is to bypass it — the resolution refuses anyway.
-        draft.type(weight: ".")
-        #expect(draft.weight == "")
-        #expect(draft.isReady(against: bench))
-
-        #expect(SetDraft().preview(against: bench) == "80 × 8")
-        #expect(SetDraft().preview(against: nil) == "—")
-        #expect(SetDraft().isReady(against: nil) == false)
+        #expect(draft.resolved() == nil)
+        #expect(draft.isReady == false)
     }
 
     @Test("Correcting a written set re-opens it holding its own numbers")
@@ -127,17 +70,16 @@ struct SetDraftTests {
         #expect(draft.reps == "6")
         #expect(draft.weight == "82.5")
 
-        let resolved = try #require(draft.resolved(against: bench))
+        let resolved = try #require(draft.resolved())
         #expect(resolved.reps == 6)
         #expect(resolved.weightKilograms == 82.5)
-        #expect(resolved.repsFromPrescription == false)
-        #expect(resolved.weightFromPrescription == false)
 
-        // A bodyweight set re-opens as bodyweight and stays there.
+        // A bodyweight set re-opens as bodyweight and stays there: its weight
+        // field is empty, which is the claim rather than the absence of one.
         let bodyweight = SetEntry(position: 1, reps: 10, weightKilograms: nil)
         draft = SetDraft(correcting: bodyweight)
-        #expect(draft.declaredNoLoad)
-        #expect(draft.resolved(against: bench)?.weightKilograms == nil)
+        #expect(draft.weight == "")
+        #expect(draft.resolved()?.weightKilograms == nil)
     }
 
     @Test("The fields keep only what their own rule accepts")
@@ -151,12 +93,23 @@ struct SetDraftTests {
 
         draft.type(weight: "77,5")
         #expect(draft.weight == "77,5", "a decimal comma is a legitimate keystroke on a German keypad")
-        #expect(draft.resolved(against: bench)?.weightKilograms == 77.5)
+        #expect(draft.resolved()?.weightKilograms == 77.5)
 
         draft.type(weight: "80.")
         #expect(draft.weight == "80.", "mid-type on the way to 80.5")
         draft.type(weight: "8..5")
         #expect(draft.weight == "8.")
+    }
+
+    @Test("A half-typed weight blocks the tick rather than writing something else")
+    func anUnreadableWeightBlocksTheTick() {
+        var draft = SetDraft()
+        draft.type(reps: "8")
+        // The field's own rule drops the keystroke that would not parse, so the
+        // only way to hold "." is to bypass it — the resolution refuses anyway.
+        draft.type(weight: ".")
+        #expect(draft.weight == "")
+        #expect(draft.isReady)
     }
 
     @MainActor
@@ -166,17 +119,36 @@ struct SetDraftTests {
         let bench = Fixture.exercise(in: context)
         let session = Fixture.session(finished: false, performed: [(bench, [])], in: context)
         let node = try #require(session.orderedExercises.first)
-        node.prescription = Prescription(sets: 3, reps: 8, weightKilograms: 80)
+        node.prescribedSets = 3
 
         #expect(SessionRows.count(for: node) == 3)
         // `+ SET 4` adds a row; a plan is a plan and never a cap.
         #expect(SessionRows.count(for: node, extra: 1) == 4)
 
         for _ in 0..<5 {
-            SessionLifecycle.log(.typed(reps: 8, weightKilograms: 80), to: node, in: context)
+            SessionLifecycle.log(SetValues(reps: 8, weightKilograms: 80), to: node, in: context)
         }
         // Five written against a plan of three still shows all five.
         #expect(SessionRows.count(for: node) == 5)
+    }
+
+    @MainActor
+    @Test("A prescribed set count says nothing about what goes in any of its rows")
+    func thePlanConstrainsNoRow() throws {
+        let context = try makeInMemoryContext()
+        let bench = Fixture.exercise(in: context)
+        let session = Fixture.session(finished: false, performed: [(bench, [])], in: context)
+        let node = try #require(session.orderedExercises.first)
+        node.prescribedSets = 3
+
+        // Three rows, three different sets — which is why the plan holds no
+        // weight and no rep count to begin with.
+        SessionLifecycle.log(SetValues(reps: 8, weightKilograms: 80), to: node, in: context)
+        SessionLifecycle.log(SetValues(reps: 6, weightKilograms: 80), to: node, in: context)
+        SessionLifecycle.log(SetValues(reps: 8, weightKilograms: 72.5), to: node, in: context)
+
+        #expect(node.orderedSets.map(\.summary) == ["80 × 8", "80 × 6", "72.5 × 8"])
+        #expect(node.prescribedSets == 3)
     }
 
     @MainActor
@@ -190,7 +162,7 @@ struct SetDraftTests {
         // Nothing prescribed it, so there is no plan to have finished: one row.
         #expect(SessionRows.count(for: node) == 1)
 
-        SessionLifecycle.log(.typed(reps: 12, weightKilograms: nil), to: node, in: context)
+        SessionLifecycle.log(SetValues(reps: 12, weightKilograms: nil), to: node, in: context)
         // And no spare row waiting afterwards — the next one is a `+ SET` away.
         #expect(SessionRows.count(for: node) == 1)
         #expect(SessionRows.count(for: node, extra: 1) == 2)

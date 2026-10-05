@@ -15,7 +15,7 @@ struct SessionLifecycleTests {
         let context = try makeInMemoryContext()
         let bench = Fixture.exercise(in: context)
         let routine = Fixture.routine(
-            exercises: [(bench, Prescription(sets: 3, reps: 8, weightKilograms: 80))],
+            exercises: [(bench, 3)],
             in: context
         )
 
@@ -26,15 +26,15 @@ struct SessionLifecycleTests {
         #expect(SessionLifecycle.inProgress(in: context) === session)
     }
 
-    @Test("Starting from a Routine copies the plan onto each Session Exercise, in order")
-    func startCopiesThePrescriptions() throws {
+    @Test("Starting from a Routine copies the set count onto each Session Exercise, in order")
+    func startCopiesTheSetCounts() throws {
         let context = try makeInMemoryContext()
         let bench = Fixture.exercise(in: context)
         let fly = Fixture.exercise("Cable Fly", catalogID: "cable-fly", in: context)
         let routine = Fixture.routine(
             exercises: [
-                (bench, Prescription(sets: 3, reps: 8, weightKilograms: 80)),
-                (fly, Prescription(sets: 3, reps: 14, weightKilograms: 22.5)),
+                (bench, 3),
+                (fly, 3),
             ],
             in: context
         )
@@ -43,7 +43,7 @@ struct SessionLifecycleTests {
 
         #expect(session.orderedExercises.map(\.exerciseName) == ["Barbell Bench Press", "Cable Fly"])
         #expect(session.orderedExercises.map(\.position) == [0, 1])
-        #expect(session.orderedExercises.first?.prescription == Prescription(sets: 3, reps: 8, weightKilograms: 80))
+        #expect(session.orderedExercises.map(\.prescribedSets) == [3, 3])
     }
 
     @Test("Editing the Routine afterwards cannot change the Session in progress")
@@ -51,15 +51,15 @@ struct SessionLifecycleTests {
         let context = try makeInMemoryContext()
         let bench = Fixture.exercise(in: context)
         let routine = Fixture.routine(
-            exercises: [(bench, Prescription(sets: 3, reps: 8, weightKilograms: 80))],
+            exercises: [(bench, 3)],
             in: context
         )
         let session = try #require(SessionLifecycle.start(from: routine, in: context))
 
-        routine.orderedExercises[0].prescription = Prescription(sets: 5, reps: 5, weightKilograms: 100)
+        routine.orderedExercises[0].prescribedSets = 5
         try context.save()
 
-        #expect(session.orderedExercises.first?.prescription?.sets == 3)
+        #expect(session.orderedExercises.first?.prescribedSets == 3)
         #expect(session.orderedExercises.first?.rowCount == 3)
     }
 
@@ -67,7 +67,7 @@ struct SessionLifecycleTests {
     func hidingNeverChangesWhatARoutineTrains() throws {
         let context = try makeInMemoryContext()
         let bench = Fixture.exercise(hidden: true, in: context)
-        let routine = Fixture.routine(exercises: [(bench, Prescription(sets: 3, reps: 8))], in: context)
+        let routine = Fixture.routine(exercises: [(bench, 3)], in: context)
 
         let session = try #require(SessionLifecycle.start(from: routine, in: context))
 
@@ -89,7 +89,7 @@ struct SessionLifecycleTests {
         let first = try #require(SessionLifecycle.inProgress(in: context))
         let bench = Fixture.exercise(in: context)
         let node = SessionLifecycle.add(bench, to: first, in: context)
-        SessionLifecycle.log(.typed(reps: 8, weightKilograms: 80), to: node, in: context)
+        SessionLifecycle.log(SetValues(reps: 8, weightKilograms: 80), to: node, in: context)
         SessionLifecycle.finish(first, in: context)
 
         #expect(SessionLifecycle.inProgress(in: context) == nil)
@@ -105,7 +105,7 @@ struct SessionLifecycleTests {
         let node = SessionLifecycle.add(bench, to: session, in: context)
 
         #expect(session.routine == nil)
-        #expect(node.prescription == nil)
+        #expect(node.prescribedSets == nil)
         #expect(node.rowCount == 0)
     }
 
@@ -123,7 +123,7 @@ struct SessionLifecycleTests {
 
         // Bench and the incline press were done; the fly in the middle was not.
         for node in [session.orderedExercises[0], session.orderedExercises[2]] {
-            SessionLifecycle.log(.typed(reps: 8, weightKilograms: 80), to: node, in: context)
+            SessionLifecycle.log(SetValues(reps: 8, weightKilograms: 80), to: node, in: context)
         }
 
         SessionLifecycle.finish(session, in: context)
@@ -139,7 +139,7 @@ struct SessionLifecycleTests {
     func finishDiscardsAnEmptySession() throws {
         let context = try makeInMemoryContext()
         let bench = Fixture.exercise(in: context)
-        let routine = Fixture.routine(exercises: [(bench, Prescription(sets: 3, reps: 8))], in: context)
+        let routine = Fixture.routine(exercises: [(bench, 3)], in: context)
         let session = try #require(SessionLifecycle.start(from: routine, in: context))
 
         SessionLifecycle.finish(session, in: context)
@@ -214,7 +214,7 @@ struct SessionLifecycleTests {
         let bench = Fixture.exercise(in: context)
         let session = try #require(SessionLifecycle.startAdHoc(in: context))
         let node = SessionLifecycle.add(bench, to: session, in: context)
-        let logged = SessionLifecycle.log(.typed(reps: 8, weightKilograms: 80), to: node, in: context)
+        let logged = SessionLifecycle.log(SetValues(reps: 8, weightKilograms: 80), to: node, in: context)
 
         SessionLifecycle.delete(logged, in: context)
         try context.save()
@@ -230,7 +230,7 @@ struct SessionLifecycleTests {
         let bench = Fixture.exercise(in: context)
         let session = try #require(SessionLifecycle.startAdHoc(in: context))
         let node = SessionLifecycle.add(bench, to: session, in: context)
-        SessionLifecycle.log(.typed(reps: 8, weightKilograms: 80), to: node, in: context)
+        SessionLifecycle.log(SetValues(reps: 8, weightKilograms: 80), to: node, in: context)
 
         SessionLifecycle.discard(session, in: context)
         try context.save()
@@ -240,29 +240,26 @@ struct SessionLifecycleTests {
         #expect(try context.fetchCount(FetchDescriptor<Exercise>()) == 1)
     }
 
-    @Test("A Set Entry records which of its numbers came from the Prescription")
-    func theFlagsAreWrittenAsGiven() throws {
+    @Test("A set is written from the two numbers it was given, and corrected in place")
+    func aSetIsWrittenAsGiven() throws {
         let context = try makeInMemoryContext()
         let bench = Fixture.exercise(in: context)
         let session = try #require(SessionLifecycle.startAdHoc(in: context))
         let node = SessionLifecycle.add(bench, to: session, in: context)
 
-        // Ticked without a keystroke: both numbers came from the plan.
-        let ghosted = SessionLifecycle.log(
-            SetValues(reps: 8, weightKilograms: 80, repsFromPrescription: true, weightFromPrescription: true),
+        let logged = SessionLifecycle.log(
+            SetValues(reps: 8, weightKilograms: 80),
             to: node,
             in: context
         )
-        #expect(ghosted.repsFromPrescription)
-        #expect(ghosted.weightFromPrescription)
+        #expect(logged.reps == 8)
+        #expect(logged.weightKilograms == 80)
 
-        // Corrected by hand, which makes both of them the user's.
-        SessionLifecycle.update(ghosted, to: .typed(reps: 7, weightKilograms: 82.5), in: context)
-        #expect(ghosted.reps == 7)
-        #expect(ghosted.weightKilograms == 82.5)
-        #expect(ghosted.repsFromPrescription == false)
-        #expect(ghosted.weightFromPrescription == false)
-        #expect(ghosted.position == 0)
+        // Corrected by hand, keeping its place in the order.
+        SessionLifecycle.update(logged, to: SetValues(reps: 7, weightKilograms: 82.5), in: context)
+        #expect(logged.reps == 7)
+        #expect(logged.weightKilograms == 82.5)
+        #expect(logged.position == 0)
     }
 
     @Test("Resuming a Session never rewrites its date")
@@ -272,7 +269,7 @@ struct SessionLifecycleTests {
         let session = try #require(SessionLifecycle.startAdHoc(in: context))
         let started = session.date
         let node = SessionLifecycle.add(bench, to: session, in: context)
-        SessionLifecycle.log(.typed(reps: 8, weightKilograms: 80), to: node, in: context)
+        SessionLifecycle.log(SetValues(reps: 8, weightKilograms: 80), to: node, in: context)
 
         #expect(SessionLifecycle.inProgress(in: context)?.date == started)
         SessionLifecycle.finish(session, in: context)

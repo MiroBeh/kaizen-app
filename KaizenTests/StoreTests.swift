@@ -33,7 +33,7 @@ struct StoreTests {
 
         let bench = Fixture.exercise(in: context)
         let routine = Fixture.routine(
-            exercises: [(bench, Prescription(sets: 3, reps: 8, weightKilograms: 80))],
+            exercises: [(bench, 3)],
             in: context
         )
         _ = Fixture.session(routine: routine, performed: [(bench, [(8, 80)])], in: context)
@@ -134,8 +134,8 @@ struct StoreTests {
         #expect(try context.fetchCount(FetchDescriptor<SetEntry>()) == 1)
     }
 
-    @Test("A Prescription survives a store reopen, including the nils inside it")
-    func prescriptionRoundTripsAcrossALaunch() throws {
+    @Test("A prescribed set count survives a store reopen, and so does the absence of one")
+    func theSetCountRoundTripsAcrossALaunch() throws {
         let url = try temporaryStoreURL()
 
         do {
@@ -144,8 +144,8 @@ struct StoreTests {
             let pullUp = Fixture.exercise("Pull-Up", group: .back, catalogID: "pull-up", in: context)
             _ = Fixture.routine(
                 exercises: [
-                    (bench, Prescription(sets: 3, reps: 8, weightKilograms: 80)),
-                    (pullUp, Prescription(sets: 3, reps: 8)),
+                    (bench, 3),
+                    (pullUp, 4),
                     (bench, nil),
                 ],
                 in: context
@@ -157,14 +157,12 @@ struct StoreTests {
         let routine = try #require(try context.fetch(FetchDescriptor<Routine>()).first)
         let rows = routine.orderedExercises
 
-        #expect(rows[0].prescription == Prescription(sets: 3, reps: 8, weightKilograms: 80))
-        // A nil weight inside a stored Prescription stays nil rather than
-        // coming back as a zero, which is what makes `BW` expressible.
-        #expect(rows[1].prescription?.weightKilograms == nil)
-        #expect(rows[1].prescription?.reps == 8)
-        // And no Prescription at all stays no Prescription — the marker for
-        // "no plan, no ghost".
-        #expect(rows[2].prescription == nil)
+        #expect(rows[0].prescribedSets == 3)
+        #expect(rows[1].prescribedSets == 4)
+        // And no count at all stays no count rather than coming back as a
+        // zero — nil is the marker for "no plan", and a zero would read as a
+        // plan of no sets.
+        #expect(rows[2].prescribedSets == nil)
     }
 
     @Test("Hiding an exercise changes no Routine and no Session")
@@ -172,7 +170,7 @@ struct StoreTests {
         let context = try makeInMemoryContext()
         let bench = Fixture.exercise(in: context)
         let routine = Fixture.routine(
-            exercises: [(bench, Prescription(sets: 3, reps: 8, weightKilograms: 80))],
+            exercises: [(bench, 3)],
             in: context
         )
         _ = Fixture.session(routine: routine, performed: [(bench, [(8, 80), (8, 80)])], in: context)

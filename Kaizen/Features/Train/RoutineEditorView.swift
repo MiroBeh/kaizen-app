@@ -1,12 +1,12 @@
 import SwiftData
 import SwiftUI
 
-/// Builds a Routine: its name, and its exercises in order with what each one
-/// asks for.
+/// Builds a Routine: its name, and its exercises in order with how many sets
+/// each one asks for.
 ///
 /// Editing a Routine **cannot touch past Sessions**, and cannot change a Session
-/// already in progress either — a Session Exercise holds its own copy of the
-/// Prescription, taken when the exercise came up.
+/// already in progress either — a Session Exercise holds its own copy of the set
+/// count, taken when the exercise came up.
 struct RoutineEditorView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
@@ -14,7 +14,7 @@ struct RoutineEditorView: View {
     @Bindable var routine: Routine
 
     @State private var showingPicker = false
-    @State private var editingPrescription: RoutineExercise?
+    @State private var editingSets: RoutineExercise?
 
     var body: some View {
         List {
@@ -37,7 +37,7 @@ struct RoutineEditorView: View {
             Section {
                 ForEach(routine.orderedExercises, id: \.persistentModelID) { row in
                     Button {
-                        editingPrescription = row
+                        editingSets = row
                     } label: {
                         exerciseRow(row)
                     }
@@ -71,7 +71,7 @@ struct RoutineEditorView: View {
                         .foregroundStyle(HUD.dim)
                         .padding(.top, 6)
                 } else {
-                    Text("DRAG TO REORDER · SWIPE TO REMOVE · TAP A ROW FOR ITS PLAN")
+                    Text("DRAG TO REORDER · SWIPE TO REMOVE · TAP A ROW FOR ITS SETS")
                         .font(.hudLabel(8))
                         .foregroundStyle(HUD.dim)
                         .padding(.top, 6)
@@ -95,18 +95,18 @@ struct RoutineEditorView: View {
             ExercisePickerView { exercise in
                 let row = routine.append(exercise, in: context)
                 try? context.save()
-                // Adding an exercise opens its Prescription editor immediately,
-                // with the fields empty, so the Routine never holds a number
-                // the user did not choose.
-                editingPrescription = row
+                // Adding an exercise opens its set-count editor immediately,
+                // with the field empty, so the Routine never holds a number the
+                // user did not choose.
+                editingSets = row
             }
         }
         .sheet(isPresented: Binding(
-            get: { editingPrescription != nil },
-            set: { if !$0 { editingPrescription = nil } }
+            get: { editingSets != nil },
+            set: { if !$0 { editingSets = nil } }
         )) {
-            if let row = editingPrescription {
-                PrescriptionEditorView(row: row)
+            if let row = editingSets {
+                PrescribedSetsEditorView(row: row)
             }
         }
         .onDisappear(perform: discardIfAbandoned)
@@ -131,9 +131,9 @@ struct RoutineEditorView: View {
                 }
             }
             Spacer(minLength: 0)
-            Text(row.prescription?.summary ?? "NO PLAN")
+            Text(row.prescriptionSummary ?? "NO SETS")
                 .font(.hudDisplay(14))
-                .foregroundStyle(row.prescription == nil ? HUD.dim : HUD.accent)
+                .foregroundStyle(row.prescribedSets == nil ? HUD.dim : HUD.accent)
         }
         .frame(minHeight: HUD.tapTarget)
         .contentShape(.rect)
@@ -168,27 +168,28 @@ struct RoutineEditorView: View {
     }
 }
 
-/// The Prescription editor: a set count, a rep target, and a weight.
+/// The set-count editor: how many sets this exercise asks for, and nothing
+/// else.
 ///
-/// Sets and reps are required. The weight goes through `SetWeightInput`, so a
-/// blank *or* a `0` both mean no prescribed load — which is right for a pull-up.
-/// Nothing is defaulted: the fields open empty.
-struct PrescriptionEditorView: View {
+/// There is no weight field and no rep field, because neither is a thing a
+/// Routine can say. `3 × 80 × 10` is a plan that is wrong by the second set —
+/// the weight and the reps are chosen set by set, against what the bar actually
+/// feels like, and the logging screen is where they get typed. What the Routine
+/// settles at a desk is how many times you are going to do it.
+///
+/// Nothing is defaulted: the field opens empty.
+struct PrescribedSetsEditorView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
 
     let row: RoutineExercise
 
-    private enum Field: Hashable { case sets, reps, weight }
+    private enum Field: Hashable { case sets }
 
     @State private var sets = ""
-    @State private var reps = ""
-    @State private var weight = ""
     @FocusState private var focus: Field?
 
     private var setCount: Int? { SetRepsInput(sets).value }
-    private var repCount: Int? { SetRepsInput(reps).value }
-    private var isComplete: Bool { setCount != nil && repCount != nil && SetWeightInput(weight) != .rejected }
 
     var body: some View {
         NavigationStack {
@@ -198,17 +199,20 @@ struct PrescriptionEditorView: View {
                         .font(.hudDisplay(20))
                         .foregroundStyle(HUD.accent)
 
-                    HStack(spacing: 8) {
-                        HUDNumberField(kind: .reps, text: $sets, label: "SETS", size: 24, focus: $focus, equals: .sets)
-                        HUDNumberField(kind: .weight, text: $weight, size: 24, focus: $focus, equals: .weight)
-                        HUDNumberField(kind: .reps, text: $reps, size: 24, focus: $focus, equals: .reps)
-                    }
+                    HUDNumberField(
+                        kind: .reps,
+                        text: $sets,
+                        label: "SETS",
+                        size: 24,
+                        focus: $focus,
+                        equals: .sets
+                    )
 
                     Text(preview)
                         .font(.hudDisplay(16))
-                        .foregroundStyle(isComplete ? HUD.primary : HUD.dim)
+                        .foregroundStyle(setCount == nil ? HUD.dim : HUD.primary)
 
-                    Text("A PLAN, NEVER A CAP. LEAVE THE WEIGHT EMPTY FOR NO LOAD — A PULL-UP ASKS FOR NONE.")
+                    Text("A PLAN, NEVER A CAP — A FOURTH SET OF THREE COSTS ONE TAP. THE WEIGHT AND THE REPS ARE TYPED SET BY SET, WHILE YOU TRAIN.")
                         .font(.hudLabel(9))
                         .foregroundStyle(HUD.dim)
                         .fixedSize(horizontal: false, vertical: true)
@@ -218,10 +222,10 @@ struct PrescriptionEditorView: View {
             .scrollIndicators(.hidden)
             .scrollDismissesKeyboard(.interactively)
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                Button("SAVE PLAN", action: save)
+                Button("SAVE SETS", action: save)
                     .buttonStyle(HUDFilledButtonStyle())
-                    .disabled(!isComplete)
-                    .opacity(isComplete ? 1 : 0.4)
+                    .disabled(setCount == nil)
+                    .opacity(setCount == nil ? 0.4 : 1)
                     .padding(HUD.screenPadding)
                     .background(HUD.chrome)
                     .overlay(alignment: .top) { HUDDivider() }
@@ -243,30 +247,20 @@ struct PrescriptionEditorView: View {
             .navigationBarHidden(true)
         }
         .onAppear {
-            // An existing plan comes back as it was; a new one opens empty.
-            guard let prescription = row.prescription else { return }
-            sets = String(prescription.sets)
-            reps = String(prescription.reps)
-            weight = prescription.weightKilograms.map(\.hudSetWeight) ?? ""
+            // An existing count comes back as it was; a new one opens empty.
+            guard let prescribedSets = row.prescribedSets else { return }
+            sets = String(prescribedSets)
         }
     }
 
     private var preview: String {
-        guard let setCount, let repCount else { return "SETS × KG × REPS" }
-        return Prescription(sets: setCount, reps: repCount, weightKilograms: prescribedWeight).summary
-    }
-
-    /// A blank field and a typed `0` are the same claim: no prescribed load.
-    private var prescribedWeight: Double? {
-        switch SetWeightInput(weight) {
-        case .kilograms(let kilograms): kilograms
-        case .noWeight, .rejected: nil
-        }
+        guard let setCount else { return "SETS" }
+        return setCount == 1 ? "1 SET" : "\(setCount) SETS"
     }
 
     private func save() {
-        guard let setCount, let repCount else { return }
-        row.prescription = Prescription(sets: setCount, reps: repCount, weightKilograms: prescribedWeight)
+        guard let setCount else { return }
+        row.prescribedSets = setCount
         try? context.save()
         dismiss()
     }

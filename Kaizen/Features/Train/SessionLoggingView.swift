@@ -5,11 +5,11 @@ import SwiftUI
 /// editing a finished one.
 ///
 /// Three kinds of row, and only one of them is big. Done rows collapse to a
-/// dense line with a filled tick and a `−`. The open row is a block: two large
-/// fields with the Ghost in them and a **full-width tick directly under them**,
-/// so the commit is in the same block as the input and cannot end up behind the
-/// keyboard. Planned rows below it are dim one-liners showing what the plan
-/// asked for, and tapping one makes it the open row.
+/// dense line with a filled tick and a `−`. The open row is a block: two empty
+/// fields and a **full-width tick directly under them**, so the commit is in the
+/// same block as the input and cannot end up behind the keyboard. Planned rows
+/// below it are dim one-liners holding no numbers — a Routine prescribes how
+/// many sets and nothing else — and tapping one makes it the open row.
 ///
 /// Exactly one row on the whole screen is open — the set you are doing — and it
 /// is derived, never stored: the first row the Session still owes. Ticking hands
@@ -282,10 +282,11 @@ struct SessionLoggingView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
-            // An exercise the Routine never mentioned has no plan and no ghost,
-            // and says so — otherwise the panel just looks empty for no reason.
-            if node.prescription == nil {
-                Text("NO PLAN — NOTHING PRESCRIBED THIS. TYPE WHAT YOU DID.")
+            // An exercise the Routine never mentioned has no plan at all, so it
+            // opens with a single row and says why — otherwise the panel just
+            // looks empty for no reason.
+            if node.prescribedSets == nil {
+                Text("NO PLAN — NOTHING PRESCRIBED THIS. ADD SETS AS YOU DO THEM.")
                     .font(.hudLabel(8))
                     .foregroundStyle(HUD.dim)
             }
@@ -302,8 +303,8 @@ struct SessionLoggingView: View {
                 }
             }
 
-            // A prescription is a plan, never a cap: a fourth set of three is
-            // ordinary and costs one tap. Adding a row also opens it — you
+            // A prescribed set count is a plan, never a cap: a fourth set of
+            // three is ordinary and costs one tap. Adding a row also opens it — you
             // tapped `+ SET` because that is the set you are about to do.
             HUDSmallAction(label: "SET \(rows + 1)") {
                 extraRows[node.persistentModelID, default: 0] += 1
@@ -320,7 +321,7 @@ struct SessionLoggingView: View {
     private func setCount(for node: SessionExercise) -> some View {
         let done = node.sets.count
         let text: String
-        if let planned = node.prescription?.sets {
+        if let planned = node.prescribedSets {
             text = "\(done) / \(planned) SETS"
         } else {
             text = done == 1 ? "1 SET" : "\(done) SETS"
@@ -363,9 +364,6 @@ struct SessionLoggingView: View {
         let key = RowKey(node: node.persistentModelID, row: row)
         let written = writtenSet(node: node, row: row)
         let draft = draft(for: key, written: written)
-        let prescription = node.prescription
-        let ghostReps = prescription.map { String($0.reps) }
-        let ghostWeight = prescription?.weightKilograms.map(\.hudSetWeight)
 
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
@@ -382,32 +380,22 @@ struct SessionLoggingView: View {
                 HUDNumberField(
                     kind: .reps,
                     text: binding(key, written: written, \.reps),
-                    ghost: ghostReps,
                     focus: $focus,
                     equals: .reps(key)
                 )
+                // No `BW` control beside it: nothing is ever put in this field,
+                // so an empty one already says no external load.
                 HUDNumberField(
                     kind: .weight,
                     text: binding(key, written: written, \.weight),
-                    ghost: ghostWeight,
-                    overridden: draft.declaredNoLoad && ghostWeight != nil,
                     focus: $focus,
                     equals: .weight(key)
                 )
-                if SetDraft.offersNoLoad(for: prescription) {
-                    HUDFactChip(
-                        label: "BW",
-                        isOn: draft.declaredNoLoad,
-                        accessibilityName: "No external load"
-                    ) {
-                        mutate(key, written: written) { $0.toggleNoLoad() }
-                    }
-                }
             }
 
             HUDCommitRow(
-                preview: draft.preview(against: prescription),
-                isReady: draft.isReady(against: prescription),
+                preview: draft.preview,
+                isReady: draft.isReady,
                 isCorrection: written != nil
             ) {
                 tick(node: node, row: row, key: key, written: written)
@@ -436,7 +424,6 @@ struct SessionLoggingView: View {
     private func collapsedRow(node: SessionExercise, row: Int) -> some View {
         let key = RowKey(node: node.persistentModelID, row: row)
         let written = writtenSet(node: node, row: row)
-        let prescription = node.prescription
 
         HStack(spacing: 8) {
             Text("\(row)")
@@ -445,10 +432,6 @@ struct SessionLoggingView: View {
                 .frame(width: 14, alignment: .leading)
 
             if let written {
-                // A filled tick means written, and it looks the same whether the
-                // numbers were typed or ghosted: nothing on screen reads those
-                // flags, because a counter of what you did not type is one step
-                // from the grading this app refuses.
                 HUDTick { untick(node: node, entry: written) }
             } else {
                 // A draft row carries no tick: there is nothing to un-tick, and
@@ -460,7 +443,9 @@ struct SessionLoggingView: View {
                 open(node: node, row: row, written: written)
             } label: {
                 HStack(spacing: 8) {
-                    Text(written?.summary ?? prescription.map(\.rowGhost) ?? "—")
+                    // An unwritten row shows no numbers, because the plan holds
+                    // none: it is a set you owe, not a set already half-filled.
+                    Text(written?.summary ?? "—")
                         .font(.hudDisplay(15))
                         .foregroundStyle(written != nil ? HUD.primary : HUD.dim)
                     Spacer(minLength: 0)
@@ -493,7 +478,7 @@ struct SessionLoggingView: View {
 
     private func tick(node: SessionExercise, row: Int, key: RowKey, written: SetEntry?) {
         let draft = draft(for: key, written: written)
-        guard let resolved = draft.resolved(against: node.prescription) else { return }
+        guard let resolved = draft.resolved() else { return }
 
         if let written {
             SessionLifecycle.update(written, to: resolved, in: context)

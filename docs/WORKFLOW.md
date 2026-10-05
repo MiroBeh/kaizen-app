@@ -173,7 +173,7 @@ What the suite covers today:
 | `SetWeightTests` | How the weight on a set displays, and what a typed weight field accepts |
 | `TrainingModelTests` | The delete rules, contiguous positions after a delete or a drag, a bodyweight set storing no weight |
 | `SessionLifecycleTests` | Start, resume, finish, discard, and the rule that no finished Session holds zero sets |
-| `SetDraftTests` | What the Ghost writes, and which of a set's numbers the user actually chose |
+| `SetDraftTests` | What a tick writes, that nothing is ever put in a field, and how many rows a plan lays out |
 | `TrainingHistoryTests` | Last Time, Personal Best and the sparkline — finished Sessions only, and an exercise twice in one |
 | `CatalogTests` | The seeder adds and never reconciles, and the bundled file stays inside its bound |
 

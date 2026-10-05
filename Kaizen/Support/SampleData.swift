@@ -130,11 +130,11 @@ enum SampleData {
             "PUSH DAY",
             position: 0,
             plan: [
-                ("barbell-bench-press", Prescription(sets: 3, reps: 8, weightKilograms: 80)),
-                ("incline-dumbbell-bench-press", Prescription(sets: 3, reps: 10, weightKilograms: 26)),
-                ("overhead-press", Prescription(sets: 3, reps: 8, weightKilograms: 45)),
-                ("cable-triceps-pushdown", Prescription(sets: 3, reps: 12, weightKilograms: 30)),
-                ("dip", Prescription(sets: 3, reps: 10)),
+                ("barbell-bench-press", 3),
+                ("incline-dumbbell-bench-press", 3),
+                ("overhead-press", 3),
+                ("cable-triceps-pushdown", 3),
+                ("dip", 3),
             ],
             catalog: catalog,
             in: context
@@ -143,10 +143,10 @@ enum SampleData {
             "PULL DAY",
             position: 1,
             plan: [
-                ("barbell-row", Prescription(sets: 4, reps: 8, weightKilograms: 70)),
-                ("lat-pulldown", Prescription(sets: 3, reps: 12, weightKilograms: 55)),
-                ("pull-up", Prescription(sets: 3, reps: 8)),
-                ("barbell-curl", Prescription(sets: 3, reps: 10, weightKilograms: 30)),
+                ("barbell-row", 4),
+                ("lat-pulldown", 3),
+                ("pull-up", 3),
+                ("barbell-curl", 3),
             ],
             catalog: catalog,
             in: context
@@ -156,7 +156,7 @@ enum SampleData {
         let retired = routine(
             "OLD UPPER",
             position: 2,
-            plan: [("barbell-bench-press", Prescription(sets: 5, reps: 5, weightKilograms: 72.5))],
+            plan: [("barbell-bench-press", 5)],
             catalog: catalog,
             in: context
         )
@@ -227,9 +227,9 @@ enum SampleData {
                     exercise: exercise,
                     // The plan as it stood when the exercise came up — a copy,
                     // and nil wherever nothing prescribed it.
-                    prescription: entry.routine?.orderedExercises
+                    prescribedSets: entry.routine?.orderedExercises
                         .first { $0.exercise === exercise }?
-                        .prescription
+                        .prescribedSets
                 )
                 context.insert(node)
                 node.session = session
@@ -238,13 +238,7 @@ enum SampleData {
                     let logged = SetEntry(
                         position: index,
                         reps: performedSet.0,
-                        weightKilograms: performedSet.1,
-                        // Sample history reads as typed throughout: a flag that
-                        // says "nobody chose this" is an audit signal, and
-                        // seeding it would put noise in the only place it is
-                        // ever read from.
-                        repsFromPrescription: false,
-                        weightFromPrescription: false
+                        weightKilograms: performedSet.1
                     )
                     context.insert(logged)
                     logged.sessionExercise = node
@@ -256,7 +250,7 @@ enum SampleData {
     private static func routine(
         _ name: String,
         position: Int,
-        plan: [(String, Prescription)],
+        plan: [(String, Int)],
         catalog: [String: Exercise],
         in context: ModelContext
     ) -> Routine {
@@ -264,7 +258,7 @@ enum SampleData {
         context.insert(routine)
         for (index, entry) in plan.enumerated() {
             guard let exercise = catalog[entry.0] else { continue }
-            let row = RoutineExercise(position: index, exercise: exercise, prescription: entry.1)
+            let row = RoutineExercise(position: index, exercise: exercise, prescribedSets: entry.1)
             context.insert(row)
             row.routine = routine
         }

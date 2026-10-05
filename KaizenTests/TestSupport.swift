@@ -109,13 +109,13 @@ extension Fixture {
     static func routine(
         _ name: String = "PUSH DAY",
         position: Int = 0,
-        exercises: [(Exercise, Prescription?)] = [],
+        exercises: [(Exercise, Int?)] = [],
         in context: ModelContext
     ) -> Routine {
         let routine = Routine(name: name, position: position)
         context.insert(routine)
         for (index, entry) in exercises.enumerated() {
-            let row = RoutineExercise(position: index, exercise: entry.0, prescription: entry.1)
+            let row = RoutineExercise(position: index, exercise: entry.0, prescribedSets: entry.1)
             context.insert(row)
             row.routine = routine
         }
