@@ -41,6 +41,8 @@ struct RootView: View {
             StatsView()
         case .plan:
             PlanView()
+        case .train:
+            TrainView()
         case .progress:
             NavigationStack {
                 #if DEBUG
@@ -62,6 +64,13 @@ struct RootView: View {
     private func bootstrap() async {
         guard !didBootstrap else { return }
         didBootstrap = true
+
+        // The exercise catalog is the app's own content rather than demo
+        // content, so it seeds on a real device too — and before anything that
+        // might want an `Exercise` to point at. Idempotent, and keyed on a
+        // version held in the store, so a later release's entries arrive and a
+        // relaunch cannot double-seed.
+        ExerciseCatalog.seedIfNeeded(in: context)
 
         if LaunchOptions.shouldResetData {
             SampleData.reset(in: context)

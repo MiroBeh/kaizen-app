@@ -15,28 +15,34 @@ _Avoid_: Goals, budget, macros (as a noun for the whole set)
 **Routine**:
 A reusable, named, ordered list of exercises the user builds once and trains from
 repeatedly — "Push Day". A template; nothing about it records what happened. It
-prescribes the exercises, their order, and what to do on each of them — see
+prescribes the exercises, their order, and how many sets of each — see
 Prescription. It never records what was done; that is a Session.
 _Avoid_: Workout, plan, program, template, split
 
 **Routine Exercise**:
 One exercise as it appears within a Routine, holding its place in the order and
-its Prescription. The counterpart to a Session Exercise: a Routine Exercise is
-intended, a Session Exercise is performed. The same exercise may appear twice in
-one Routine.
+its Prescription — a count of sets. The counterpart to a Session Exercise: a
+Routine Exercise is intended, a Session Exercise is performed. The same exercise
+may appear twice in one Routine.
 _Avoid_: Slot, target, planned exercise
 
 **Prescription**:
-What a Routine Exercise asks for: a number of sets, a rep target and a weight.
+What a Routine Exercise asks for: **a number of sets, and nothing else**.
 Written at a desk, once, and read by the logging screen, which lays out that many
-rows and shows those numbers in them. A plan, never a cap — doing a fourth set of
-three is ordinary, and nothing records that you did. It is the only thing that
-can plan an exercise never performed before, which is why it exists; a plan
-derived from history has nothing to say there. A Session Exercise *copies* the
-one that applied to it when it came up, so editing a Routine can no more change
-a Session in progress than it can change a finished one.
-_Avoid_: Goal, target (bare), programming, prescribed weight (as a thing on its
-own)
+rows. A plan, never a cap — doing a fourth set of three is ordinary, and nothing
+records that you did. It is the only thing that can plan an exercise never
+performed before, which is why it exists; a plan derived from history has nothing
+to say there. A Session Exercise *copies* the one that applied to it when it came
+up, so editing a Routine can no more change a Session in progress than it can
+change a finished one.
+
+There is deliberately **no prescribed weight and no rep target**: both are
+decided set by set, under the bar, and one pair of numbers standing for every set
+of an exercise is a plan that is wrong by the second row — nobody trains
+`3 × 80 × 10`. What a Routine can settle in advance is how many times you are
+going to do it. See [ADR 0004](docs/adr/0004-a-routine-prescribes-sets-and-nothing-else.md).
+_Avoid_: Goal, target (bare), programming, prescribed weight or prescribed reps
+(neither exists)
 
 ### Training
 
@@ -67,11 +73,13 @@ it and the Prescription that was asked of it. Exists from the moment the exercis
 comes up, so an exercise reached but not yet started is a real state rather than
 a gap. Its Prescription is a copy taken then, not a live reading, and it may have
 none at all — an exercise in an ad-hoc Session, or one added mid-Session, was
-never prescribed anything, which is what leaves its fields empty and unghosted.
+never prescribed anything, which leaves it with one row instead of a plan's
+worth.
 _Avoid_: Exercise log, slot, block
 
 **Set Entry**:
-One logged set within a Session Exercise: the reps performed and the weight used.
+One logged set within a Session Exercise: the reps performed and the weight used,
+both typed by the user — nothing else can write a set.
 Always a working set — warm-ups are not logged. A Set Entry only exists once
 performed; there is no blank set waiting to be filled in. The rows the logging
 screen lays out ahead of you are drafts, not Set Entries: they hold no position,
@@ -90,18 +98,12 @@ Routines, not within one: the last time you benched is the last time you
 benched, whatever Routine that Session came from, which is also the only reading
 that still answers inside an ad-hoc Session. Shown whole, verbatim and read
 only; **the app never writes it into an input**, because a weight's meaning is the
-user's own convention and a number they did not type is not their claim. What a
-field may arrive holding is the Prescription, as a Ghost, and never this. An
-Exercise appearing twice in one Session has two nodes, and Last Time is both.
+user's own convention and a number they did not type is not their claim. Nothing
+else is written into an input either — a Prescription holds no weight and no rep
+count to put there — so this is the only reference on the logging screen, and
+every number in a field was typed into it. An Exercise appearing twice in one
+Session has two nodes, and Last Time is both.
 _Avoid_: Previous, last set, suggested weight, prefill
-
-**Ghost**:
-A Prescription's number shown dim inside an empty field on the logging screen,
-which is what gets written if nothing is typed over it. The field is genuinely
-empty and the number is dim rather than entered, so that typing replaces it
-rather than editing it, and so that a set nobody typed looks different from one
-they did. A Ghost is only ever the Prescription — never Last Time.
-_Avoid_: Default, placeholder, suggestion, prefill
 
 **Open Row**:
 The one row on the logging screen that is open for input: the set you are doing.

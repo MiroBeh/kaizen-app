@@ -118,31 +118,53 @@ import json, os, sys
 devices = json.load(open(os.environ["DEVICE_JSON"]))["result"]["devices"]
 wanted = os.environ.get("WANTED", "").strip()
 
+# `devicectl list devices` lists the simulators as well, and every one of them
+# is "paired" and a booted one is "connected" — so a predicate that only asks
+# about the connection matches all of them and the real phone drowns in a
+# "more than one device connected" error. Only a physical device can be
+# installed onto here.
+def is_phone(device):
+    return device.get("hardwareProperties", {}).get("reality") == "physical"
+
+# A wired, trusted phone sits at tunnelState "disconnected" until something
+# actually talks to it; devicectl opens the tunnel on demand. So "unavailable"
+# is the only value that means out of reach, and an unpaired phone is one that
+# has not been told to trust this Mac.
 def usable(device):
-    # "connected" covers USB and paired-over-network; anything else cannot be
-    # installed onto right now.
-    return device.get("connectionProperties", {}).get("tunnelState") != "unavailable"
+    connection = device.get("connectionProperties", {})
+    return (connection.get("tunnelState") != "unavailable"
+            and connection.get("pairingState") == "paired")
+
+# KAIZEN_DEVICE may name the phone or either of its two ids: `devicectl list
+# devices` prints the hardware UDID in its Identifier column, while the JSON
+# "identifier" is a different uuid, and the one you can read is the one you
+# will paste.
+def identities(device):
+    hardware = device.get("hardwareProperties", {})
+    return {device["identifier"], hardware.get("udid"),
+            device["deviceProperties"].get("name")} - {None}
 
 def describe(device):
     return device["deviceProperties"].get("name", "?"), device["identifier"]
 
-if wanted:
-    for device in devices:
-        name, identifier = describe(device)
-        if wanted in (name, identifier):
-            print(identifier)
-            sys.exit(0)
-    sys.exit(f"No device matching KAIZEN_DEVICE={wanted!r}. Seen: " +
-             ", ".join(f"{n} ({i})" for n, i in map(describe, devices)))
+phones = [d for d in devices if is_phone(d)]
 
-candidates = [d for d in devices if usable(d)]
+if wanted:
+    for device in phones:
+        if wanted in identities(device):
+            print(device["identifier"])
+            sys.exit(0)
+    sys.exit(f"No iPhone matching KAIZEN_DEVICE={wanted!r}. Seen: " +
+             (", ".join(f"{n} ({i})" for n, i in map(describe, phones)) or "none"))
+
+candidates = [d for d in phones if usable(d)]
 if not candidates:
-    seen = ", ".join(f"{n}" for n, _ in map(describe, devices)) or "none"
+    seen = ", ".join(n for n, _ in map(describe, phones)) or "none"
     sys.exit("No connected iPhone. Plug it in, unlock it, and trust this Mac. "
-             f"Known devices: {seen}")
+             f"Known iPhones: {seen}")
 if len(candidates) > 1:
     listed = ", ".join(f"{n} ({i})" for n, i in map(describe, candidates))
-    sys.exit(f"More than one device connected; set KAIZEN_DEVICE. Candidates: {listed}")
+    sys.exit(f"More than one iPhone connected; set KAIZEN_DEVICE. Candidates: {listed}")
 print(candidates[0]["identifier"])
 PY
     )" || { rm -f "$json"; return 1; }

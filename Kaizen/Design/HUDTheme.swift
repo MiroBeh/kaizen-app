@@ -21,13 +21,17 @@ enum HUD {
     static let track = Color(hex: 0x26272A)
     /// Hairline borders and dividers.
     static let border = Color(hex: 0x2C2D30)
-    /// Placeholder glyphs.
+    /// Placeholder glyphs, and the one tone for anything not yet yours: an
+    /// empty field's `—`, and a planned row on the logging screen that holds no
+    /// set yet. Nothing dim is ever a number the app would write for you —
+    /// there is no such number anywhere in the app.
     static let dim = Color(hex: 0x4A4C51)
     /// Labels, units, de-emphasised values.
     static let secondary = Color(hex: 0x909297)
     /// Body text.
     static let primary = Color(hex: 0xE6E6E8)
-    /// Primary values, active states, brackets.
+    /// Primary values, active states, brackets — and a filled tick, which on
+    /// the logging screen means **written**: a Set Entry exists.
     static let accent = Color.white
 
     // MARK: - Metrics

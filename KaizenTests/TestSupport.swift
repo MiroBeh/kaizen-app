@@ -67,3 +67,92 @@ func expectClose(
         sourceLocation: sourceLocation
     )
 }
+
+/// Resolves the test bundle, which is where checked-in fixture files land.
+private final class TestBundleToken {}
+
+extension Fixture {
+    /// A store written by the shipped V1 build, checked in as a binary.
+    ///
+    /// It is the only way to prove the migration that actually meets real data
+    /// on a phone: the V1 shape is no longer in the source, so nothing in the
+    /// test suite can write one any more.
+    static var v1StoreURL: URL? {
+        Bundle(for: TestBundleToken.self).url(forResource: "v1", withExtension: "store")
+    }
+}
+
+// MARK: - Training fixtures
+
+extension Fixture {
+
+    @MainActor
+    static func exercise(
+        _ name: String = "Barbell Bench Press",
+        group: MuscleGroup = .chest,
+        catalogID: String? = "barbell-bench-press",
+        hidden: Bool = false,
+        in context: ModelContext
+    ) -> Exercise {
+        let exercise = Exercise(
+            name: name,
+            muscleGroup: group,
+            catalogID: catalogID,
+            hiddenAt: hidden ? date(daysAgo: 1) : nil
+        )
+        context.insert(exercise)
+        return exercise
+    }
+
+    /// A Routine holding one Routine Exercise per entry, in the order given.
+    @MainActor
+    static func routine(
+        _ name: String = "PUSH DAY",
+        position: Int = 0,
+        exercises: [(Exercise, Int?)] = [],
+        in context: ModelContext
+    ) -> Routine {
+        let routine = Routine(name: name, position: position)
+        context.insert(routine)
+        for (index, entry) in exercises.enumerated() {
+            let row = RoutineExercise(position: index, exercise: entry.0, prescribedSets: entry.1)
+            context.insert(row)
+            row.routine = routine
+        }
+        return routine
+    }
+
+    /// A Session with its Session Exercises and their sets already written —
+    /// finished by default, since every history read ignores the other kind.
+    @MainActor
+    static func session(
+        daysAgo: Int = 0,
+        hour: Int = 18,
+        finished: Bool = true,
+        routine: Routine? = nil,
+        performed: [(Exercise, [(reps: Int, weight: Double?)])] = [],
+        in context: ModelContext
+    ) -> Session {
+        let session = Session(
+            date: date(daysAgo: daysAgo, hour: hour, minute: 0),
+            isFinished: finished,
+            routine: routine
+        )
+        context.insert(session)
+        for (index, entry) in performed.enumerated() {
+            let node = SessionExercise(position: index, exercise: entry.0)
+            context.insert(node)
+            node.session = session
+            for (setIndex, performedSet) in entry.1.enumerated() {
+                let logged = SetEntry(
+                    position: setIndex,
+                    reps: performedSet.reps,
+                    weightKilograms: performedSet.weight
+                )
+                context.insert(logged)
+                logged.sessionExercise = node
+            }
+        }
+        return session
+    }
+}

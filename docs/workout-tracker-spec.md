@@ -24,6 +24,13 @@ attributes and weight semantics),
 [ADR 0002](adr/0002-logging-is-ticking-off-the-sets-you-planned.md) and
 [ADR 0003](adr/0003-logged-history-is-never-reachable-by-a-delete.md).
 
+**Amended by [ADR 0004](adr/0004-a-routine-prescribes-sets-and-nothing-else.md),
+2026-10-05.** A Prescription is now a count of sets and nothing else: no
+prescribed weight, no rep target, no Ghost, no `BW` control, and no
+typed-or-not flags. That withdraws rulings 1, 3, 6, 7 and 8 of §10 and rewrites
+the passages below that depended on them; the reasoning is in the ADR, not here.
+Everything else in this document stands.
+
 **How to read it.** Vocabulary is [`CONTEXT.md`](../CONTEXT.md) and is not
 repeated here. Most of this document ratifies a decision taken elsewhere and
 says where; the reasoning lives in the ticket or the ADR, not here, so that
@@ -46,8 +53,8 @@ Fixed at **"how much did I lift this time"**: building Routines, starting one,
 logging sets, reps and weight, seeing history, and seeing what you lifted last
 time on the same exercise.
 
-**In.** Routines with a Prescription per exercise. Ad-hoc Sessions. Per-set
-logging. A bundled exercise catalog plus user-created exercises. A history
+**In.** Routines with a Prescription — a set count — per exercise. Ad-hoc
+Sessions. Per-set logging. A bundled exercise catalog plus user-created exercises. A history
 journal, a per-exercise history with a Personal Best and a sparkline, and Last
 Time at the moment of entry.
 
@@ -86,14 +93,6 @@ enum MuscleGroup: String, CaseIterable, Hashable, Identifiable {
     var id: String { rawValue }     // the Pose pattern
 }
 
-/// What a Routine Exercise asks for. Not a model — a stored value type, so
-/// `nil` is how "no plan" is expressed and there is no sentinel to misread.
-struct Prescription: Codable, Hashable, Sendable {
-    var sets: Int
-    var reps: Int
-    var weightKilograms: Double?    // nil = no prescribed load, e.g. a pull-up
-}
-
 @Model final class Routine {
     var name: String
     var position: Int               // contiguous, manual order, set only by drag
@@ -106,7 +105,7 @@ struct Prescription: Codable, Hashable, Sendable {
     var position: Int
     @Relationship(deleteRule: .nullify) var exercise: Exercise?
     var routine: Routine?
-    var prescription: Prescription?     // nil only on a half-built Routine
+    var prescribedSets: Int?            // the whole plan; nil only on a half-built Routine
 }
 
 @Model final class Session {
@@ -121,8 +120,8 @@ struct Prescription: Codable, Hashable, Sendable {
     var position: Int
     @Relationship(deleteRule: .nullify) var exercise: Exercise?
     var session: Session?
-    // The Prescription as it stood when this exercise came up; nil = none asked.
-    var prescription: Prescription?
+    // The set count as it stood when this exercise came up; nil = none asked.
+    var prescribedSets: Int?
     @Relationship(deleteRule: .cascade, inverse: \SetEntry.sessionExercise)
     var sets: [SetEntry]
 }
@@ -131,8 +130,6 @@ struct Prescription: Codable, Hashable, Sendable {
     var position: Int
     var reps: Int                   // non-optional: a Set Entry cannot exist unfilled
     var weightKilograms: Double?    // nil = no external load, never 0
-    var repsFromPrescription: Bool  // true = this number is the Ghost's, untyped
-    var weightFromPrescription: Bool
     var sessionExercise: SessionExercise?
 }
 
@@ -144,7 +141,7 @@ struct Prescription: Codable, Hashable, Sendable {
 Suggested files, following the repo's habit of one file per cluster
 (`CheckIn.swift` already holds `CheckIn`, `Pose` and `ProgressPhoto`):
 `Kaizen/Models/Exercise.swift` (with `MuscleGroup`),
-`Kaizen/Models/Routine.swift` (with `RoutineExercise` and `Prescription`),
+`Kaizen/Models/Routine.swift` (with `RoutineExercise`),
 `Kaizen/Models/Session.swift` (with `SessionExercise` and `SetEntry`),
 `Kaizen/Models/CatalogSeedState.swift`.
 
@@ -177,12 +174,13 @@ Ratified, not re-decided. The reasoning is in the ticket named.
   half-duration from existing to be reached for.
 - **`Session.routine` optional** — #6. An ad-hoc Session is a real entry point,
   and forcing a Routine would breed a junk "Misc" one.
-- **The Prescription on `RoutineExercise`** — ADR 0002, reversing #6. A set
-  count, a rep target and a weight. It is the only thing that can plan an
-  exercise never performed before, and that is the whole of the margin for the
-  reversal. It is **one value type rather than three loose fields**, because the
-  glossary already names the concept and because that makes absence a plain
-  `nil` instead of a sentinel count of zero (§7.1).
+- **`prescribedSets: Int?` on `RoutineExercise`** — ADR 0002 reversing #6, as
+  narrowed by ADR 0004. A count of sets, and nothing else: a prescribed weight
+  and a rep target are wrong by the second row of any exercise, because both are
+  decided set by set. What survives is the margin the reversal was bought for —
+  a set count is the only thing that can plan an exercise never performed
+  before. A plain `Int?` rather than a value type, because one number needs no
+  wrapper to make absence a plain `nil` (§7.1).
 - **No cached counts, no cached `lastPerformed`, no note on anything, no
   `createdAt`** — #10. One traversal away, and a cached copy drifts.
 
@@ -555,8 +553,8 @@ confirmation says that past Sessions keep its name.
 
 - The Routine's name.
 - Its Routine Exercises in `position` order, drag to reorder. Each row shows the
-  exercise name and its Prescription (`3 × 80 × 8`), and taps through to the
-  Prescription editor.
+  exercise name and its Prescription (`3 SETS`, or `NO SETS` on a half-built
+  row), and taps through to the set-count editor.
 - `+ ADD EXERCISE` → the picker (§6.7). The picker **never filters or greys out
   an exercise already in the Routine**, because the same exercise may
   legitimately appear twice and nothing warns.
@@ -565,12 +563,12 @@ confirmation says that past Sessions keep its name.
 - Removing an exercise from the Routine deletes the `RoutineExercise` and
   renumbers. It touches no Session.
 
-**The Prescription editor** is the screen ADR 0002 calls a feature rather than a
-tweak: sets, a rep target, and a weight. Sets and reps are `Int` and required;
-the weight is optional and goes through `SetWeightInput`, so a blank or a `0`
-both mean no prescribed load, which is right for a pull-up. Adding an exercise
-opens this editor immediately, with the fields **empty** — nothing is defaulted,
-so the Routine never holds a number the user did not choose (§10, ruling 8).
+**The set-count editor** asks one question: `SETS`, an `Int`, required. There is
+no weight field and no rep field — ADR 0004 — because neither is a thing a
+Routine can say: `3 × 80 × 10` is a plan that is wrong by the second set, and
+both numbers are typed on the logging screen while you train. Adding an exercise
+opens this editor immediately, with the field **empty** — nothing is defaulted,
+so the Routine never holds a number the user did not choose.
 
 Editing a Routine **cannot touch past Sessions**, and cannot change a Session
 already in progress either (§7.1).
@@ -587,32 +585,34 @@ bracketed in it. A `⋯` carrying `DISCARD`.
 
 - The exercise name, a `n / m SETS` count **in one tone**, and a `⋯` offering
   `DELETE EXERCISE` and reorder.
-- **The rows** — exactly as many as the Prescription asked for, with **no spare
-  row waiting**, which is what makes "this exercise is done" readable at a
-  glance.
+- **The rows** — exactly as many sets as the Prescription asked for, with **no
+  spare row waiting**, which is what makes "this exercise is done" readable at a
+  glance. They hold no numbers until they are written.
 - `+ SET n` at the end of the rows. A prescription is a plan, never a cap:
   a fourth set of three is ordinary and costs one tap.
 - **The last-time block**: Last Time verbatim, read-only, every set, above the
   input. Variable height — five rows when the Routine listed that exercise
   twice, one row for a single set, nothing at all for an exercise never
-  performed. It is the only reference block on the screen: the Prescription is
-  not summarised above it, because it is already the row count and the ghost
-  inside each row. ADR 0002 has the argument.
+  performed. It is the only reference block on the screen, and since ADR 0004
+  the only place a number you lifted before appears at all: the Prescription is
+  not summarised above it, because it is already the row count. ADR 0002 has the
+  argument.
 
 **A row.** Three states:
 
 | State | Renders as |
 |---|---|
-| Draft (no Set Entry yet) | One line: the index and its **ghost** numbers, dim |
-| Open (the set you are doing) | Two large fields, a **full-width tick directly under them**, `BW` beside the fields when the ghost carries a weight (`prescription?.weightKilograms != nil`) |
+| Draft (no Set Entry yet) | One line: the index and a dim `—`. A set you owe, holding no numbers |
+| Open (the set you are doing) | Two large **empty** fields and a **full-width tick directly under them**. No `BW` control: nothing sits behind the weight field, so an empty one already says no external load |
 | Written (holds a Set Entry) | One line: index, `reps × weight`, a `−`, and a filled tick |
 
 A written row's `−` is **visible at all times, with no mode to enter**. Only a
 written row carries one, because only a written row has a set to delete — a
 draft row is discarded by not ticking it.
 
-**The commit is the tick.** It writes the Set Entry with the values present,
-typed or ghosted or a mix. There is no bar, no bottom sheet, nothing that opens,
+**The commit is the tick.** It writes the Set Entry with the two numbers in the
+fields, both of them typed — reps gate the set, and an empty weight field is a
+complete answer meaning no external load. There is no bar, no bottom sheet, nothing that opens,
 and the screen never asks for a second confirmation of a set. The tick sits
 under the fields rather than beside them so the commit is in the same block as
 the input and **cannot end up behind the keyboard**.
@@ -639,11 +639,10 @@ them.
 the entry point for the whole of an ad-hoc Session. The Session Exercise it adds
 has no Prescription.
 
-**An exercise with no Prescription** (`prescription == nil`) — ad-hoc, or added
-mid-Session — has no plan and no ghost. It falls back to one open row with genuinely empty fields and no
-`BW` control, and the old #7 rule applies unchanged: an empty weight field is a
-complete Set Entry meaning no external load. The panel says why it has no plan,
-rather than looking broken.
+**An exercise with no Prescription** (`prescribedSets == nil`) — ad-hoc, or added
+mid-Session — has no plan. It falls back to one open row and grows by `+ SET`
+from there, which is what every row does anyway now that nothing arrives in a
+field. The panel says why it has no plan, rather than looking broken.
 
 **Nothing on the screen says you fell short.** The `n / m SETS` count stays, in
 one tone, whether you are ahead, level or behind — no deviation marker, no
@@ -767,7 +766,7 @@ implementation session cannot proceed without them.
 
 ### 7.1 The plan survives a cold launch, by being copied onto the Session Exercise
 
-A `SessionExercise` carries a `Prescription?`, **copied from its
+A `SessionExercise` carries a `prescribedSets: Int?`, **copied from its
 `RoutineExercise` at the moment the Session starts**, not read live.
 
 ADR 0002 left this open and said which way to lean: *"If the rows are still laid
@@ -792,63 +791,45 @@ The copy is also the pattern the codebase already uses for exactly this reason �
 check-in is created, so the number shown next to a photo never shifts
 afterwards"*.
 
-**On storing a `Prescription` rather than three columns.** SwiftData keeps a
-`Codable` value type as a composite attribute, and this was checked rather than
-assumed: an optional `Prescription` round-trips across a store reopen, a nil
-stays nil, and a nil `weightKilograms` inside a non-nil Prescription stays nil.
-One caveat, which costs nothing here: **do not reach into it from a
-`#Predicate`.** Every fetch in §5.1 filters on `exercise`, and "has a
-Prescription" is read per row in the view, never in a query — keep it that way.
+**On storing one number.** ADR 0004 collapsed the `Prescription` value type into
+a plain `Int?`: one number needs no wrapper to express absence as a nil, and it
+sheds the composite-attribute caveat the value type carried — a `Codable` struct
+must never be reached into from a `#Predicate`, where an `Int?` can be. Every
+fetch in §5.1 filters on `exercise` regardless.
 
 Consequences, all of them intended:
 
-- `prescription == nil` is the single marker for "no plan, no ghost": an ad-hoc
-  Session, or an exercise added mid-Session. It is what §6.4's fall-back tests.
-  Making the Prescription a value type is what buys this: a count of zero would
-  have been a sentinel inside a field whose other values are real, and the one
-  thing worse than a magic number is a magic number next to a `Double?` that
-  already uses nil honestly.
-- The rows a panel renders are `max(prescription?.sets ?? 0, sets.count)` — so a
+- `prescribedSets == nil` is the single marker for "no plan": an ad-hoc Session,
+  or an exercise added mid-Session. It is what §6.4's fall-back tests. A nil
+  rather than a zero, because a plan of no sets is not a thing anyone writes
+  down, and the one thing worse than a magic number is a magic number next to a
+  `Double?` that already uses nil honestly.
+- The rows a panel renders are `max(prescribedSets ?? 0, sets.count)` — so a
   plan that has been exceeded still shows every set written against it.
 - **A `+ SET n` row that was never ticked does not survive a relaunch.** It
-  carries nothing (no ghost, empty fields), so losing it costs one tap, and that
-  is cheaper than storing an unfilled row to keep it.
+  carries nothing — the fields are empty and nothing was ever put in them — so
+  losing it costs one tap, and that is cheaper than storing an unfilled row.
 - **The cursor is derived, never stored.** It is the first row the Session still
   owes, which is a function of what is written — so a cold launch recomputes it
   and lands on the right row without a field to go stale. A finished plan
   derives *no* open row, which is the state ADR 0002 wants.
 
-### 7.2 A Set Entry records which of its numbers came from the Prescription
+### 7.2 A Set Entry records nothing about where its numbers came from
 
-`repsFromPrescription: Bool` and `weightFromPrescription: Bool`, written at the
-moment of entry. ADR 0002 asked for "two booleans" recording "whether each
-number was typed" and left the definition open; it has to be exact or the audit
-it exists for cannot be run.
+**Withdrawn by [ADR 0004](adr/0004-a-routine-prescribes-sets-and-nothing-else.md).**
+This section specified `repsFromPrescription: Bool` and
+`weightFromPrescription: Bool` — ADR 0002's "two booleans" — defined as `true`
+only when the number came from the Ghost, so that the question *"how many of
+these numbers did nobody choose"* could be answered off a backup months later.
 
-**A flag is `true` only when the stored number came from the Prescription** —
-the Ghost went in untouched. Everything else is `false`: typing the number,
-clearing a field that had a ghost in it, and tapping `BW`.
+Both are deleted, with the Ghost that gave them something to record. Nothing can
+write a set but typing into the two fields, so the flags could only ever be
+`false`, and a stored boolean that cannot vary is worse than no record at all.
+The audit question is answered by the design: **none of them, ever.**
 
-**The name inverts ADR 0002's wording deliberately**, because "typed" turned out
-not to be what the flag can mean. Two of the three `false` cases — clearing a
-field, tapping `BW` — are not typing, and a `wasTyped` flag that is `true` when
-nothing was typed is a name that has to be explained every time it is read.
-Naming the one condition that is actually single — *this number is the Ghost's* —
-says the same thing and reads correctly at the call site. The audit question is
-unchanged, and now a direct count: `weightFromPrescription == true` is a weight
-nobody chose today.
-
-Two corollaries. On an exercise with no Prescription there is no Ghost, so both
-flags are always `false`, including the empty weight field that means no load —
-without a Ghost, not typing *is* the user's claim. And `BW` is an explicit act,
-so it is a claim of no load, not an absence of one.
-
-**Nothing on screen reads these flags.** The prototype's `UNTYPED n / n` counter
-was its instrument, not a feature: a number on the logging screen counting what
-you did not type is one step from the grading ADR 0002 refuses. The question is
-answerable off a backup (`scripts/device.sh backup`, then the store), which is
-where ADR 0001's amendment says to go looking after a few months of real
-Sessions.
+ADR 0001's amendment said to go looking after a few months of real Sessions if
+nearly every logged number turned out to be one nobody typed. The instrument is
+gone because the thing it was watching is.
 
 ### 7.3 There is no duration, anywhere — and ADR 0001 is amended to say so
 
@@ -922,7 +903,7 @@ therefore a recommendation for whoever does seed them, not a decision — it kee
 the discipline the #9 fixture had, so that a surface which cannot render a case
 the closed tickets pinned down fails visibly:
 
-- Two Routines, `PUSH DAY` and `PULL DAY`, with Prescriptions.
+- Two Routines, `PUSH DAY` and `PULL DAY`, with a set count per exercise.
 - Roughly eight finished Sessions across the seeded 120 days, including: **two
   on one day**; one **ad-hoc** Session with no Routine; one from a **deleted
   Routine**, whose name still resolves from the tombstone; one listing an
@@ -954,15 +935,13 @@ primary action works at zero Routines.
 
 `Kaizen/Design/` is a display system. Exactly one component takes a number *in*
 today — `HUDStepperRow`, which is `Int`-only with a fixed 84pt field — so this
-screen needs three new things and no more:
+screen needs two new things and no more:
 
 1. **A plain monospaced numeric field**, carrying `SetWeightInput`'s typing rule
    for the weight and an `Int` rule for the reps. Plain fields were by far the
    cheapest answer the prototype found: one small component, against a
    hand-rolled keypad, a `Double` stepper or a hand-rolled wheel.
-2. **A ghost state on that field** — the number dim and the field genuinely
-   empty, so typing *replaces* rather than edits.
-3. **A row that commits**, which is a different component from a row that
+2. **A row that commits**, which is a different component from a row that
    displays. `HUDStepperRow` is the only row the design system has, and it is a
    labelled `Int` stepper for the Plan screen — a row whose tick *writes a
    record* has no precedent here.
@@ -970,10 +949,11 @@ screen needs three new things and no more:
 Plus the barbell glyph for the tab bar (§6.1). **Not** a keyboard accessory bar
 (§7.4).
 
-Two colours acquire meaning a display-only system has never asked of them, and
-both deserve a note in `HUDTheme.swift` where the token is declared:
-**`HUD.dim` now means "a number nobody typed"**, read at arm's length in a gym,
-and a filled tick means "written".
+One colour acquires meaning a display-only system has never asked of it, and it
+deserves a note in `HUDTheme.swift` where the token is declared: a filled tick
+means "written". `HUD.dim` keeps its single reading — "not yours yet", an empty
+field's `—` and a row with no set in it — because after ADR 0004 there is no
+such thing as a number nobody typed.
 
 ---
 
@@ -982,27 +962,29 @@ and a filled tick means "written".
 Everything else here is assembled. These are not, and this is the list to argue
 with:
 
-1. **The Prescription is its own value type** — `Prescription { sets, reps,
-   weightKilograms? }` — stored on both `RoutineExercise` and `SessionExercise`,
-   rather than three loose fields on each. The glossary already named the
-   concept, and a value type makes absence a plain `nil` (§2.1, §7.1).
+1. ~~**The Prescription is its own value type**~~ — **withdrawn by ADR 0004.**
+   A Prescription is a count of sets, held as `prescribedSets: Int?` on both
+   `RoutineExercise` and `SessionExercise`. There is no prescribed weight and no
+   rep target to wrap (§2.1, §7.1).
 2. **The plan survives a cold launch as a copy on the Session Exercise**, not as
    stored draft rows and not as a live read of the Routine (§7.1).
-3. **`prescription == nil` is the marker for "no plan, no ghost"** — no sentinel
-   set count (§7.1).
+3. **`prescribedSets == nil` is the marker for "no plan"** — no sentinel set
+   count. ADR 0004 dropped "no ghost" from the wording, there being no ghost
+   (§7.1).
 4. **The cursor is derived, never stored**, and a `+ SET` row that was never
    ticked does not survive a relaunch (§7.1).
 5. **Last Time, Personal Best and both history series read finished Sessions
    only**, excluding the Session in progress — otherwise mid-Session "last time"
    would be the set you just did, and a Personal Best could appear and then
    vanish when a Session is discarded (§5.1).
-6. **The typed-or-not flags are named for the Prescription, not for typing** —
-   `repsFromPrescription` / `weightFromPrescription`, `true` only when the Ghost
-   went in untouched. This inverts ADR 0002's wording on purpose (§7.2).
-7. **Nothing on screen reads those flags.** The audit runs off a backup (§7.2).
-8. **Adding an exercise to a Routine opens its Prescription editor immediately,
-   with empty fields.** Nothing is defaulted, so a Routine never holds a number
-   the user did not choose (§6.3).
+6. ~~**The typed-or-not flags are named for the Prescription**~~ — **withdrawn
+   by ADR 0004.** There are no flags: nothing but typing can write a set (§7.2).
+7. ~~**Nothing on screen reads those flags.**~~ — **withdrawn by ADR 0004**,
+   with the flags themselves (§7.2).
+8. **Adding an exercise to a Routine opens its set-count editor immediately,
+   with the field empty.** Nothing is defaulted, so a Routine never holds a
+   number the user did not choose — narrowed by ADR 0004 to the one field that
+   is left (§6.3).
 9. **Every delete rule is written out as `.nullify`**, including the three that
    match SwiftData's default — and `.nullify` rather than `.noAction`, because a
    stray delete should cost a name and never a set (§2.3, §2.4, ADR 0003).
@@ -1038,8 +1020,8 @@ carried forward so it is not mistaken for an oversight.
   existing accessibility gap rather than a cost of `TRAIN`, and it wants its own
   ticket.
 - **Accessibility of the logging screen.** It is the app's first dense grid of
-  numeric inputs, and §6.4's cursor, ghost and in-row commit are all new things
-  to describe to VoiceOver. The screen is settled now, so this is ticketable
+  numeric inputs, and §6.4's cursor and in-row commit are both new things to
+  describe to VoiceOver. The screen is settled now, so this is ticketable
   rather than fog.
 - **Whether the picker should distinguish a custom exercise from a catalog
   one**, and how a growing custom list stays findable. #4 settled that the model
