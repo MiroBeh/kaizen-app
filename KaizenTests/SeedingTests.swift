@@ -34,7 +34,7 @@ struct SeedingTests {
     @Test("Seeding never touches a store that already has data")
     func seedingIsIdempotent() throws {
         let context = try makeInMemoryContext()
-        context.insert(WeightEntry(date: .now, kilograms: 84.3, source: .appleHealth))
+        context.insert(WeightEntry(date: .now, kilograms: 84.3, source: .manual))
         try context.save()
 
         SampleData.seedIfNeeded(in: context)
@@ -42,7 +42,7 @@ struct SeedingTests {
 
         let weights = try context.fetch(FetchDescriptor<WeightEntry>())
         #expect(weights.count == 1)
-        #expect(weights.first?.source == .appleHealth)
+        #expect(weights.first?.source == .manual)
         #expect(try context.fetchCount(FetchDescriptor<Session>()) == 0)
     }
 

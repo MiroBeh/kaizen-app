@@ -1,8 +1,9 @@
 import SwiftData
 import SwiftUI
 
-/// Fallback for logging weight by hand when Apple Health isn't available or
-/// simply wasn't used that morning.
+/// The one way a weigh-in gets into the app. Not a fallback any more — the
+/// Apple Health import it used to stand in for is gone, so this is the whole of
+/// how body weight is recorded. See ADR 0006.
 struct ManualWeightEntryView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss

@@ -30,7 +30,10 @@ All three draw the **same app**: the MVP reduced to two features.
 **In**
 
 - **Body weight** — the trend, the days behind it, and logging one by hand.
-  HealthKit still imports `bodyMass`.
+  Typing is the only way in; the HealthKit import these mockups still assume
+  was removed afterwards by
+  [ADR 0006](../docs/adr/0006-weight-is-typed-not-imported.md), so the sync
+  glyph drawn in each option's header is not in the built app.
 - **The lifts** — Routines, a Session logged set by set, Last Time at the moment
   of entry, and a history journal. This is
   [`docs/workout-tracker-spec.md`](../docs/workout-tracker-spec.md) unchanged;
@@ -94,13 +97,20 @@ One deliberate addition, which the mockup under-draws: the sparkline spans
 30 days above three readouts of the same 30 days made the chart a redrawing of
 the numbers beside it.
 
+## Settled since
+
+- **A weigh-in is deleted by swiping its row**, and that is also the only way to
+  correct one. Both follow from removing the Apple Health import, which made the
+  entry list the only record of a weigh-in there is —
+  [ADR 0006](../docs/adr/0006-weight-is-typed-not-imported.md).
+- **There are no orphaned check-in photos.** That worry assumed an installed app
+  with a store full of them. The app has not shipped, so there is nothing on any
+  phone to orphan, and the migration the question was really about no longer
+  exists either.
+- **The entries list is a `List`, not a panel.** Option A draws it inside a
+  bracketed `HUDPanel`; swipe-to-delete needs a real `List`, so it reads as a
+  titled section with a hairline rule, the way `ROUTINES` does on `TRAIN`.
+
 ## Still to settle
 
-- **Where a weigh-in gets deleted.** The entries list shows every weigh-in and
-  offers no way to remove a mistyped one. Health-imported rows re-import, so
-  this is really a question about manual entries, and it is not answered.
-- **Whether the check-in photos should be cleaned up.** The migration drops the
-  rows that named them but leaves the JPEGs in `Application Support/Photos/`,
-  on the grounds that a schema change which deletes somebody's photographs has
-  no way back. Nothing in the app can see them any more, so they are dead
-  bytes on the phone until someone decides.
+- **Units.** kg only. A `lb` toggle would touch every readout.

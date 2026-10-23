@@ -2,7 +2,7 @@ import Foundation
 import SwiftData
 
 /// Seeds a plausible history on first launch so the screens have something to
-/// show before Apple Health is linked.
+/// show before anybody has typed a weigh-in.
 ///
 /// The shape mirrors the design mock: a slow cut from ~86 kg down to ~82 kg with
 /// realistic daily noise, and a few Routines with finished Sessions behind them.

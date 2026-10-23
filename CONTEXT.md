@@ -122,11 +122,17 @@ _Avoid_: PR, record, target, goal
 ### Body weight
 
 **Weight Entry**:
-A single body-weight measurement, imported from Apple Health or entered by hand.
-Distinct from the weight on a Set Entry, which is a load lifted, not a body mass.
-The `WEIGHT` tab is a list of these and the trend read off them, and it is the
-whole of what the app knows about a body.
-_Avoid_: Weigh-in, measurement, check-in
+A single body-weight measurement, **typed by the user** — there is no import,
+and nothing else can write one. Distinct from the weight on a Set Entry, which
+is a load lifted, not a body mass. The `WEIGHT` tab is a list of these and the
+trend read off them, and it is the whole of what the app knows about a body.
+
+Because nothing else writes one, the list is the only record of a weigh-in there
+is, which is what makes deleting one both possible and the only way to correct
+it — there is no edit. A number the user did not type is not their claim, the
+same rule Last Time holds to on the logging screen. See
+[ADR 0006](docs/adr/0006-weight-is-typed-not-imported.md).
+_Avoid_: Weigh-in, measurement, check-in, import, sync
 
 **Trend**:
 What `WeightTrend` derives from Weight Entries: a 7-day average, three changes
@@ -137,7 +143,8 @@ A reading, never a target — nothing in the app states a weight to reach.
 _Avoid_: Goal weight, target, progress
 
 > **Gone, and deliberately not vocabulary any more:** *Plan Targets* (calories,
-> macros, steps, cardio), *Check-in* and *Pose*. The app had all three until the
-> MVP cut; their definitions are in this file's history and the code is on
-> `archive/full-scope-v1`. If one of them comes back, it comes back with a new
-> argument, not by reviving the word.
+> macros, steps, cardio), *Check-in*, *Pose*, and anything naming the Apple
+> Health import — *sync*, *imported*, *source* as a thing a user sees. The app
+> had all of them until the MVP cut and ADR 0006; their definitions are in this
+> file's history and the removed code is on `archive/full-scope-v1`. If one of
+> them comes back, it comes back with a new argument, not by reviving the word.

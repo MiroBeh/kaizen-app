@@ -8,12 +8,9 @@ struct KaizenApp: App {
     /// `fatalError` on failure.
     private let store = ModelStore.open()
 
-    @State private var health = HealthKitService()
-
     var body: some Scene {
         WindowGroup {
             RootView(storeQuarantine: store.quarantine)
-                .environment(health)
                 .preferredColorScheme(.dark)
         }
         .modelContainer(store.container)

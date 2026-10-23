@@ -7,10 +7,6 @@
 # The simulator is where the demo history lives: a debug build there seeds ~120
 # days of sample weights, so the screens have something to show. A build on the
 # phone starts empty on purpose — see LaunchOptions.
-#
-# Note: this deliberately does *not* pass CODE_SIGNING_ALLOWED=NO. That would
-# strip the HealthKit entitlement, and the app would then report a
-# missing-entitlement error that reads exactly like an app bug.
 
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 

@@ -9,21 +9,27 @@ Assembled by [#11](https://github.com/MiroBeh/kaizen-app/issues/11).
 > being rewritten to match later changes — where it and the code disagree about
 > the app around the tab, the code is right.
 >
-> Two things have moved under it since, both from
-> [ADR 0005](adr/0005-the-mvp-is-body-weight-and-the-lifts.md):
+> Three things have moved under it since,
+> from [ADR 0005](adr/0005-the-mvp-is-body-weight-and-the-lifts.md) and
+> [ADR 0006](adr/0006-weight-is-typed-not-imported.md):
 >
 > - **There are two tabs, not four.** §6.1 argues `TRAIN` into a
 >   `STATS · PLAN · PROGRESS · TRAIN` bar on gutter and muscle-memory grounds.
 >   `PLAN` and `PROGRESS` are gone; the bar is `WEIGHT · TRAIN` and `TRAIN` is
 >   still last, which is the half of that argument that survived.
-> - **`PlanTargets`, `CheckIn` and `ProgressPhoto` are no longer stored.** §2
->   and §3 describe them as the four untouched V1 models the training schema was
->   designed not to disturb — which it did not, and that is why `KaizenSchemaV3`
->   could drop three of them in one lightweight stage. Read every mention of
->   them here as "the models that were there at the time". The `Pose` pattern
->   §2.1 and §4.3 cite as precedent for `muscleGroupRaw` and
->   `CatalogSeedState.current(in:)` is still the pattern; it just no longer has
->   a live example to point at.
+> - **`PlanTargets`, `CheckIn` and `ProgressPhoto` are no longer stored**, and
+>   neither is a weigh-in's Apple Health identifier. §2 and §3 describe the four
+>   untouched V1 models the training schema was designed not to disturb — which
+>   it did not, and that is why they could be dropped without touching a
+>   training row. Read every mention of them here as "the models that were there
+>   at the time". The `Pose` pattern §2.1 and §4.3 cite as precedent for
+>   `muscleGroupRaw` and `CatalogSeedState.current(in:)` is still the pattern; it
+>   just no longer has a live example to point at.
+> - **The schema is one version with no stages.** §3 specifies
+>   `KaizenSchemaV2` and a lightweight stage to reach it. That shipped, then
+>   collapsed: the app has not been released, so there is no store in the world
+>   an older version wrote. §3's *reasoning* about what makes a stage
+>   lightweight is what will apply at the first release.
 
 This is the destination of the workout-tracker map: the domain model,
 `KaizenSchemaV2` and its migration stage, the screen flow for a fourth `TRAIN`

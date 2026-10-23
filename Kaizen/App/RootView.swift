@@ -8,7 +8,6 @@ struct RootView: View {
     var storeQuarantine: ModelStore.Quarantine?
 
     @Environment(\.modelContext) private var context
-    @Environment(HealthKitService.self) private var health
 
     @State private var tab: AppTab = LaunchOptions.startTab ?? .weight
     @State private var didBootstrap = false
@@ -31,7 +30,7 @@ struct RootView: View {
 
             HUDScanlines()
         }
-        .task { await bootstrap() }
+        .task { bootstrap() }
     }
 
     @ViewBuilder
@@ -44,10 +43,9 @@ struct RootView: View {
         }
     }
 
-    /// First-launch setup: seed the exercise catalog, seed demo content if this
-    /// build is meant to have it, then try to pull real weights from Apple
-    /// Health. Runs once per app session.
-    private func bootstrap() async {
+    /// First-launch setup: seed the exercise catalog, and seed demo content if
+    /// this build is meant to have it. Runs once per app session.
+    private func bootstrap() {
         guard !didBootstrap else { return }
         didBootstrap = true
 
@@ -63,20 +61,8 @@ struct RootView: View {
         } else if LaunchOptions.shouldSeedSampleData {
             SampleData.seedIfNeeded(in: context)
         }
-        // Nothing else to write on a real device: the catalog above is the only
-        // content the app ships, and there are no targets to default any more.
-
-        guard health.isAvailable else { return }
-        // Only sync what's new after the first full import. This never prompts:
-        // the permission sheet belongs behind an explicit tap on Sync or
-        // Import, not in front of a user who has not seen the app yet.
-        let latest = try? context.fetch(
-            FetchDescriptor<WeightEntry>(
-                predicate: #Predicate { $0.sourceRaw == "appleHealth" },
-                sortBy: [SortDescriptor(\.date, order: .reverse)]
-            )
-        ).first
-        await health.importWeights(since: latest?.date, into: context, promptIfNeeded: false)
+        // Nothing else to write on a real device: the catalog above is the
+        // only content the app ships. Weigh-ins arrive one at a time, typed.
     }
 }
 

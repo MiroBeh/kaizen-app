@@ -13,27 +13,28 @@ what was cut and why, and `design/` for the three redesigns it was chosen from.
 ## Platform & Tech Stack
 - **Platform:** Native iOS (iPhone)
 - **UI:** SwiftUI
-- **Health data:** HealthKit (read-only access to body weight)
 - **Persistence:** SwiftData, stored on the device only
 - **Backend / sync:** None (iCloud or a backend is a later option)
+- **Permissions / entitlements:** none. The app asks for nothing.
 
 ## MVP Features
 
 Two tabs: **WEIGHT** and **TRAIN**.
 
 ### 1. Weight
-Every weigh-in, and the trend read off them. Nothing here is a target.
+Every weigh-in, and the trend read off them. Nothing here is a target, and
+everything here was typed —
+[ADR 0006](docs/adr/0006-weight-is-typed-not-imported.md).
 
-- **The entry list** — every weigh-in, newest first, with what it moved and
-  whether it came from Health or was typed in
+- **The entry list** — every weigh-in, newest first, with what it moved
+- **Swipe a row to delete it**, which is also the only way to correct one. The
+  list is the only record of a weigh-in there is, so a typo has to be removable
+- **Manual entry**, which is the only way in
 - **A 7-day average**, which is the headline number
 - **Three change indicators** — the last week, the week before, and the last
   month — all computed from 7-day averages rather than single weigh-ins, since
   day-to-day body weight swings by a kilo on water alone
 - **A 90-day sparkline**
-- **Apple Health import** for `bodyMass`, read-only: a full import on first
-  link, new samples on each launch, de-duplicated on `HKSample.uuid`
-- **Manual entry**, which is the only way in when Health is not linked
 
 ### 2. Train (Workout Tracker)
 Logs **what was actually lifted** — the one place the app records actuals.
@@ -68,6 +69,10 @@ The design system lives in `Kaizen/Design/` and owns every colour and tracking
 value; no screen hard-codes either.
 
 ## Out of Scope
+- **The Apple Health import.** Removed with the permission flow, the
+  entitlement and the de-duplication key it needed. A number the user did not
+  type is a claim the app made on their behalf — the same rule the logging
+  screen already held to
 - **The Plan tab** — calories, macros, steps and cardio targets. Removed: they
   were values the app displayed back without ever logging against them
 - **Photo check-ins and Compare** — the camera, the three fixed poses, the
@@ -81,7 +86,7 @@ value; no screen hard-codes either.
 - Apple Watch app / widgets
 
 ## Possible Future Extensions
-- Deleting a weigh-in (the entry list currently has no way to remove a mistyped one)
+- Apple Health import, if the four taps a morning ever turn out to matter
 - iCloud sync and backup
 - Game mechanics: ranks, streaks, achievements
 - Home screen widget showing the weight trend
@@ -89,7 +94,6 @@ value; no screen hard-codes either.
 
 ## Open Questions
 - Units: kg only, or kg/lb switchable?
-- Should a manual weigh-in be editable after the fact, or only deletable?
 
 ---
 
@@ -149,15 +153,13 @@ Kaizen/
   App/          KaizenApp, RootView (tab shell + first-launch bootstrap)
   Design/       HUD tokens, panels, readouts, controls, inputs, sparkline, tab bar
   Models/       WeightEntry, Exercise, Routine, Session, catalog seed state,
-                schema versions (V1 also carries the three dropped shapes,
-                for the migration)
-  Services/     WeightTrend, TrainingHistory, SessionLifecycle, HealthKitService
+                the schema version
+  Services/     WeightTrend, TrainingHistory, SessionLifecycle
   Features/     Weight, Train
   Resources/    exercise-catalog.json — the bundled seed catalog
   Support/      ModelStore, sample data, exercise catalog seeder, launch options
-KaizenTests/    Trend maths, store and migration safety, seeding, set input,
+KaizenTests/    Trend maths, store safety, weigh-ins, seeding, set input,
                 the training model, its history and the session lifecycle
-                Fixtures/  v1.store and v2.store — stores the old builds wrote
 design/         the three redesign mockups, and the design that preceded them
 scripts/        doctor, sim, test, device (install / backup / restore / logs)
 docs/           WORKFLOW.md, the workout-tracker spec, adr/
@@ -182,16 +184,18 @@ is easy to revisit.
 - **Sparkline window:** 90 days on the `WEIGHT` tab, against the three deltas'
   week / week-before / month. Drawing 30 days above three readouts of the same
   30 days made the chart a redrawing of the numbers beside it.
+- **Correcting a weigh-in:** delete it and retype. An edit sheet is two fields
+  and a save cycle to avoid retyping one number — see ADR 0006.
 - **Reminders:** not built. Nothing in the model blocks it.
 
 ## What is real and what is not
 
-Real, end to end: SwiftData persistence and its migrations, the trend maths, the
-HealthKit import path, and the whole of the training tracker — Routines,
-Sessions, per-set logging, history and the per-exercise personal best.
+Real, end to end: SwiftData persistence, the trend maths, typing and deleting a
+weigh-in, and the whole of the training tracker — Routines, Sessions, per-set
+logging, history and the per-exercise personal best.
 
 Nothing is stubbed. The silhouette placeholder and the fake JPEGs went with the
-check-ins.
+check-ins, and the HealthKit path went with ADR 0006.
 
 Where the built app departs from `design/option-a-hud-lite.html` — the open row
 carries no ghost numbers, because a Prescription no longer holds a weight or a
@@ -200,11 +204,8 @@ rep count to put there — is written up in
 
 ## Known gaps
 
-- A weigh-in cannot be deleted from inside the app. Health-imported rows would
-  re-import anyway, so this is really a question about manual entries.
-- The check-in photographs from an older install are orphaned rather than
-  deleted: the migration drops the rows that named them and leaves the JPEGs in
-  `Application Support/Photos/`. See ADR 0005.
+- A weigh-in cannot be edited, only deleted and retyped. That is deliberate;
+  see ADR 0006.
 - Nothing exports the data from inside the app. Backups go through
   `scripts/device.sh backup`, which needs this Mac and a cable.
 - No UI tests. The unit tests cover the trend maths, the store and its

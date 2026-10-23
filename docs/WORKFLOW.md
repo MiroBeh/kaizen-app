@@ -6,7 +6,7 @@ Three loops, in the order you reach for them:
 |---|---|---|
 | Simulator | `scripts/sim.sh` | Iterating on a screen. Seeds the 120-day demo history. |
 | Tests | `scripts/test.sh` | The maths and the store. Seconds, no phone involved. |
-| Phone | `scripts/device.sh install` | Living with it: your weigh-ins, your sessions, your Health data. |
+| Phone | `scripts/device.sh install` | Living with it: your weigh-ins and your sessions. |
 
 `scripts/doctor.sh` checks everything the three depend on and says what to do
 about anything missing. Run it first when something stops working.
@@ -60,11 +60,6 @@ the targets run and what the flags belong to.
    every time after. Then approve the developer certificate on the phone under
    **Settings ▸ General ▸ VPN & Device Management**.
 
-5. **Health.** On the phone, open the `WEIGHT` tab and tap the sync glyph. iOS shows the
-   Health sheet; allow **Body Mass**. Your real weigh-ins import from there.
-   HealthKit is unavailable in the simulator, so this step only ever happens on
-   the phone.
-
 ## The phone loop
 
 ```
@@ -100,31 +95,40 @@ Four things *do* destroy it, and all four are avoidable:
 ### The schema
 
 `Kaizen/Models/KaizenSchema.swift` declares the store's version, and
-`KaizenMigrationPlan` declares how an older store gets to it. Before changing a
-`@Model`:
+`KaizenMigrationPlan` declares how an older store gets to it.
+
+**Right now there is one version and no stages, because the app has not
+shipped** — no phone holds a Kaizen store, so there is no older shape for a
+stage to read. Until the first release a model change needs nothing here: a
+simulator store that no longer opens is `make sim RESET=1`, and that is the
+whole cost.
+
+**From the first release onwards that stops being true**, and the rules below
+apply. Before changing a `@Model`:
 
 - **Adding** a model, or a property that is optional or has a default, is a
-  lightweight migration. Add `KaizenSchemaV4`, list it in `schemas`, and append
-  `.lightweight(fromVersion: KaizenSchemaV3.self, toVersion: KaizenSchemaV4.self)`.
+  lightweight migration. Add `KaizenSchemaV2`, list it in `schemas`, and append
+  `.lightweight(fromVersion: KaizenSchemaV1.self, toVersion: KaizenSchemaV2.self)`.
 - **Removing** a model is lightweight too — no row that survives has to be
-  rewritten. V2 → V3 drops three, and `KaizenSchemaV1` is where their shapes
-  still live, nested, because a store written by an older build is described by
-  them and SwiftData cannot migrate a shape it has never been told about.
+  rewritten.
 - **Renaming or retyping** a property, or changing a relationship, needs a
   `.custom` stage that copies values across, and the old shape has to stay
-  available for it to read from — nested, the same way.
+  available for it to read from. Nest the old models inside the version that
+  had them, as `enum KaizenSchemaV1 { @Model final class SetEntry ... }`, and
+  let the top-level types be the new shape — SwiftData cannot migrate a shape
+  it has never been told about.
+- **Capture a fixture store** written by the outgoing version while its shape is
+  still in the source, and add a test that opens it under the new schema. That
+  is the only migration test that proves anything about data a *build* wrote
+  rather than data this source tree wrote.
 
 `StoreTests.dataSurvivesReopening` is the test that fails when a change would
 have cost you your history: it writes a store, opens it again with the current
 schema, and expects the data back. Run `scripts/test.sh` after touching a model.
 
-`StoreTests.theShippedV1StoreMigrates` and `theShippedV2StoreMigrates` are the
-ones that prove the migration against data the *old* builds wrote, from stores
-checked in at `KaizenTests/Fixtures/v1.store` and `v2.store`. Capture one of
-those per schema version while the old shape is still in the source — its
-README says how. `v2.store` is the four-tab app's store, with check-ins and
-plan targets in it, and it is what proves the MVP cut does not take somebody's
-weigh-ins with it.
+`StoreTests.migrationIsDeclared` is the cheap guard in the meantime: it asserts
+one stage per version step, so the day a second version is added without a stage
+to carry it, that fails rather than somebody's phone does.
 
 ### When the store cannot be opened anyway
 
@@ -172,7 +176,8 @@ What the suite covers today:
 
 | Suite | What it pins down |
 |---|---|
-| `WeightTrendTests` | The 7-day averages, the week/month deltas, boundary days, gaps in the sparkline |
+| `WeightTrendTests` | The 7-day averages, the week/month deltas, boundary days, gaps in the sparkline, the sparkline window |
+| `WeightEntryTests` | Typing and deleting a weigh-in, and what deleting does to the trend |
 | `StoreTests` | The schema loads, data survives reopening, an unreadable store is quarantined, deletes cascade |
 | `SeedingTests` | Demo content seeds once, never overwrites real data, and stays off the phone |
 | `SetWeightTests` | How the weight on a set displays, and what a typed weight field accepts |
@@ -221,5 +226,4 @@ store being empty, so a later build can ship a longer list. See
 | `PLA Update available` / `don't have access to this membership resource` | Apple changed the Program License Agreement and the account has not accepted it | Sign in at developer.apple.com/account and accept it, then re-run |
 | Install fails on the signature | Previous build signed by another team | Compare with `scripts/local.env`; if the app must be deleted, restore from `backups/` afterwards |
 | App stops launching after a week | Free-account profile expired | `scripts/device.sh install` |
-| `HEALTH · NOT LINKED` on the phone | Permission never granted | Tap the sync glyph on the `WEIGHT` tab |
-| `HEALTH · UNAVAILABLE` | You are in the simulator | Expected — HealthKit does not exist there |
+| A simulator store will not open after a model change | Expected before release: there is no migration stage, by design | `make sim RESET=1` |

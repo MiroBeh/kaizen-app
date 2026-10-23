@@ -11,11 +11,15 @@ import SwiftUI
 /// were wrapped around is the whole tab now, and it finally has room for the
 /// one thing it never had: the entries themselves.
 ///
+/// **Every weigh-in here was typed.** There is no Apple Health import and no
+/// sync glyph — see `WeightEntry`. That makes the entry list the only record of
+/// a weigh-in there is, which is why a row can be deleted and why deleting one
+/// is the only way to correct it.
+///
 /// Every figure is still derived from 7-day averages — see `WeightTrend` — and
 /// nothing here is a target.
 struct WeightView: View {
     @Environment(\.modelContext) private var context
-    @Environment(HealthKitService.self) private var health
 
     @Query(sort: \WeightEntry.date, order: .reverse) private var weights: [WeightEntry]
 
@@ -34,18 +38,59 @@ struct WeightView: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: HUD.panelSpacing) {
+        // A `List` rather than a `ScrollView`, for one reason: `onDelete`.
+        // Swipe-to-delete is what makes a mistyped weigh-in correctable, and it
+        // is not worth hand-rolling on a stack of rows.
+        List {
+            Section {
                 trendPanel
+                    .hudRow()
                     .hudBootReveal(step: 1, phase: bootPhase)
-                entriesPanel
-                    .hudBootReveal(step: 2, phase: bootPhase)
             }
-            .padding(.horizontal, HUD.screenPadding)
-            .padding(.top, 4)
-            .padding(.bottom, 24)
+
+            Section {
+                if weights.isEmpty {
+                    emptyState.hudRow()
+                } else {
+                    ForEach(weights, id: \.persistentModelID) { entry in
+                        entryRow(entry, previous: previousEntry(before: entry))
+                            .hudRow()
+                    }
+                    .onDelete(perform: delete)
+                }
+            } header: {
+                HStack(spacing: 8) {
+                    Text("ENTRIES").hudSectionLabel()
+                    HUDRule()
+                    Text(countLabel).hudSectionLabel()
+                }
+                .padding(.horizontal, HUD.screenPadding)
+                .padding(.bottom, 4)
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+                .background(HUD.background)
+            } footer: {
+                Group {
+                    if !weights.isEmpty {
+                        Text("SWIPE A ROW TO DELETE IT")
+                            .font(.hudLabel(8))
+                            .foregroundStyle(HUD.dim)
+                            .padding(.horizontal, HUD.screenPadding)
+                            .padding(.top, 8)
+                    }
+                }
+                // A plain List draws a section footer on its own backdrop
+                // rather than the List's, which reads as a pure-black band.
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+                .background(HUD.background)
+            }
+            .hudBootReveal(step: 2, phase: bootPhase)
         }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
         .scrollIndicators(.hidden)
+        .environment(\.defaultMinListRowHeight, 0)
         .safeAreaInset(edge: .top, spacing: 0) { header }
         .safeAreaInset(edge: .bottom, spacing: 0) { logAction }
         .background(HUD.background)
@@ -62,21 +107,6 @@ struct WeightView: View {
                 Text("WEIGHT").hudTitle()
             }
             Spacer()
-            Button {
-                Task { await syncHealth() }
-            } label: {
-                SyncGlyph()
-                    .frame(width: 20, height: 20)
-                    .rotationEffect(.degrees(health.isSyncing ? 360 : 0))
-                    .animation(
-                        health.isSyncing
-                            ? .linear(duration: 1).repeatForever(autoreverses: false)
-                            : .default,
-                        value: health.isSyncing
-                    )
-            }
-            .buttonStyle(HUDIconButtonStyle())
-            .accessibilityLabel("Sync Apple Health")
         }
         .padding(.horizontal, HUD.screenPadding)
         .padding(.top, 8)
@@ -85,9 +115,8 @@ struct WeightView: View {
         .hudBootReveal(step: 0, phase: bootPhase)
     }
 
-    /// Pinned rather than scrolled past. Logging by hand is the one thing this
-    /// tab *does*, and on a device with no Health permission it is the only way
-    /// a weight ever gets in.
+    /// Pinned rather than scrolled past. Typing a weigh-in is the only way one
+    /// ever gets into the app, so the action that does it is never off-screen.
     private var logAction: some View {
         Button("+  LOG WEIGHT") { isLoggingWeight = true }
             .buttonStyle(HUDFilledButtonStyle())
@@ -137,8 +166,7 @@ struct WeightView: View {
 
                 HUDDivider()
 
-                // The three change indicators the README promises, unchanged by
-                // the cut: a week, the week before it, and a month.
+                // The three change indicators the README promises.
                 HStack(alignment: .top, spacing: 8) {
                     HUDDeltaCell(label: "LAST WEEK", delta: trend.lastWeek)
                     HUDDeltaCell(label: "WEEK BEFORE", delta: trend.weekBefore)
@@ -172,38 +200,11 @@ struct WeightView: View {
         return "\(String(format: "%.1f", start)) · \(Self.sparklineDays) DAYS AGO"
     }
 
-    // MARK: - The entries
-
-    /// Every weigh-in, newest first, with what it moved. This is the screen's
-    /// one addition rather than a survival: the four-tab app derived averages
-    /// from these rows and never showed them, so a reading that looked wrong
-    /// could not be checked against the number behind it.
-    private var entriesPanel: some View {
-        HUDPanel {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack {
-                    Text("ENTRIES").hudSectionLabel()
-                    Spacer()
-                    Text(syncStatusText)
-                        .hudSectionLabel()
-                        .lineLimit(1)
-                }
-
-                if weights.isEmpty {
-                    emptyState
-                } else {
-                    VStack(spacing: 0) {
-                        ForEach(Array(weights.enumerated()), id: \.element.persistentModelID) { index, entry in
-                            entryRow(entry, previous: weights.indices.contains(index + 1) ? weights[index + 1] : nil)
-                            if index < weights.count - 1 {
-                                HUDDivider().opacity(0.6)
-                            }
-                        }
-                    }
-                }
-            }
-        }
+    private var countLabel: String {
+        weights.count == 1 ? "1 WEIGH-IN" : "\(weights.count) WEIGH-INS"
     }
+
+    // MARK: - The entries
 
     /// The delta is against the weigh-in before it, not against an average: on
     /// one row, next to one number, that is the only comparison the number
@@ -213,13 +214,6 @@ struct WeightView: View {
             Text(entry.date.hudDayLabel())
                 .hudRowLabel(11, color: HUD.secondary)
                 .lineLimit(1)
-
-            if entry.source == .appleHealth {
-                Text("H")
-                    .font(.hudLabel(8))
-                    .foregroundStyle(HUD.dim)
-                    .accessibilityLabel("from Apple Health")
-            }
 
             Spacer(minLength: 8)
 
@@ -234,7 +228,8 @@ struct WeightView: View {
                 .foregroundStyle(HUD.dim)
                 .frame(width: 44, alignment: .trailing)
         }
-        .frame(minHeight: 38)
+        .padding(.vertical, 11)
+        .overlay(alignment: .bottom) { HUDDivider().opacity(0.6) }
         .accessibilityElement(children: .combine)
     }
 
@@ -245,35 +240,40 @@ struct WeightView: View {
         return String(format: "%+.1f", change)
     }
 
+    /// The next entry down the list, which is the older one — `weights` is
+    /// newest-first.
+    private func previousEntry(before entry: WeightEntry) -> WeightEntry? {
+        guard
+            let index = weights.firstIndex(where: { $0.persistentModelID == entry.persistentModelID }),
+            weights.indices.contains(index + 1)
+        else { return nil }
+        return weights[index + 1]
+    }
+
+    /// No confirmation, deliberately. The repo confirms a delete that takes
+    /// something *else* with it — a Session's every set, a Routine's name on
+    /// past Sessions. A weigh-in is one number that owns nothing, and the swipe
+    /// is already the deliberate act; a dialog on top of it would be friction
+    /// on the only way there is to fix a typo.
+    private func delete(at offsets: IndexSet) {
+        for index in offsets where weights.indices.contains(index) {
+            context.delete(weights[index])
+        }
+        try? context.save()
+    }
+
     private var emptyState: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("NO WEIGH-INS YET").hudSectionLabel(HUD.primary)
-            Text("LOG ONE BY HAND, OR TAP SYNC TO IMPORT FROM APPLE HEALTH. EVERY FIGURE ON THIS SCREEN COMES FROM 7-DAY AVERAGES, SO IT TAKES A WEEK BEFORE THE TREND SAYS ANYTHING.")
+            Text("TAP LOG WEIGHT AND TYPE ONE. EVERY FIGURE ON THIS SCREEN COMES FROM 7-DAY AVERAGES, SO IT TAKES A WEEK BEFORE THE TREND SAYS ANYTHING.")
                 .font(.hudLabel(10))
                 .foregroundStyle(HUD.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.vertical, 10)
-    }
-
-    // MARK: - Text
-
-    private var syncStatusText: String {
-        if health.isSyncing { return "SYNCING…" }
-        if let lastSync = health.lastSync {
-            return "SYNC \(lastSync.formatted(.dateTime.hour().minute()))"
-        }
-        return "HEALTH · \(health.isAvailable ? health.status.label : "UNAVAILABLE")"
+        .padding(.vertical, 12)
     }
 
     // MARK: - Actions
-
-    private func syncHealth() async {
-        if health.status != .authorised {
-            await health.requestAuthorization()
-        }
-        await health.importWeights(since: nil, into: context)
-    }
 
     /// Short boot-up: header, then the panels, then the trend line draws in.
     private func runBootSequence() async {
@@ -281,41 +281,6 @@ struct WeightView: View {
         withAnimation(.easeOut(duration: 0.25)) { bootPhase = 1 }
         try? await Task.sleep(for: .milliseconds(180))
         withAnimation(.easeOut(duration: 0.45)) { bootPhase = 2 }
-    }
-}
-
-/// The circular-arrows sync glyph from the design.
-private struct SyncGlyph: View {
-    var body: some View {
-        Canvas { context, size in
-            let unit = size.width / 24
-            var arcs = Path()
-            arcs.addArc(
-                center: CGPoint(x: 12 * unit, y: 12 * unit),
-                radius: 8 * unit,
-                startAngle: .degrees(0),
-                endAngle: .degrees(120),
-                clockwise: false
-            )
-            arcs.move(to: CGPoint(x: 4 * unit, y: 12 * unit))
-            arcs.addArc(
-                center: CGPoint(x: 12 * unit, y: 12 * unit),
-                radius: 8 * unit,
-                startAngle: .degrees(180),
-                endAngle: .degrees(300),
-                clockwise: false
-            )
-            context.stroke(arcs, with: .color(.white), lineWidth: 1.8 * unit)
-
-            var ticks = Path()
-            ticks.move(to: CGPoint(x: 18.5 * unit, y: 3 * unit))
-            ticks.addLine(to: CGPoint(x: 18.5 * unit, y: 7.5 * unit))
-            ticks.addLine(to: CGPoint(x: 14 * unit, y: 7.5 * unit))
-            ticks.move(to: CGPoint(x: 5.5 * unit, y: 21 * unit))
-            ticks.addLine(to: CGPoint(x: 5.5 * unit, y: 16.5 * unit))
-            ticks.addLine(to: CGPoint(x: 10 * unit, y: 16.5 * unit))
-            context.stroke(ticks, with: .color(.white), lineWidth: 1.8 * unit)
-        }
     }
 }
 
