@@ -1,8 +1,14 @@
 import Foundation
 import SwiftData
 
-/// A single body-weight measurement, either imported from Apple Health or
-/// entered by hand.
+/// A single body-weight measurement, typed in by hand.
+///
+/// By hand is the only way in. An earlier build read `bodyMass` from Apple
+/// Health and this model carried the two fields that took — a `.appleHealth`
+/// source and the `HKSample.uuid` that de-duplicated a re-sync. Both are gone
+/// with the import: a weigh-in the user did not type is a number the app made
+/// up on their behalf, and an import path is a whole permission flow,
+/// entitlement and failure mode in service of saving them four taps a morning.
 @Model
 final class WeightEntry {
     var date: Date
@@ -10,20 +16,15 @@ final class WeightEntry {
     /// Raw value of `WeightSource`; stored as a string so the schema stays
     /// stable if cases are added.
     var sourceRaw: String
-    /// `HKSample.uuid` for imported samples, used to avoid duplicates on
-    /// re-sync. `nil` for manual entries.
-    var healthKitIdentifier: String?
 
     init(
         date: Date,
         kilograms: Double,
-        source: WeightSource = .manual,
-        healthKitIdentifier: String? = nil
+        source: WeightSource = .manual
     ) {
         self.date = date
         self.kilograms = kilograms
         self.sourceRaw = source.rawValue
-        self.healthKitIdentifier = healthKitIdentifier
     }
 
     var source: WeightSource {
@@ -31,15 +32,16 @@ final class WeightEntry {
     }
 }
 
+/// Where a weigh-in came from. Two cases, and one of them never reaches a real
+/// device: the distinction exists so the simulator's fabricated history can be
+/// told apart from something a person actually stood on a scale for.
 enum WeightSource: String {
-    case appleHealth
     case manual
-    /// Seeded on first launch so the prototype has something to show.
+    /// Seeded in the simulator so the screens have something to show.
     case sample
 
     var label: String {
         switch self {
-        case .appleHealth: "APPLE HEALTH"
         case .manual: "MANUAL"
         case .sample: "SAMPLE"
         }

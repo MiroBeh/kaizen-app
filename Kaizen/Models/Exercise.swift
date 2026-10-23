@@ -10,7 +10,8 @@ import SwiftData
 @Model
 final class Exercise {
     var name: String
-    /// Raw value of `MuscleGroup`, following `ProgressPhoto.poseRaw`.
+    /// Raw value of `MuscleGroup`; stored as a string so the schema stays
+    /// stable if cases are added.
     var muscleGroupRaw: String
     /// The slug this row was seeded from, `nil` when the user created it.
     ///
@@ -65,7 +66,7 @@ final class Exercise {
 enum MuscleGroup: String, CaseIterable, Hashable, Identifiable {
     case chest, back, shoulders, arms, legs, core
 
-    /// The `Pose` pattern.
+    /// Stable identity for a `ForEach`, off the raw value.
     var id: String { rawValue }
 
     var label: String {

@@ -1,16 +1,13 @@
 # Kaizen
 
-A personal iOS progression tracker: the fitness plan you set, the body changes you
-photograph, and the lifts you log. Everything lives on the device.
+A personal iOS progression tracker: what you weigh, and what you lift. Two
+features and nothing else — see
+[ADR 0001](docs/adr/0001-the-mvp-is-body-weight-and-the-lifts.md). Everything
+lives on the device.
 
 ## Language
 
 ### Planning
-
-**Plan Targets**:
-The planned values for a normal week — calories, macros, steps, cardio. There is
-exactly one set of them, and they are values the user *sets*, never measured.
-_Avoid_: Goals, budget, macros (as a noun for the whole set)
 
 **Routine**:
 A reusable, named, ordered list of exercises the user builds once and trains from
@@ -40,7 +37,7 @@ There is deliberately **no prescribed weight and no rep target**: both are
 decided set by set, under the bar, and one pair of numbers standing for every set
 of an exercise is a plan that is wrong by the second row — nobody trains
 `3 × 80 × 10`. What a Routine can settle in advance is how many times you are
-going to do it. See [ADR 0004](docs/adr/0004-a-routine-prescribes-sets-and-nothing-else.md).
+going to do it. See [ADR 0002](docs/adr/0002-logging-is-ticking-off-the-sets-you-planned.md).
 _Avoid_: Goal, target (bare), programming, prescribed weight or prescribed reps
 (neither exists)
 
@@ -122,19 +119,32 @@ that Exercise's own history, never on the history list and never in front of
 someone mid-set.
 _Avoid_: PR, record, target, goal
 
-### Body progress
+### Body weight
 
 **Weight Entry**:
-A single body-weight measurement, imported from Apple Health or entered by hand.
-Distinct from the weight on a Set Entry, which is a load lifted, not a body mass.
-_Avoid_: Weigh-in, measurement
+A single body-weight measurement, **typed by the user** — there is no import,
+and nothing else can write one. Distinct from the weight on a Set Entry, which
+is a load lifted, not a body mass. The `WEIGHT` tab is a list of these and the
+trend read off them, and it is the whole of what the app knows about a body.
 
-**Check-in**:
-A dated record of body progress: photos in fixed poses, and the body weight at
-that time.
-_Avoid_: Progress entry, snapshot, update
+Because nothing else writes one, the list is the only record of a weigh-in there
+is, which is what makes deleting one both possible and the only way to correct
+it — there is no edit. A number the user did not type is not their claim, the
+same rule Last Time holds to on the logging screen. See
+[ADR 0001](docs/adr/0001-the-mvp-is-body-weight-and-the-lifts.md).
+_Avoid_: Weigh-in, measurement, check-in, import, sync
 
-**Pose**:
-One of the three fixed camera angles a Check-in photo can occupy — front, side,
-back. Fixed so two Check-ins are always comparable like-for-like.
-_Avoid_: Angle, view, shot
+**Trend**:
+What `WeightTrend` derives from Weight Entries: a 7-day average, three changes
+(the last week, the week before, the last month) and a smoothed daily series for
+the sparkline. Every figure comes from 7-day averages, never from single
+weigh-ins, because day-to-day body weight swings by a kilo on water alone.
+A reading, never a target — nothing in the app states a weight to reach.
+_Avoid_: Goal weight, target, progress
+
+> **Gone, and deliberately not vocabulary any more:** *Plan Targets* (calories,
+> macros, steps, cardio), *Check-in*, *Pose*, and anything naming the Apple
+> Health import — *sync*, *imported*, *source* as a thing a user sees. The app
+> had all of them until the MVP cut and ADR 0001; their definitions are in this
+> file's history and the removed code is on `archive/full-scope-v1`. If one of
+> them comes back, it comes back with a new argument, not by reviving the word.

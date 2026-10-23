@@ -1,98 +1,84 @@
 # Kaizen – Progression Tracker
 
 ## Vision
-A personal iOS app that shows my fitness plan, my body progress and the lifts I
-log, at a glance. The look is a lean, tactical dark HUD — monochrome black and grey, monospaced uppercase readouts — without any game mechanics. No XP, ranks, or achievements in the MVP; the styling is purely visual.
+A personal iOS app that answers two questions at a glance: **what do I weigh,
+and what did I lift?** The look is a lean, tactical dark HUD — monochrome black
+and grey, monospaced uppercase readouts — without any game mechanics. No XP,
+ranks, or achievements; the styling is purely visual.
+
+Two features is the whole scope, and it is a decision rather than a starting
+point: see [ADR 0001](docs/adr/0001-the-mvp-is-body-weight-and-the-lifts.md) for
+what was cut and why, and `design/` for the three redesigns it was chosen from.
 
 ## Platform & Tech Stack
 - **Platform:** Native iOS (iPhone)
 - **UI:** SwiftUI
-- **Health data:** HealthKit (read-only access to body weight)
 - **Persistence:** SwiftData, stored on the device only
-- **Photos:** Stored in the app's own sandbox, not in the system photo library
-- **Backend / sync:** None in the MVP (iCloud or a backend is a later option)
+- **Backend / sync:** None (iCloud or a backend is a later option)
+- **Permissions / entitlements:** none. The app asks for nothing.
 
 ## MVP Features
 
-### 1. Stats (Overview)
-Shows my **planned values for a normal week**. These are targets I set manually, not logged actuals.
+Two tabs: **WEIGHT** and **TRAIN**.
 
-| Stat | Type | Unit |
-|---|---|---|
-| Calories | daily target | kcal |
-| Protein | daily target | g |
-| Fat | daily target | g |
-| Carbs | daily target | g |
-| Steps | daily target | steps |
-| Cardio | weekly plan | minutes / sessions |
+### 1. Weight
+Every weigh-in, and the trend read off them. Nothing here is a target, and
+everything here was typed —
+[ADR 0001](docs/adr/0001-the-mvp-is-body-weight-and-the-lifts.md).
 
-**Body weight trend**, shown as three change indicators:
-- Change over the **last week**
-- Change over the **week before**
-- Change over the **last month**
+- **The entry list** — every weigh-in, newest first, with what it moved
+- **Swipe a row to delete it**, which is also the only way to correct one. The
+  list is the only record of a weigh-in there is, so a typo has to be removable
+- **Manual entry**, which is the only way in
+- **A 7-day average**, which is the headline number
+- **Three change indicators** — the last week, the week before, and the last
+  month — all computed from 7-day averages rather than single weigh-ins, since
+  day-to-day body weight swings by a kilo on water alone
+- **A 90-day sparkline**
 
-> Proposal: calculate changes from 7-day average weights rather than single weigh-ins, since daily weight fluctuates a lot.
-
-### 2. Plan (Edit Targets)
-- Form for changing all planned values (kcal, macros, steps, cardio)
-- Changes take effect right away on the Stats overview
-- Optional: keep a history of plan changes (e.g. "cut phase started on …")
-
-### 3. Apple Health Weight Import
-- Ask for HealthKit permission for `bodyMass` (read only)
-- Import historical weight entries on first launch
-- Sync new entries when the app opens
-- Fallback: add weight entries manually
-
-### 4. Progress (Photo Check-ins & Compare)
-- Add a check-in: take a photo with the camera or pick one from the library
-- Each check-in stores the date, one or more photos (e.g. front / side / back), and optionally the weight at that time (taken from Health data)
-- Timeline / gallery of all check-ins
-- **Compare:** side-by-side view of two check-ins you pick (e.g. today vs. 3 months ago), showing both dates and the weight difference
-
-### 5. Train (Workout Tracker)
-Logs **what was actually lifted** — the one place the app records actuals rather
-than targets.
+### 2. Train (Workout Tracker)
+Logs **what was actually lifted** — the one place the app records actuals.
 
 - **Routines**: a reusable, ordered list of exercises, each prescribing a set
-  count, a rep target and a weight
+  count and nothing else — no rep target and no weight, because both are decided
+  set by set under the bar
+  ([ADR 0002](docs/adr/0002-logging-is-ticking-off-the-sets-you-planned.md))
 - **Sessions**: one performed instance, started from a Routine or ad-hoc, logged
   set by set as reps and weight in kilograms
 - **History**: a journal of days, with a per-exercise history carrying a
   personal best and a top-set sparkline
 - **Last time**: what you lifted on this exercise last time, shown read-only at
-  the moment of entry
-- A bundled catalog of ~70 exercises, plus any the user creates
+  the moment of entry — and the only reference on the logging screen
+- A bundled catalog of exercises, plus any the user creates
 
 The build-ready spec is [`docs/workout-tracker-spec.md`](docs/workout-tracker-spec.md):
-the domain model, `KaizenSchemaV2`, the screen flow, the seed catalog format and
-the history surfaces. The decisions behind it are in
-[`docs/adr/`](docs/adr/) and the glossary is [`CONTEXT.md`](CONTEXT.md).
+the domain model, the screen flow, the seed catalog format and the history
+surfaces. The decisions behind it are in [`docs/adr/`](docs/adr/) and the
+glossary is [`CONTEXT.md`](CONTEXT.md).
 
 ## Visual Design: Monochrome Dark HUD
 - **Colors:** Black-grey monochrome palette — near-black backgrounds (`#0C0C0D`, `#111113`, `#161618`), dark grey panels (`#1D1E21`, `#26272A`, `#2C2D30`), mid grey for borders and secondary text (`#4A4C51`, `#909297`), light grey / white for primary text (`#E6E6E8`, `#FFFFFF`). No colored accents.
-- **Typography:** Monospaced, uppercase labels (e.g. `PROTEIN // 180G`)
+- **Typography:** Monospaced, uppercase labels (e.g. `LAST WEEK  ▼ 0.6`)
 - **UI elements:**
-  - Stats as HUD-style bars and counter readouts
-  - Weight trend shown with ▲ ▼ arrows and typographic emphasis rather than color
+  - Stats as HUD-style readouts and panels
+  - Weight trend shown with ▲ ▼ arrows and typographic emphasis rather than colour
   - Corner brackets, thin grid lines, subtle scanline texture
-- **Motion:** Short "boot-up" animation when Stats loads, tick-up animation on numbers
+- **Motion:** Short "boot-up" animation when a tab loads, tick-up animation on numbers
 
-## Screen Structure
-The app uses a four-tab bottom navigation:
-1. **Stats** (overview): planned stats and weight trend
-2. **Plan** (edit): change planned values
-3. **Progress** (photos): check-in gallery and side-by-side compare
-4. **Train** (workout tracker): routines, logging a session, lifting history
+The design system lives in `Kaizen/Design/` and owns every colour and tracking
+value; no screen hard-codes either.
 
-`Train` is appended last rather than slotted in, for muscle memory and because
-putting `Progress` at the right edge would leave its label inside the app's own
-20pt gutter.
-
-## Out of Scope (MVP)
-- Logging actual daily intake, steps or cardio against the plan. **Lifting is
-  logged** — see *Train* above; nothing else is, and nothing is ever logged
-  against the planned values, which stay targets-only
+## Out of Scope
+- **The Apple Health import.** Removed with the permission flow, the
+  entitlement and the de-duplication key it needed. A number the user did not
+  type is a claim the app made on their behalf — the same rule the logging
+  screen already held to
+- **The Plan tab** — calories, macros, steps and cardio targets. Removed: they
+  were values the app displayed back without ever logging against them
+- **Photo check-ins and Compare** — the camera, the three fixed poses, the
+  gallery and the side-by-side. Removed; the code is on `archive/full-scope-v1`
+- Logging actual daily intake, steps or cardio. **Lifting is logged** — see
+  *Train* above; nothing else is
 - Volume, 1RM, progression, rest timers and session duration — the workout
   tracker records what you lifted and does not add it up or grade it
 - Game mechanics (XP, ranks, achievements)
@@ -100,25 +86,21 @@ putting `Progress` at the right edge would leave its label inside the app's own
 - Apple Watch app / widgets
 
 ## Possible Future Extensions
-- Log actual *intake* against targets (plan vs. actual completion percentage)
-- Read steps and workouts from HealthKit automatically
-- iCloud sync and backup for data and photos
-- Swipe slider or ghost overlay for photo comparison
+- Apple Health import, if the four taps a morning ever turn out to matter
+- iCloud sync and backup
 - Game mechanics: ranks, streaks, achievements
 - Home screen widget showing the weight trend
+- Photo check-ins, if they come back — with a new argument, from `archive/full-scope-v1`
 
 ## Open Questions
 - Units: kg only, or kg/lb switchable?
-- Weight trend: 7-day averages or raw values (see proposal above)?
-- Photo check-ins: fixed poses (front/side/back) or free-form?
-- Reminder notification for regular check-ins (e.g. weekly)?
 
 ---
 
 # Prototype
 
-A SwiftUI prototype of all three tabs, built to the design in `Design.html`. Open
-`Kaizen.xcodeproj` and run.
+The app's design is [`design/current.html`](design/current.html), which tracks
+the built screens rather than proposing them. Open `Kaizen.xcodeproj` and run.
 
 ## Running it
 
@@ -143,21 +125,23 @@ make restore BACKUP=backups/20260927T094100
 `docs/WORKFLOW.md` is the full account: first-time setup, what keeps your data
 across updates, how to change a `@Model` without losing it, and what CI runs.
 
-The simulator seeds ~120 days of sample weights and four check-ins so there is
-something to look at. All of it comes from one curve in
-`SampleData.weight(daysAgo:withNoise:)`, so the sparkline, the trend deltas and
-the weights next to each photo agree with each other. **A build on your phone
-starts empty**, so your own weigh-ins are never mixed with invented ones;
-`-seedSampleData` asks for them anyway.
+The simulator seeds ~120 days of sample weights, plus a few Routines with
+finished Sessions behind them, so there is something to look at. The weights all
+come from one curve in `SampleData.weight(daysAgo:withNoise:)`, so the
+sparkline, the trend deltas and the entry list agree with each other. **A build
+on your phone starts empty**, so your own weigh-ins are never mixed with
+invented ones; `-seedSampleData` asks for them anyway.
+
+The exercise catalog is *not* sample data — it seeds on the phone too, from
+`Kaizen/Resources/exercise-catalog.json`, because it is the app's own content
+rather than a demo convenience. `-noSampleData` does not turn it off.
 
 Debug launch arguments (`Product ▸ Scheme ▸ Edit Scheme ▸ Arguments`, or the
 variables on `make sim` / the flags on `scripts/sim.sh`):
 
 | Argument | Effect |
 |---|---|
-| `-startTab plan` | Opens straight to a tab (`stats`, `plan`, `progress`, `train`) |
-| `-openCompare` | Opens Compare on the oldest and newest check-ins |
-| `-openEditor` | Opens the new-check-in sheet |
+| `-startTab train` | Opens straight to a tab (`weight`, `train`) |
 | `-seedSampleData` | Seeds the sample history anywhere, including on a phone |
 | `-noSampleData` | Starts empty in the simulator too |
 | `-resetData` | Wipes the store and re-seeds (on a phone, needs `-resetDataForce`) |
@@ -167,18 +151,18 @@ variables on `make sim` / the flags on `scripts/sim.sh`):
 ```
 Kaizen/
   App/          KaizenApp, RootView (tab shell + first-launch bootstrap)
-  Design/       HUD tokens, panels, readouts, controls, sparkline, tab bar
-  Models/       PlanTargets, WeightEntry, CheckIn, ProgressPhoto,
-                Exercise, Routine, Session, catalog seed state, schema version
-  Services/     WeightTrend, TrainingHistory, HealthKitService, PhotoStore
-  Features/     Stats, Plan, Progress, Train
+  Design/       HUD tokens, panels, readouts, controls, inputs, sparkline, tab bar
+  Models/       WeightEntry, Exercise, Routine, Session, catalog seed state,
+                the schema version
+  Services/     WeightTrend, TrainingHistory, SessionLifecycle
+  Features/     Weight, Train
   Resources/    exercise-catalog.json — the bundled seed catalog
-  Support/      ModelStore, sample data, exercise catalog seeder,
-                placeholder photos, launch options
-KaizenTests/    Trend maths, store and migration safety, plan arithmetic,
-                seeding, set-weight input, the training model and its history
+  Support/      ModelStore, sample data, exercise catalog seeder, launch options
+KaizenTests/    Trend maths, store safety, weigh-ins, seeding, set input,
+                the training model, its history and the session lifecycle
+design/         the three redesign mockups, and the design that preceded them
 scripts/        doctor, sim, test, device (install / backup / restore / logs)
-docs/           WORKFLOW.md
+docs/           WORKFLOW.md, the workout-tracker spec, adr/
 Makefile        shorthand for the scripts — `make` lists the targets
 ```
 
@@ -196,35 +180,33 @@ is easy to revisit.
 - **Weight trend:** 7-day averages, as proposed. `WeightTrend` compares week 0 to
   week 1, week 1 to week 2, and week 0 to a window 23–30 days back. The
   sparkline is a centred 7-day rolling mean, with gaps carried forward so the
-  line stays continuous. The Stats screen says so under the deltas.
-- **Poses:** fixed — front, side, back. Compare switches both sides at once, so
-  a comparison is always like-for-like. A check-in may have any subset; Compare
-  says which side is missing a pose rather than silently showing a placeholder.
+  line stays continuous. The `WEIGHT` tab says so under the deltas.
+- **Sparkline window:** 90 days on the `WEIGHT` tab, against the three deltas'
+  week / week-before / month. Drawing 30 days above three readouts of the same
+  30 days made the chart a redrawing of the numbers beside it.
+- **Correcting a weigh-in:** delete it and retype. An edit sheet is two fields
+  and a save cycle to avoid retyping one number — see ADR 0001.
 - **Reminders:** not built. Nothing in the model blocks it.
 
 ## What is real and what is not
 
-Real: SwiftData persistence, the trend maths, photo capture and sandbox storage,
-plan editing with a draft/save cycle, and the HealthKit import path.
+Real, end to end: SwiftData persistence, the trend maths, typing and deleting a
+weigh-in, and the whole of the training tracker — Routines, Sessions, per-set
+logging, history and the per-exercise personal best.
 
-Stubbed: seeded check-ins use a rendered silhouette instead of a photograph.
-They are written through `PhotoStore` as ordinary JPEGs, so they exercise the
-same code path a real capture does.
+Nothing is stubbed. The silhouette placeholder and the fake JPEGs went with the
+check-ins, and the HealthKit path went with ADR 0001.
 
-Two deliberate departures from the mock, both easy to undo:
-
-- Corner brackets on a gallery card mark **selection**. The mock draws them on
-  every card; on a grid of four that reads as noise and leaves nothing to
-  distinguish the two cards picked for Compare.
-- The Stats header shows the real Health status (`NOT LINKED`, `SYNCING…`,
-  `HEALTH SYNC 07:42`) where the mock always shows a sync time.
+What the screens may not do — no number ever placed in an input, nothing that
+says you fell short, nothing added up — is written up in
+[`design/README.md`](design/README.md), with the decisions behind each rule.
 
 ## Known gaps
 
-- Plan-change history ("cut phase started on …") is not implemented; it was
-  listed as optional. `PlanTargets.updatedAt` is the hook for it.
-- The camera path cannot be exercised in the simulator; the library picker can.
+- A weigh-in cannot be edited, only deleted and retyped. That is deliberate;
+  see ADR 0001.
 - Nothing exports the data from inside the app. Backups go through
   `scripts/device.sh backup`, which needs this Mac and a cable.
-- No UI tests. The 27 unit tests cover the trend maths, the store and the
-  seeding rules; the screens themselves are only checked by running them.
+- No UI tests. The unit tests cover the trend maths, the store and its
+  migrations, the seeding rules, set input and the session lifecycle; the
+  screens themselves are only checked by running them.

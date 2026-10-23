@@ -15,8 +15,13 @@ struct WeightTrend: Sendable {
     let lastMonth: Double?
     /// Average weight across the last 7 days.
     let currentAverage: Double?
-    /// Daily smoothed series for the sparkline, oldest first.
+    /// Daily smoothed series for the sparkline, oldest first. Its length is
+    /// `seriesDays` at most, and shorter while the history is younger than that.
     let series: [Double]
+    /// Weight at the far end of the series — the number the sparkline's left
+    /// edge sits at, which is what makes the line readable as a distance
+    /// travelled rather than a shape.
+    let seriesStart: Double?
 
     static let empty = WeightTrend()
 
@@ -26,21 +31,27 @@ struct WeightTrend: Sendable {
         weekBefore: Double? = nil,
         lastMonth: Double? = nil,
         currentAverage: Double? = nil,
-        series: [Double] = []
+        series: [Double] = [],
+        seriesStart: Double? = nil
     ) {
         self.lastWeek = lastWeek
         self.weekBefore = weekBefore
         self.lastMonth = lastMonth
         self.currentAverage = currentAverage
         self.series = series
+        self.seriesStart = seriesStart
     }
 
     /// - Parameters:
     ///   - entries: Weight entries in any order.
+    ///   - seriesDays: How many days the sparkline spans. The three deltas are
+    ///     fixed at a week, the week before and a month whatever this is — they
+    ///     are what the README promises and they do not follow the chart.
     ///   - referenceDate: "Now"; injectable so the maths is testable.
     ///   - calendar: Injectable for the same reason.
     init(
         entries: [WeightEntry],
+        seriesDays: Int = 30,
         referenceDate: Date = .now,
         calendar: Calendar = .current
     ) {
@@ -82,8 +93,9 @@ struct WeightTrend: Sendable {
         lastMonth = Self.difference(week0, monthAgo)
 
         series = Self.smoothedSeries(
-            from: sorted, days: 30, today: today, calendar: calendar
+            from: sorted, days: seriesDays, today: today, calendar: calendar
         )
+        seriesStart = series.first
     }
 
     private static func difference(_ newer: Double?, _ older: Double?) -> Double? {

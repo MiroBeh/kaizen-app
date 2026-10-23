@@ -1,7 +1,7 @@
 import Foundation
 
 /// Debug-only launch switches, for jumping straight to a screen while
-/// iterating on it (`-startTab progress`) or re-seeding demo content
+/// iterating on it (`-startTab train`) or re-seeding demo content
 /// (`-seedSampleData`). Compiled out of release builds.
 enum LaunchOptions {
     static var startTab: AppTab? {
@@ -11,17 +11,6 @@ enum LaunchOptions {
         #else
         return nil
         #endif
-    }
-
-    /// Opens Compare on the oldest and newest check-ins, so the screen can be
-    /// reached without tapping through the gallery.
-    static var shouldOpenCompare: Bool {
-        flag("-openCompare")
-    }
-
-    /// Opens the new-check-in sheet straight away.
-    static var shouldOpenEditor: Bool {
-        flag("-openEditor")
     }
 
     /// Whether to seed the 120-day demo history into an empty store.

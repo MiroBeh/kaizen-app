@@ -2,15 +2,11 @@
 #
 # Builds and runs Kaizen in a simulator.
 #
-#   scripts/sim.sh [--tab stats|plan|progress] [--reset] [--compare] [--console]
+#   scripts/sim.sh [--tab weight|train] [--reset] [--no-sample-data] [--console]
 #
 # The simulator is where the demo history lives: a debug build there seeds ~120
 # days of sample weights, so the screens have something to show. A build on the
 # phone starts empty on purpose — see LaunchOptions.
-#
-# Note: this deliberately does *not* pass CODE_SIGNING_ALLOWED=NO. That would
-# strip the HealthKit entitlement, and the app would then report a
-# missing-entitlement error that reads exactly like an app bug.
 
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
@@ -20,8 +16,6 @@ while [[ $# -gt 0 ]]; do
     case "$1" in
         --tab) LAUNCH_ARGS+=(-startTab "${2:?--tab needs a name}"); shift 2 ;;
         --reset) LAUNCH_ARGS+=(-resetData); shift ;;
-        --compare) LAUNCH_ARGS+=(-openCompare); shift ;;
-        --editor) LAUNCH_ARGS+=(-openEditor); shift ;;
         --no-sample-data) LAUNCH_ARGS+=(-noSampleData); shift ;;
         --console) CONSOLE=1; shift ;;
         -h|--help) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;

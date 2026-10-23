@@ -1,27 +1,28 @@
 import SwiftUI
 
 enum AppTab: String, CaseIterable, Hashable {
-    /// `TRAIN` is **appended last**, for muscle memory and for the gutter:
-    /// putting `PROGRESS` last would leave its label 15.7pt from the screen
-    /// edge, inside the app's own 20pt one.
-    case stats, plan, progress, train
+    /// Two, and the app has exactly two things in it: what you weigh, and what
+    /// you lift. `TRAIN` stays last, as it was at four, so the muscle memory of
+    /// reaching right for it survives the cut.
+    case weight, train
 
     var title: String {
         switch self {
-        case .stats: "STATS"
-        case .plan: "PLAN"
-        case .progress: "PROGRESS"
+        case .weight: "WEIGHT"
         case .train: "TRAIN"
         }
     }
 }
 
-/// Four-tab bottom navigation. Custom rather than `TabView` so the active
+/// Two-tab bottom navigation. Custom rather than `TabView` so the active
 /// indicator can be a 2pt rule along the top edge, as the design calls for.
 ///
-/// Nothing abbreviates at four: `PROGRESS` measures 62.3pt against a 93.8pt
-/// column at 375pt — the narrowest width iOS 18 supports — and the tap target is
-/// 94×72 against a floor of 44. Five tabs is where the type would give.
+/// A bar was kept rather than dropped. Two tabs is the one count where the
+/// question is live — a rejected redesign put both features on one screen with
+/// no bar at all — and the bar won on the logging screen: a Session is a long
+/// stay on `TRAIN` and a weigh-in is a ten-second visit, so the way back has to
+/// be visible rather than remembered. ADR 0001 has the argument. At 187.5pt a
+/// column the labels are also the widest they have ever been.
 struct HUDTabBar: View {
     @Binding var selection: AppTab
 
@@ -60,70 +61,28 @@ struct HUDTabBar: View {
         }
     }
 
-    /// Line-art glyphs matching the design: a 2×2 grid, a signal/plan row, an
-    /// aperture for photos, and a barbell.
+    /// Line-art glyphs in the same 24-unit `Canvas` idiom the four-tab bar used:
+    /// a trend line, and the barbell kept unchanged.
     @ViewBuilder
     private func icon(for tab: AppTab) -> some View {
         switch tab {
-        case .stats:
+        case .weight:
             Canvas { context, size in
                 let unit = size.width / 24
-                let side = 7 * unit
-                for (column, row) in [(4.0, 4.0), (13.0, 4.0), (4.0, 13.0), (13.0, 13.0)] {
-                    let rect = CGRect(x: column * unit, y: row * unit, width: side, height: side)
-                    context.stroke(
-                        Path(roundedRect: rect, cornerRadius: 1.5 * unit),
-                        with: .color(.white),
-                        lineWidth: 1.6 * unit
-                    )
-                }
-            }
-            .foregroundStyle(.white)
-
-        case .plan:
-            Canvas { context, size in
-                let unit = size.width / 24
-                var lines = Path()
-                lines.move(to: CGPoint(x: 3 * unit, y: 7 * unit))
-                lines.addLine(to: CGPoint(x: 14 * unit, y: 7 * unit))
-                lines.move(to: CGPoint(x: 18 * unit, y: 7 * unit))
-                lines.addLine(to: CGPoint(x: 21 * unit, y: 7 * unit))
-                lines.move(to: CGPoint(x: 3 * unit, y: 17 * unit))
-                lines.addLine(to: CGPoint(x: 8 * unit, y: 17 * unit))
-                lines.move(to: CGPoint(x: 12 * unit, y: 17 * unit))
-                lines.addLine(to: CGPoint(x: 21 * unit, y: 17 * unit))
-                context.stroke(lines, with: .color(.white), lineWidth: 1.6 * unit)
-
-                for origin in [CGPoint(x: 14, y: 5), CGPoint(x: 8, y: 15)] {
-                    let rect = CGRect(
-                        x: origin.x * unit, y: origin.y * unit,
-                        width: 4 * unit, height: 4 * unit
-                    )
-                    context.stroke(Path(rect), with: .color(.white), lineWidth: 1.6 * unit)
-                }
-            }
-            .foregroundStyle(.white)
-
-        case .progress:
-            Canvas { context, size in
-                let unit = size.width / 24
-                var body = Path()
-                body.move(to: CGPoint(x: 3 * unit, y: 8 * unit))
-                body.addLine(to: CGPoint(x: 7 * unit, y: 8 * unit))
-                body.addLine(to: CGPoint(x: 9 * unit, y: 5 * unit))
-                body.addLine(to: CGPoint(x: 15 * unit, y: 5 * unit))
-                body.addLine(to: CGPoint(x: 17 * unit, y: 8 * unit))
-                body.addLine(to: CGPoint(x: 21 * unit, y: 8 * unit))
-                body.addLine(to: CGPoint(x: 21 * unit, y: 19 * unit))
-                body.addLine(to: CGPoint(x: 3 * unit, y: 19 * unit))
-                body.closeSubpath()
-                context.stroke(body, with: .color(.white), lineWidth: 1.6 * unit)
-
-                let lens = CGRect(
-                    x: 8.5 * unit, y: 9.5 * unit,
-                    width: 7 * unit, height: 7 * unit
+                // A line that falls and rises, which is what a weigh-in series
+                // looks like. The 2×2 grid the STATS tab carried said
+                // "dashboard", and there is no dashboard any more.
+                var line = Path()
+                line.move(to: CGPoint(x: 3 * unit, y: 16 * unit))
+                line.addLine(to: CGPoint(x: 8 * unit, y: 10 * unit))
+                line.addLine(to: CGPoint(x: 12 * unit, y: 13 * unit))
+                line.addLine(to: CGPoint(x: 17 * unit, y: 6 * unit))
+                line.addLine(to: CGPoint(x: 21 * unit, y: 10 * unit))
+                context.stroke(
+                    line,
+                    with: .color(.white),
+                    style: StrokeStyle(lineWidth: 1.6 * unit, lineJoin: .round)
                 )
-                context.stroke(Path(ellipseIn: lens), with: .color(.white), lineWidth: 1.6 * unit)
             }
             .foregroundStyle(.white)
 

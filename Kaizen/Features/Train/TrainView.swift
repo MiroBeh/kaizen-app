@@ -1,7 +1,7 @@
 import SwiftData
 import SwiftUI
 
-/// Tab 4 — the Routines you train from, and the way into everything else on
+/// Tab 2 — the Routines you train from, and the way into everything else on
 /// this tab.
 struct TrainView: View {
     @Environment(\.modelContext) private var context
@@ -16,6 +16,11 @@ struct TrainView: View {
 
     @Query(filter: #Predicate<Session> { $0.isFinished == false })
     private var inProgress: [Session]
+
+    /// Only for the count in the eyebrow. History itself is a pushed screen
+    /// with its own query, so this reads no further than `count`.
+    @Query(filter: #Predicate<Session> { $0.isFinished == true })
+    private var finished: [Session]
 
     @State private var path: [TrainRoute] = []
     @State private var confirmingDiscard = false
@@ -46,14 +51,21 @@ struct TrainView: View {
                         }
                     }
                 } footer: {
-                    if routines.isEmpty {
-                        emptyState
-                    } else if resumable == nil {
-                        Text("TAP TO START · DRAG TO REORDER")
-                            .font(.hudLabel(8))
-                            .foregroundStyle(HUD.dim)
-                            .padding(.top, 6)
+                    Group {
+                        if routines.isEmpty {
+                            emptyState
+                        } else if resumable == nil {
+                            Text("TAP TO START · DRAG TO REORDER")
+                                .font(.hudLabel(8))
+                                .foregroundStyle(HUD.dim)
+                                .padding(.top, 6)
+                        }
                     }
+                    // A plain List draws a section footer on its own backdrop
+                    // rather than the List's, which reads as a pure-black band
+                    // across a screen whose background is #0C0C0D.
+                    .listRowBackground(Color.clear)
+                    .background(HUD.background)
                 }
 
                 Section { actions.hudRow() }
@@ -118,19 +130,34 @@ struct TrainView: View {
     // MARK: - Chrome
 
     private var header: some View {
-        HStack(alignment: .firstTextBaseline) {
-            Text("TRAIN").hudTitle()
+        HStack(alignment: .bottom) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(inventory).hudEyebrow()
+                Text("TRAIN").hudTitle()
+            }
             Spacer(minLength: 0)
             Button {
                 path.append(.history)
             } label: {
-                Text("HISTORY ›").font(.hudLabel(11)).foregroundStyle(HUD.secondary)
+                HistoryGlyph().frame(width: 20, height: 20)
             }
-            .frame(minHeight: HUD.tapTarget)
+            .buttonStyle(HUDIconButtonStyle())
+            .accessibilityLabel("Training history")
         }
         .padding(.horizontal, HUD.screenPadding)
+        .padding(.top, 8)
+        .padding(.bottom, 14)
         .background(HUD.background)
         .overlay(alignment: .bottom) { HUDDivider() }
+    }
+
+    /// `4 ROUTINES · 38 SESSIONS`, which is the whole of what this tab holds.
+    private var inventory: String {
+        let routineCount = routines.count
+        let sessionCount = finished.count
+        let routineText = routineCount == 1 ? "1 ROUTINE" : "\(routineCount) ROUTINES"
+        let sessionText = sessionCount == 1 ? "1 SESSION" : "\(sessionCount) SESSIONS"
+        return "\(routineText) · \(sessionText)"
     }
 
     /// What a real device shows on first launch. `START AD-HOC SESSION` stays
@@ -227,16 +254,22 @@ struct TrainView: View {
                 guard let session = SessionLifecycle.start(from: routine, in: context) else { return }
                 path.append(.session(session))
             } label: {
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(routine.name.isEmpty ? "UNNAMED ROUTINE" : routine.name)
-                        .font(.hudDisplay(17))
-                        .foregroundStyle(resumable == nil ? HUD.accent : HUD.secondary)
-                        .lineLimit(2)
-                        .multilineTextAlignment(.leading)
-                    Text(summary(of: routine))
-                        .font(.hudLabel(9))
-                        .foregroundStyle(HUD.secondary)
-                        .lineLimit(1)
+                HStack(spacing: 10) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(routine.name.isEmpty ? "UNNAMED ROUTINE" : routine.name)
+                            .font(.hudDisplay(17))
+                            .foregroundStyle(resumable == nil ? HUD.accent : HUD.secondary)
+                            .lineLimit(2)
+                            .multilineTextAlignment(.leading)
+                        Text(summary(of: routine))
+                            .font(.hudLabel(9))
+                            .foregroundStyle(HUD.secondary)
+                            .lineLimit(1)
+                    }
+                    Spacer(minLength: 0)
+                    Text("›")
+                        .font(.hudDisplay(16))
+                        .foregroundStyle(HUD.dim)
                 }
                 .frame(maxWidth: .infinity, minHeight: HUD.tapTarget, alignment: .leading)
                 .contentShape(.rect)
@@ -256,15 +289,22 @@ struct TrainView: View {
             }
             .buttonStyle(.plain)
         }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 4)
+        .hudSurface(brackets: false, radius: 14)
     }
 
-    /// A row whose exercise reference came back nil keeps its place and reads as
-    /// a placeholder, rather than quietly shortening the list — a bug stays
-    /// visible instead of looking like a Routine the user shortened.
+    /// `5 EXERCISES · 18 SETS` — what the Routine is, in the two numbers that
+    /// decide whether you have time for it. The list of names this used to show
+    /// was unreadable on one line at five exercises, and the names are on the
+    /// screen the row pushes to anyway.
     private func summary(of routine: Routine) -> String {
-        let names = routine.orderedExercises.map(\.exerciseName)
-        guard !names.isEmpty else { return "NO EXERCISES YET" }
-        return SessionCaption.list(names)
+        let exercises = routine.orderedExercises
+        guard !exercises.isEmpty else { return "NO EXERCISES YET" }
+        let sets = exercises.reduce(0) { $0 + ($1.prescribedSets ?? 0) }
+        let exerciseText = exercises.count == 1 ? "1 EXERCISE" : "\(exercises.count) EXERCISES"
+        guard sets > 0 else { return exerciseText }
+        return "\(exerciseText) · \(sets) SETS"
     }
 }
 
@@ -277,4 +317,27 @@ enum TrainRoute: Hashable {
     case sessionDetail(Session)
     case exerciseHistory(Exercise)
     case history
+}
+
+/// The clock glyph on the history button, in the same 24-unit `Canvas` idiom as
+/// the tab bar's.
+private struct HistoryGlyph: View {
+    var body: some View {
+        Canvas { context, size in
+            let unit = size.width / 24
+            let white = GraphicsContext.Shading.color(.white)
+            let dial = CGRect(x: 3.5 * unit, y: 3.5 * unit, width: 17 * unit, height: 17 * unit)
+            context.stroke(Path(ellipseIn: dial), with: white, lineWidth: 1.8 * unit)
+
+            var hands = Path()
+            hands.move(to: CGPoint(x: 12 * unit, y: 7 * unit))
+            hands.addLine(to: CGPoint(x: 12 * unit, y: 12 * unit))
+            hands.addLine(to: CGPoint(x: 15.5 * unit, y: 14 * unit))
+            context.stroke(
+                hands,
+                with: white,
+                style: StrokeStyle(lineWidth: 1.8 * unit, lineJoin: .round)
+            )
+        }
+    }
 }

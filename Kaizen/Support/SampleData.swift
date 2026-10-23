@@ -1,11 +1,11 @@
 import Foundation
 import SwiftData
 
-/// Seeds a plausible history on first launch so the prototype has something to
-/// show before Apple Health is linked.
+/// Seeds a plausible history on first launch so the screens have something to
+/// show before anybody has typed a weigh-in.
 ///
 /// The shape mirrors the design mock: a slow cut from ~86 kg down to ~82 kg with
-/// realistic daily noise, and four check-ins roughly a month apart.
+/// realistic daily noise, and a few Routines with finished Sessions behind them.
 @MainActor
 enum SampleData {
 
@@ -15,21 +15,13 @@ enum SampleData {
         guard existingWeights == 0 else { return }
 
         seedWeights(in: context)
-        seedCheckIns(in: context)
         seedTraining(in: context)
-        _ = PlanTargets.current(in: context)
         try? context.save()
     }
 
     /// Removes everything and re-seeds. Wired to the debug reset action.
     static func reset(in context: ModelContext) {
-        for photo in (try? context.fetch(FetchDescriptor<ProgressPhoto>())) ?? [] {
-            PhotoStore.shared.delete(fileName: photo.fileName)
-        }
-        try? context.delete(model: ProgressPhoto.self)
-        try? context.delete(model: CheckIn.self)
         try? context.delete(model: WeightEntry.self)
-        try? context.delete(model: PlanTargets.self)
 
         // Child-to-parent. With `.nullify` the wrong order is not fatal, but it
         // is silently wasteful: deleting the Exercises first makes SwiftData nil
@@ -46,9 +38,7 @@ enum SampleData {
         try? context.save()
 
         seedWeights(in: context)
-        seedCheckIns(in: context)
         seedTraining(in: context)
-        _ = PlanTargets.current(in: context)
         try? context.save()
     }
 
@@ -83,12 +73,12 @@ enum SampleData {
     /// A steady cut of roughly 1.25 kg a month.
     private static let dailyDrift = 0.042
 
-    /// One shared curve, so the sparkline, the trend deltas and the weights
-    /// shown next to each check-in photo all tell the same story.
+    /// One shared curve, so the sparkline, the trend deltas and the entry list
+    /// all tell the same story.
     ///
     /// - Parameter withNoise: adds deterministic day-to-day water-weight swing.
-    ///   Check-ins read off the smooth curve instead, since they stand in for a
-    ///   number the user would have recorded deliberately.
+    ///   Every weigh-in takes the noisy reading, which is what a scale gives
+    ///   you; the smoothing is `WeightTrend`'s job and happens on the way out.
     private static func weight(daysAgo: Int, withNoise: Bool) -> Double {
         let trend = currentWeight + dailyDrift * Double(daysAgo)
         guard withNoise else { return (trend * 10).rounded() / 10 }
@@ -270,39 +260,5 @@ enum SampleData {
         let today = calendar.startOfDay(for: .now)
         let day = calendar.date(byAdding: .day, value: -daysAgo, to: today) ?? today
         return calendar.date(bySettingHour: hour, minute: minute, second: 0, of: day) ?? day
-    }
-
-    // MARK: - Check-ins
-
-    private static func seedCheckIns(in context: ModelContext) {
-        let calendar = Calendar.current
-        let today = calendar.startOfDay(for: .now)
-
-        // Matches the mock: four check-ins, the two outer ones fully posed.
-        let plan: [(daysAgo: Int, poses: [Pose])] = [
-            (91, [.front, .side, .back]),
-            (58, [.front, .side]),
-            (28, [.front, .side, .back]),
-            (2,  [.front, .side, .back]),
-        ]
-
-        for entry in plan {
-            guard let date = calendar.date(byAdding: .day, value: -entry.daysAgo, to: today) else { continue }
-            let checkIn = CheckIn(
-                date: date,
-                weightKilograms: weight(daysAgo: entry.daysAgo, withNoise: false)
-            )
-            context.insert(checkIn)
-
-            for pose in entry.poses {
-                guard
-                    let image = PlaceholderPhoto.make(),
-                    let fileName = PhotoStore.shared.save(image)
-                else { continue }
-                let photo = ProgressPhoto(pose: pose, fileName: fileName)
-                context.insert(photo)
-                photo.checkIn = checkIn
-            }
-        }
     }
 }
