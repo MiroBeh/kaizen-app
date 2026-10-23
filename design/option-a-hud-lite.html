@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Option A — HUD, Dialled Down</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0C0C0D; --panel:#161618; --panel-2:#1D1E21; --rail:#111113;
+    --line:#2C2D30; --line-2:#26272A;
+    --dim:#909297; --ink:#E6E6E8; --ink-hi:#FFFFFF;
+    --disp:'Space Grotesk','Helvetica Neue',sans-serif;
+    --body:'IBM Plex Sans','Helvetica Neue',sans-serif;
+    --mono:'IBM Plex Mono',ui-monospace,monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#070708;color:var(--ink);font-family:var(--body);padding:40px 16px 80px}
+  .sheet{max-width:1680px;margin:0 auto}
+  .sheet > header{max-width:760px;margin:0 auto 40px;text-align:center}
+  .kicker{font-family:var(--mono);font-size:11px;letter-spacing:.24em;color:var(--dim);text-transform:uppercase}
+  h1{font-family:var(--disp);font-size:40px;font-weight:700;letter-spacing:.04em;margin:8px 0 14px;color:var(--ink-hi)}
+  .sheet > header p{font-size:15px;line-height:1.6;color:#B9BABE}
+  .note{margin-top:18px;font-size:13px;line-height:1.6;color:var(--dim);border-top:1px solid var(--line);padding-top:16px;text-align:left}
+  .note b{color:var(--ink);font-weight:600}
+  .rail{display:flex;gap:28px;overflow-x:auto;padding:8px 4px 28px;scroll-snap-type:x proximity}
+  .slot{flex:0 0 auto;scroll-snap-align:center}
+  .slot > figcaption{margin:0 0 12px;font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--dim);text-transform:uppercase}
+  .slot > figcaption b{display:block;font-family:var(--body);font-size:13px;letter-spacing:.02em;color:var(--ink);text-transform:none;margin-top:4px;font-weight:400;max-width:390px}
+
+  /* ---- phone ---- */
+  .phone{width:390px;height:844px;background:var(--bg);border:1px solid var(--line);border-radius:28px;
+         overflow:hidden;display:flex;flex-direction:column;position:relative}
+  .scr{flex:1;display:flex;flex-direction:column;min-height:0}
+  .hdr{padding:26px 20px 12px;display:flex;flex-direction:column;gap:10px;flex-shrink:0}
+  .hdr-top{display:flex;justify-content:space-between;align-items:flex-end}
+  .eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--dim)}
+  .title{font-family:var(--disp);font-size:30px;font-weight:700;letter-spacing:.06em;line-height:1.1;color:var(--ink-hi)}
+  .iconbtn{width:40px;height:40px;background:transparent;border:1px solid var(--line);color:var(--ink-hi);
+           display:flex;align-items:center;justify-content:center;border-radius:10px;cursor:pointer}
+  .body{flex:1;min-height:0;overflow:hidden;padding:4px 20px 16px;display:flex;flex-direction:column;gap:14px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
+  .plabel{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--dim)}
+  .big{font-family:var(--disp);font-weight:700;color:var(--ink-hi);line-height:1}
+  .unit{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--dim)}
+  .hr{height:1px;background:var(--line);margin:2px 0}
+
+  /* nav */
+  nav{height:68px;flex-shrink:0;border-top:1px solid var(--line);background:var(--rail);display:flex}
+  nav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+        color:var(--dim);text-decoration:none;font-family:var(--mono);font-size:10px;letter-spacing:.16em;
+        border-top:2px solid transparent}
+  nav a[aria-current]{color:var(--ink-hi);border-top-color:var(--ink-hi)}
+
+  /* weight list */
+  .wrow{display:flex;align-items:baseline;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line-2)}
+  .wrow:last-child{border-bottom:0}
+  .wdate{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--dim)}
+  .wval{font-family:var(--disp);font-size:17px;font-weight:500;color:var(--ink)}
+  .wdelta{font-family:var(--mono);font-size:11px;color:var(--dim);min-width:46px;text-align:right}
+
+  /* routine rows */
+  .rrow{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);
+        border-radius:14px;padding:15px 16px;cursor:pointer}
+  .rrow .rname{font-family:var(--disp);font-size:17px;font-weight:500;color:var(--ink-hi);letter-spacing:.02em}
+  .rrow .rmeta{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--dim);margin-top:4px}
+  .rrow .chev{margin-left:auto;color:var(--dim);font-size:16px}
+  .ghostbtn{background:transparent;border:1px dashed var(--line);color:var(--dim);border-radius:14px;
+            padding:14px;font-family:var(--mono);font-size:11px;letter-spacing:.18em;cursor:pointer;text-align:center}
+
+  /* resume card */
+  .resume{border:1px solid var(--ink-hi);background:var(--panel-2);border-radius:14px;padding:15px 16px;
+          display:flex;align-items:center;gap:12px}
+  .resume .rb{margin-left:auto;background:var(--ink-hi);color:#0C0C0D;border:0;border-radius:9px;
+              padding:10px 16px;font-family:var(--mono);font-size:11px;letter-spacing:.14em;font-weight:600;cursor:pointer}
+
+  /* logging rows */
+  .ex{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+  .exhdr{display:flex;align-items:center;gap:8px}
+  .exname{font-family:var(--disp);font-size:16px;font-weight:500;color:var(--ink-hi)}
+  .exct{margin-left:auto;font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--dim)}
+  .lastt{border-left:2px solid var(--line);padding-left:10px;display:flex;flex-direction:column;gap:3px}
+  .lastt .lt{font-family:var(--mono);font-size:9px;letter-spacing:.18em;color:var(--dim)}
+  .lastt .lv{font-family:var(--mono);font-size:11px;color:#B9BABE}
+  .set{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;padding:7px 0}
+  .set .idx{color:var(--dim);width:14px}
+  .set.draft{color:var(--dim)}
+  .set.done{color:var(--ink)}
+  .tick{width:20px;height:20px;border:1px solid var(--line);border-radius:5px;flex-shrink:0;margin-left:auto}
+  .tick.on{background:var(--ink-hi);border-color:var(--ink-hi);color:#0C0C0D;display:flex;align-items:center;justify-content:center;font-size:12px}
+  .minus{color:var(--dim);font-size:14px;padding:0 2px}
+  .open{border:1px solid var(--ink-hi);border-radius:11px;padding:12px;display:flex;flex-direction:column;gap:10px;background:var(--panel-2)}
+  .fields{display:flex;gap:10px;align-items:stretch}
+  .field{flex:1;display:flex;flex-direction:column;gap:5px}
+  .field .fl{font-family:var(--mono);font-size:9px;letter-spacing:.18em;color:var(--dim)}
+  .field .fi{background:#0C0C0D;border:1px solid var(--line);border-radius:9px;padding:11px 12px;
+             font-family:var(--disp);font-size:24px;font-weight:600;color:var(--ink-hi)}
+  .field .fi.ghost{color:#5A5C61}
+  .commit{background:var(--ink-hi);color:#0C0C0D;border:0;border-radius:9px;padding:13px;
+          font-family:var(--mono);font-size:11px;letter-spacing:.2em;font-weight:600;cursor:pointer;width:100%}
+  .addset{background:transparent;border:0;color:var(--dim);font-family:var(--mono);font-size:10px;
+          letter-spacing:.16em;padding:4px 0;text-align:left;cursor:pointer}
+  .finish{border:1px solid var(--ink-hi);color:var(--ink-hi);background:transparent;border-radius:9px;
+          padding:9px 14px;font-family:var(--mono);font-size:10px;letter-spacing:.16em;cursor:pointer}
+
+  /* history */
+  .dayhdr{font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--dim);padding:14px 0 8px}
+  .hrow{border-bottom:1px solid var(--line-2);padding:0 0 13px;display:flex;flex-direction:column;gap:5px}
+  .hrow .hn{font-family:var(--disp);font-size:16px;font-weight:500;color:var(--ink-hi)}
+  .hrow .hx{font-family:var(--mono);font-size:11px;color:var(--dim);line-height:1.5}
+  .scrollfade{position:absolute;left:0;right:0;bottom:68px;height:40px;pointer-events:none;
+              background:linear-gradient(to top,var(--bg),transparent)}
+  @media (max-width:860px){ body{padding:24px 0 60px} .sheet > header{padding:0 16px} .rail{gap:20px;padding-left:16px} }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header>
+    <div class="kicker">Redesign option A</div>
+    <h1>HUD, DIALLED DOWN</h1>
+    <p>The tactical dark HUD you already have, cut to two features. Same palette, same two
+      typefaces, same monospaced readouts — but the corner brackets, scanlines and boot
+      animation are gone, and so is every panel that showed a target nobody logs against.</p>
+    <div class="note">
+      <b>What survives:</b> body weight, and the lifts. Two tabs, <i>WEIGHT</i> and <i>TRAIN</i>.<br>
+      <b>What is cut:</b> photo check-ins, compare, and the whole Plan tab — calories, macros,
+      steps and cardio were targets the app never logged against, so they were decoration.<br>
+      <b>Why this one:</b> the SwiftUI design system in <code>Kaizen/Design/</code> already
+      renders it. This is the cheapest of the three to build and the one that still looks like Kaizen.
+    </div>
+  </header>
+
+  <div class="rail">
+
+    <!-- 1. WEIGHT -->
+    <figure class="slot">
+      <figcaption>01 / Weight<b>The whole tab is one number, one line and the days under it.</b></figcaption>
+      <div class="phone"><div class="scr">
+        <div class="hdr">
+          <div class="hdr-top">
+            <div><div class="eyebrow">TODAY · WED 22 OCT</div>
+              <div class="title">WEIGHT</div></div>
+            <button class="iconbtn" aria-label="Sync Apple Health">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M20 12a8 8 0 0 1-14.3 4.9M4 12a8 8 0 0 1 14.3-4.9"/><path d="M18.5 3v4.5H14M5.5 21v-4.5H10"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="body">
+          <section class="panel">
+            <div class="plabel"><span>7-DAY AVERAGE</span><span>▼ 0.6 / WK</span></div>
+            <div style="display:flex;align-items:baseline;gap:8px">
+              <span class="big" style="font-size:56px">82.4</span>
+              <span class="unit" style="font-size:13px">KG</span>
+            </div>
+            <svg width="318" height="72" viewBox="-4 -4 318 60" fill="none" aria-label="Weight, last 90 days">
+              <path d="M100 0v52M200 0v52" stroke="#2C2D30" stroke-dasharray="2 3"/>
+              <polyline points="0,6 20,4 40,11 60,9 80,15 100,13 120,21 140,19 160,24 180,29 200,27 220,33 240,31 260,37 280,40 300,42"
+                        stroke="#FFFFFF" stroke-width="1.8"/>
+              <rect x="297" y="39" width="6" height="6" fill="#FFFFFF"/>
+            </svg>
+            <div class="plabel" style="letter-spacing:.14em"><span>84.2 · 90 DAYS AGO</span><span>LAST 90 DAYS</span></div>
+          </section>
+
+          <section class="panel" style="flex:1;min-height:0">
+            <div class="plabel"><span>ENTRIES</span><span>HEALTH + MANUAL</span></div>
+            <div style="overflow:hidden">
+              <div class="wrow"><span class="wdate">WED 22 OCT</span><span class="wval">82.1</span><span class="wdelta">−0.3</span></div>
+              <div class="wrow"><span class="wdate">TUE 21 OCT</span><span class="wval">82.4</span><span class="wdelta">+0.2</span></div>
+              <div class="wrow"><span class="wdate">MON 20 OCT</span><span class="wval">82.2</span><span class="wdelta">−0.5</span></div>
+              <div class="wrow"><span class="wdate">SUN 19 OCT</span><span class="wval">82.7</span><span class="wdelta">+0.1</span></div>
+              <div class="wrow"><span class="wdate">SAT 18 OCT</span><span class="wval">82.6</span><span class="wdelta">−0.2</span></div>
+              <div class="wrow"><span class="wdate">FRI 17 OCT</span><span class="wval">82.8</span><span class="wdelta">—</span></div>
+            </div>
+          </section>
+          <button class="commit">+ LOG WEIGHT</button>
+        </div>
+        <nav>
+          <a href="#" aria-current="page">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 17l5-6 4 3 5-7 4 4"/></svg>
+            <span>WEIGHT</span></a>
+          <a href="#">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12h20M6 8v8M18 8v8"/><rect x="8" y="9.5" width="3" height="5"/><rect x="13" y="9.5" width="3" height="5"/></svg>
+            <span>TRAIN</span></a>
+        </nav>
+      </div></div>
+    </figure>
+
+    <!-- 2. TRAIN root -->
+    <figure class="slot">
+      <figcaption>02 / Train<b>Routines are the list. Tapping one starts a Session.</b></figcaption>
+      <div class="phone"><div class="scr">
+        <div class="hdr">
+          <div class="hdr-top">
+            <div><div class="eyebrow">4 ROUTINES · 38 SESSIONS</div>
+              <div class="title">TRAIN</div></div>
+            <button class="iconbtn" aria-label="History">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="body" style="gap:10px">
+          <div class="resume">
+            <div><div class="exname" style="font-size:15px">PUSH DAY</div>
+              <div class="rmeta" style="font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--dim);margin-top:4px">IN PROGRESS · MON 20 OCT</div></div>
+            <button class="rb">RESUME</button>
+          </div>
+          <div class="plabel" style="padding:8px 2px 2px"><span>ROUTINES</span><span>DRAG TO REORDER</span></div>
+          <div class="rrow"><div><div class="rname">PUSH DAY</div><div class="rmeta">5 EXERCISES · 18 SETS</div></div><span class="chev">›</span></div>
+          <div class="rrow"><div><div class="rname">PULL DAY</div><div class="rmeta">5 EXERCISES · 17 SETS</div></div><span class="chev">›</span></div>
+          <div class="rrow"><div><div class="rname">LEGS</div><div class="rmeta">4 EXERCISES · 15 SETS</div></div><span class="chev">›</span></div>
+          <div class="rrow"><div><div class="rname">UPPER / ARMS</div><div class="rmeta">6 EXERCISES · 20 SETS</div></div><span class="chev">›</span></div>
+          <button class="ghostbtn">+ NEW ROUTINE</button>
+          <button class="ghostbtn">START AD-HOC SESSION</button>
+        </div>
+        <nav>
+          <a href="#">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 17l5-6 4 3 5-7 4 4"/></svg>
+            <span>WEIGHT</span></a>
+          <a href="#" aria-current="page">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12h20M6 8v8M18 8v8"/><rect x="8" y="9.5" width="3" height="5"/><rect x="13" y="9.5" width="3" height="5"/></svg>
+            <span>TRAIN</span></a>
+        </nav>
+      </div></div>
+    </figure>
+
+    <!-- 3. LOGGING -->
+    <figure class="slot">
+      <figcaption>03 / Logging<b>One open row on the whole screen. The tick is the commit.</b></figcaption>
+      <div class="phone"><div class="scr">
+        <div class="hdr">
+          <div class="hdr-top">
+            <div><div class="eyebrow">WED 22 OCT · 18:40</div>
+              <div class="title" style="font-size:26px">PUSH DAY</div></div>
+            <button class="finish">FINISH</button>
+          </div>
+        </div>
+        <div class="body" style="gap:12px;padding-bottom:0">
+          <div class="ex" style="opacity:.55">
+            <div class="exhdr"><span class="exname">BARBELL BENCH PRESS</span><span class="exct">3 / 3 SETS</span></div>
+            <div class="set done"><span class="idx">1</span><span>8 × 80 KG</span><span class="minus">−</span><span class="tick on">✓</span></div>
+            <div class="set done"><span class="idx">2</span><span>8 × 80 KG</span><span class="minus">−</span><span class="tick on">✓</span></div>
+            <div class="set done"><span class="idx">3</span><span>6 × 80 KG</span><span class="minus">−</span><span class="tick on">✓</span></div>
+          </div>
+
+          <div class="ex">
+            <div class="exhdr"><span class="exname">INCLINE DB PRESS</span><span class="exct">1 / 3 SETS</span></div>
+            <div class="lastt">
+              <span class="lt">LAST TIME · 15 OCT</span>
+              <span class="lv">10 × 24 · 10 × 24 · 8 × 24</span>
+            </div>
+            <div class="set done"><span class="idx">1</span><span>10 × 26 KG</span><span class="minus">−</span><span class="tick on">✓</span></div>
+            <div class="open">
+              <div class="fields">
+                <div class="field"><span class="fl">REPS</span><span class="fi ghost">10</span></div>
+                <div class="field"><span class="fl">WEIGHT · KG</span><span class="fi ghost">26</span></div>
+              </div>
+              <button class="commit">TICK SET 2</button>
+            </div>
+            <div class="set draft"><span class="idx">3</span><span>10 × 26</span><span class="tick"></span></div>
+            <button class="addset">+ SET 4</button>
+          </div>
+
+          <div class="ex" style="opacity:.45">
+            <div class="exhdr"><span class="exname">CABLE FLY</span><span class="exct">0 / 3 SETS</span></div>
+            <div class="set draft"><span class="idx">1</span><span>12 × 15</span><span class="tick"></span></div>
+          </div>
+        </div>
+        <div class="scrollfade"></div>
+        <nav>
+          <a href="#">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 17l5-6 4 3 5-7 4 4"/></svg>
+            <span>WEIGHT</span></a>
+          <a href="#" aria-current="page">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12h20M6 8v8M18 8v8"/><rect x="8" y="9.5" width="3" height="5"/><rect x="13" y="9.5" width="3" height="5"/></svg>
+            <span>TRAIN</span></a>
+        </nav>
+      </div></div>
+    </figure>
+
+    <!-- 4. HISTORY -->
+    <figure class="slot">
+      <figcaption>04 / History<b>A journal of days. Nothing is added up.</b></figcaption>
+      <div class="phone"><div class="scr">
+        <div class="hdr">
+          <div class="hdr-top">
+            <div><div class="eyebrow">38 SESSIONS</div>
+              <div class="title">HISTORY</div></div>
+            <button class="iconbtn" aria-label="Close">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="body">
+          <div style="overflow:hidden;display:flex;flex-direction:column">
+            <div class="dayhdr">MON 20 OCT</div>
+            <div class="hrow"><span class="hn">PUSH DAY</span>
+              <span class="hx">18:40 · 18 SETS<br>Bench · Incline DB · Cable fly · OHP · Dips</span></div>
+            <div class="dayhdr">SAT 18 OCT</div>
+            <div class="hrow"><span class="hn">LEGS</span>
+              <span class="hx">09:15 · 15 SETS<br>Squat · RDL · Leg press · Calf raise</span></div>
+            <div class="hrow"><span class="hn">AD-HOC SESSION</span>
+              <span class="hx">19:02 · 4 SETS<br>Pull-up · Hanging leg raise</span></div>
+            <div class="dayhdr">THU 16 OCT</div>
+            <div class="hrow"><span class="hn">PULL DAY</span>
+              <span class="hx">18:25 · 17 SETS<br>Deadlift · Barbell row · Lat pulldown · Curl</span></div>
+            <div class="dayhdr">WED 15 OCT</div>
+            <div class="hrow"><span class="hn">PUSH DAY</span>
+              <span class="hx">18:50 · 18 SETS<br>Bench · Incline DB · Cable fly · OHP · Dips</span></div>
+          </div>
+        </div>
+        <div class="scrollfade"></div>
+        <nav>
+          <a href="#">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 17l5-6 4 3 5-7 4 4"/></svg>
+            <span>WEIGHT</span></a>
+          <a href="#" aria-current="page">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12h20M6 8v8M18 8v8"/><rect x="8" y="9.5" width="3" height="5"/><rect x="13" y="9.5" width="3" height="5"/></svg>
+            <span>TRAIN</span></a>
+        </nav>
+      </div></div>
+    </figure>
+
+  </div>
+</div>
+</body>
+</html>
