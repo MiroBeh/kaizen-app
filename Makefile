@@ -1,7 +1,7 @@
 # Shorthand for the scripts in scripts/, which stay the source of truth: every
 # target here is one line that calls one of them. Run `make` for the list.
 #
-# Flags are passed as variables (`make sim TAB=plan`), and anything a target has
+# Flags are passed as variables (`make sim TAB=train`), and anything a target has
 # no variable for goes through ARGS (`make test ARGS="-- -quiet"`). Any non-empty
 # value turns a switch on, so RESET=0 still resets.
 
@@ -11,8 +11,6 @@ SHELL := /bin/bash
 SIM_FLAGS := \
 	$(if $(TAB),--tab $(TAB)) \
 	$(if $(RESET),--reset) \
-	$(if $(COMPARE),--compare) \
-	$(if $(EDITOR),--editor) \
 	$(if $(NO_SAMPLE_DATA),--no-sample-data) \
 	$(if $(CONSOLE),--console)
 
@@ -36,7 +34,7 @@ help: ## Show this list
 doctor: ## Check the toolchain, signing and your phone
 	@./scripts/doctor.sh $(ARGS)
 
-sim: ## Build and run in a simulator (TAB=plan RESET=1 COMPARE=1 EDITOR=1 NO_SAMPLE_DATA=1 CONSOLE=1)
+sim: ## Build and run in a simulator (TAB=train RESET=1 NO_SAMPLE_DATA=1 CONSOLE=1)
 	@./scripts/sim.sh $(SIM_FLAGS) $(ARGS)
 
 test: ## Run the unit tests (FILTER=Suite/test CLEAN=1)

@@ -1,16 +1,13 @@
 # Kaizen
 
-A personal iOS progression tracker: the fitness plan you set, the body changes you
-photograph, and the lifts you log. Everything lives on the device.
+A personal iOS progression tracker: what you weigh, and what you lift. Two
+features and nothing else — see
+[ADR 0005](docs/adr/0005-the-mvp-is-body-weight-and-the-lifts.md). Everything
+lives on the device.
 
 ## Language
 
 ### Planning
-
-**Plan Targets**:
-The planned values for a normal week — calories, macros, steps, cardio. There is
-exactly one set of them, and they are values the user *sets*, never measured.
-_Avoid_: Goals, budget, macros (as a noun for the whole set)
 
 **Routine**:
 A reusable, named, ordered list of exercises the user builds once and trains from
@@ -122,19 +119,25 @@ that Exercise's own history, never on the history list and never in front of
 someone mid-set.
 _Avoid_: PR, record, target, goal
 
-### Body progress
+### Body weight
 
 **Weight Entry**:
 A single body-weight measurement, imported from Apple Health or entered by hand.
 Distinct from the weight on a Set Entry, which is a load lifted, not a body mass.
-_Avoid_: Weigh-in, measurement
+The `WEIGHT` tab is a list of these and the trend read off them, and it is the
+whole of what the app knows about a body.
+_Avoid_: Weigh-in, measurement, check-in
 
-**Check-in**:
-A dated record of body progress: photos in fixed poses, and the body weight at
-that time.
-_Avoid_: Progress entry, snapshot, update
+**Trend**:
+What `WeightTrend` derives from Weight Entries: a 7-day average, three changes
+(the last week, the week before, the last month) and a smoothed daily series for
+the sparkline. Every figure comes from 7-day averages, never from single
+weigh-ins, because day-to-day body weight swings by a kilo on water alone.
+A reading, never a target — nothing in the app states a weight to reach.
+_Avoid_: Goal weight, target, progress
 
-**Pose**:
-One of the three fixed camera angles a Check-in photo can occupy — front, side,
-back. Fixed so two Check-ins are always comparable like-for-like.
-_Avoid_: Angle, view, shot
+> **Gone, and deliberately not vocabulary any more:** *Plan Targets* (calories,
+> macros, steps, cardio), *Check-in* and *Pose*. The app had all three until the
+> MVP cut; their definitions are in this file's history and the code is on
+> `archive/full-scope-v1`. If one of them comes back, it comes back with a new
+> argument, not by reviving the word.

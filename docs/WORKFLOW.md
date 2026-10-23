@@ -6,7 +6,7 @@ Three loops, in the order you reach for them:
 |---|---|---|
 | Simulator | `scripts/sim.sh` | Iterating on a screen. Seeds the 120-day demo history. |
 | Tests | `scripts/test.sh` | The maths and the store. Seconds, no phone involved. |
-| Phone | `scripts/device.sh install` | Living with it: your weigh-ins, your photos, your Health data. |
+| Phone | `scripts/device.sh install` | Living with it: your weigh-ins, your sessions, your Health data. |
 
 `scripts/doctor.sh` checks everything the three depend on and says what to do
 about anything missing. Run it first when something stops working.
@@ -60,7 +60,7 @@ the targets run and what the flags belong to.
    every time after. Then approve the developer certificate on the phone under
    **Settings ▸ General ▸ VPN & Device Management**.
 
-5. **Health.** On the phone, open Stats and tap the sync glyph. iOS shows the
+5. **Health.** On the phone, open the `WEIGHT` tab and tap the sync glyph. iOS shows the
    Health sheet; allow **Body Mass**. Your real weigh-ins import from there.
    HealthKit is unavailable in the simulator, so this step only ever happens on
    the phone.
@@ -84,10 +84,9 @@ to copy yet.
 ## Does your data survive an update?
 
 **Yes.** Installing over the app that is already on the phone is an update, not a
-fresh install: iOS keeps the app's container, so the SwiftData store, the
-check-in photos in Application Support, and your plan targets are all still
-there. You can rebuild and reinstall twenty times a day and never lose a
-weigh-in.
+fresh install: iOS keeps the app's container, so the SwiftData store — your
+weigh-ins and every Session you have logged — is still there. You can rebuild
+and reinstall twenty times a day and never lose a weigh-in.
 
 Four things *do* destroy it, and all four are avoidable:
 
@@ -105,20 +104,27 @@ Four things *do* destroy it, and all four are avoidable:
 `@Model`:
 
 - **Adding** a model, or a property that is optional or has a default, is a
-  lightweight migration. Add `KaizenSchemaV3`, list it in `schemas`, and append
-  `.lightweight(fromVersion: KaizenSchemaV2.self, toVersion: KaizenSchemaV3.self)`.
+  lightweight migration. Add `KaizenSchemaV4`, list it in `schemas`, and append
+  `.lightweight(fromVersion: KaizenSchemaV3.self, toVersion: KaizenSchemaV4.self)`.
+- **Removing** a model is lightweight too — no row that survives has to be
+  rewritten. V2 → V3 drops three, and `KaizenSchemaV1` is where their shapes
+  still live, nested, because a store written by an older build is described by
+  them and SwiftData cannot migrate a shape it has never been told about.
 - **Renaming or retyping** a property, or changing a relationship, needs a
   `.custom` stage that copies values across, and the old shape has to stay
-  available for it to read from.
+  available for it to read from — nested, the same way.
 
 `StoreTests.dataSurvivesReopening` is the test that fails when a change would
 have cost you your history: it writes a store, opens it again with the current
 schema, and expects the data back. Run `scripts/test.sh` after touching a model.
 
-`StoreTests.theShippedV1StoreMigrates` is the one that proves the migration
-against data the *old* build wrote, from a store checked in at
-`KaizenTests/Fixtures/v1.store`. Capture one of those per schema version while
-the old shape is still in the source — its README says how.
+`StoreTests.theShippedV1StoreMigrates` and `theShippedV2StoreMigrates` are the
+ones that prove the migration against data the *old* builds wrote, from stores
+checked in at `KaizenTests/Fixtures/v1.store` and `v2.store`. Capture one of
+those per schema version while the old shape is still in the source — its
+README says how. `v2.store` is the four-tab app's store, with check-ins and
+plan targets in it, and it is what proves the MVP cut does not take somebody's
+weigh-ins with it.
 
 ### When the store cannot be opened anyway
 
@@ -168,7 +174,6 @@ What the suite covers today:
 |---|---|
 | `WeightTrendTests` | The 7-day averages, the week/month deltas, boundary days, gaps in the sparkline |
 | `StoreTests` | The schema loads, data survives reopening, an unreadable store is quarantined, deletes cascade |
-| `PlanTargetsTests` | Macro arithmetic, the calorie tolerance, the single-row targets |
 | `SeedingTests` | Demo content seeds once, never overwrites real data, and stays off the phone |
 | `SetWeightTests` | How the weight on a set displays, and what a typed weight field accepts |
 | `TrainingModelTests` | The delete rules, contiguous positions after a delete or a drag, a bodyweight set storing no weight |
@@ -183,9 +188,8 @@ your phone.
 
 ## Sample data
 
-The simulator seeds ~120 days of fabricated weigh-ins, four check-ins and a
-couple of Routines with some finished Sessions, so the screens have something to
-show. A build on the phone does not, because fabricated entries would sit in the
+The simulator seeds ~120 days of fabricated weigh-ins and a couple of Routines
+with some finished Sessions, so the screens have something to show. A build on the phone does not, because fabricated entries would sit in the
 same store as your real ones and drag every average with them.
 
 **The exercise catalog is not sample data.** It seeds on the phone too, from
@@ -196,15 +200,13 @@ store being empty, so a later build can ship a longer list. See
 
 | Argument | Effect |
 |---|---|
-| `-startTab plan` | Opens straight to a tab (`stats`, `plan`, `progress`, `train`) |
-| `-openCompare` | Opens Compare on the oldest and newest check-ins |
-| `-openEditor` | Opens the new-check-in sheet |
+| `-startTab train` | Opens straight to a tab (`weight`, `train`) |
 | `-seedSampleData` | Seeds the demo history anywhere, including the phone |
 | `-noSampleData` | Starts empty in the simulator, like the phone does |
 | `-resetData` | Wipes and re-seeds. On a phone, needs `-resetDataForce` too |
 
-`scripts/sim.sh` has flags for the common ones: `--tab`, `--reset`, `--compare`,
-`--editor`, `--no-sample-data`, `--console`.
+`scripts/sim.sh` has flags for the common ones: `--tab`, `--reset`,
+`--no-sample-data`, `--console`.
 
 ## When something breaks
 
@@ -219,5 +221,5 @@ store being empty, so a later build can ship a longer list. See
 | `PLA Update available` / `don't have access to this membership resource` | Apple changed the Program License Agreement and the account has not accepted it | Sign in at developer.apple.com/account and accept it, then re-run |
 | Install fails on the signature | Previous build signed by another team | Compare with `scripts/local.env`; if the app must be deleted, restore from `backups/` afterwards |
 | App stops launching after a week | Free-account profile expired | `scripts/device.sh install` |
-| `HEALTH · NOT LINKED` on the phone | Permission never granted | Tap the sync glyph in Stats |
+| `HEALTH · NOT LINKED` on the phone | Permission never granted | Tap the sync glyph on the `WEIGHT` tab |
 | `HEALTH · UNAVAILABLE` | You are in the simulator | Expected — HealthKit does not exist there |
