@@ -11,8 +11,13 @@ import Testing
 @Suite("Weight trend")
 struct WeightTrendTests {
 
-    private func trend(_ entries: [WeightEntry]) -> WeightTrend {
-        WeightTrend(entries: entries, referenceDate: Fixture.now, calendar: Fixture.calendar)
+    private func trend(_ entries: [WeightEntry], seriesDays: Int = 30) -> WeightTrend {
+        WeightTrend(
+            entries: entries,
+            seriesDays: seriesDays,
+            referenceDate: Fixture.now,
+            calendar: Fixture.calendar
+        )
     }
 
     @Test("A week-on-week loss is the difference of the two 7-day averages")
@@ -148,5 +153,47 @@ struct WeightTrendTests {
         // window reaches three days past the oldest entry.
         #expect(result.series.count <= 13)
         #expect(result.series.count >= 10)
+    }
+
+    @Test("The sparkline window is the caller's, and the three deltas do not follow it")
+    func theSeriesWindowIsAskedFor() throws {
+        let context = try makeInMemoryContext()
+        // A long enough history for a quarter's worth of line.
+        let entries = Fixture.weights(days: 0...120, kilograms: 80, in: context)
+
+        let month = trend(entries)
+        let quarter = trend(entries, seriesDays: 90)
+
+        #expect(month.series.count == 30)
+        #expect(quarter.series.count == 90)
+        // The WEIGHT tab draws 90 days and still labels its three cells a week,
+        // the week before and a month. Those are fixed windows, and widening
+        // the chart must not quietly widen them too.
+        #expect(month.lastWeek == quarter.lastWeek)
+        #expect(month.weekBefore == quarter.weekBefore)
+        #expect(month.lastMonth == quarter.lastMonth)
+        #expect(month.currentAverage == quarter.currentAverage)
+    }
+
+    @Test("The series reports where it starts, which is what the screen labels")
+    func theSeriesStartIsTheOldestDrawnPoint() throws {
+        let context = try makeInMemoryContext()
+        var entries = Fixture.weights(days: 0...6, kilograms: 80, in: context)
+        entries += Fixture.weights(days: 24...30, kilograms: 84, in: context)
+
+        let result = trend(entries)
+
+        #expect(result.seriesStart == result.series.first)
+        // Oldest first, so the start is the heavier end of a cut.
+        try expectClose(result.seriesStart, 84, tolerance: 1.5)
+    }
+
+    @Test("An empty history has no series and no start to label it with")
+    func anEmptyHistoryLabelsNothing() {
+        let result = trend([])
+
+        #expect(result.series.isEmpty)
+        #expect(result.seriesStart == nil)
+        #expect(result.currentAverage == nil)
     }
 }

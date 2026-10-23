@@ -3,9 +3,9 @@ import SwiftUI
 /// The two things the logging screen costs a display-only design system: a
 /// numeric field, and a row whose tick writes a record.
 ///
-/// `HUDStepperRow` is the only input this system had, and it is an `Int` stepper
-/// for the Plan screen — a row that *commits* has no precedent here, which is
-/// why it is a separate component rather than a mode of that one.
+/// This system had no inputs at all before the logging screen: every component
+/// in it was a readout, because every screen was. A row that *commits* is the
+/// thing that made the design system grow, and it is the only one.
 
 // MARK: - A plain monospaced numeric field
 

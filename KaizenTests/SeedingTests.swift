@@ -11,20 +11,11 @@ import Testing
 @Suite("Seeding", .serialized)
 struct SeedingTests {
 
-    /// Seeding writes real JPEGs through `PhotoStore`; a test that leaves them
-    /// behind slowly fills the simulator's container.
-    private func removeSeededPhotos(in context: ModelContext) throws {
-        for photo in try context.fetch(FetchDescriptor<ProgressPhoto>()) {
-            PhotoStore.shared.delete(fileName: photo.fileName)
-        }
-    }
-
-    @Test("Seeding an empty store gives a history and four check-ins")
+    @Test("Seeding an empty store gives a weigh-in history and some training behind it")
     func seedsAnEmptyStore() throws {
         let context = try makeInMemoryContext()
 
         SampleData.seedIfNeeded(in: context)
-        defer { try? removeSeededPhotos(in: context) }
 
         // Roughly five weigh-ins a week across 120 days: the seeder skips a
         // couple of days a week on purpose, so this is a band rather than a
@@ -32,14 +23,12 @@ struct SeedingTests {
         let weights = try context.fetch(FetchDescriptor<WeightEntry>())
         #expect((80...100).contains(weights.count), "got \(weights.count) weigh-ins")
         #expect(weights.allSatisfy { $0.source == .sample })
-        #expect(try context.fetchCount(FetchDescriptor<CheckIn>()) == 4)
-        #expect(try context.fetchCount(FetchDescriptor<PlanTargets>()) == 1)
 
-        // Every check-in carries the weight from the same curve, so the number
-        // beside a photo agrees with the sparkline.
-        let checkIns = try context.fetch(FetchDescriptor<CheckIn>())
-        #expect(checkIns.allSatisfy { ($0.weightKilograms ?? 0) > 80 })
-        #expect(checkIns.allSatisfy { !$0.photos.isEmpty })
+        // Nothing seeds a photo or a target any more: there is no screen for
+        // either, and the models are gone from the schema.
+        #expect(try context.fetchCount(FetchDescriptor<Routine>()) > 0)
+        #expect(try context.fetchCount(FetchDescriptor<Session>()) > 0)
+        #expect(try context.fetchCount(FetchDescriptor<SetEntry>()) > 0)
     }
 
     @Test("Seeding never touches a store that already has data")
@@ -54,14 +43,13 @@ struct SeedingTests {
         let weights = try context.fetch(FetchDescriptor<WeightEntry>())
         #expect(weights.count == 1)
         #expect(weights.first?.source == .appleHealth)
-        #expect(try context.fetchCount(FetchDescriptor<CheckIn>()) == 0)
+        #expect(try context.fetchCount(FetchDescriptor<Session>()) == 0)
     }
 
     @Test("The seeded curve is the one the trend maths reads")
     func seededHistoryProducesALosingTrend() throws {
         let context = try makeInMemoryContext()
         SampleData.seedIfNeeded(in: context)
-        defer { try? removeSeededPhotos(in: context) }
 
         let trend = WeightTrend(entries: try context.fetch(FetchDescriptor<WeightEntry>()))
 
@@ -78,8 +66,6 @@ struct SeedingTests {
         // The arguments this test process was launched with contain none of the
         // switches, which is exactly the case a release build on a phone is in.
         #expect(!LaunchOptions.shouldResetData)
-        #expect(!LaunchOptions.shouldOpenCompare)
-        #expect(!LaunchOptions.shouldOpenEditor)
         #expect(LaunchOptions.startTab == nil)
     }
 

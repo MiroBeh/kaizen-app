@@ -80,6 +80,13 @@ extension Fixture {
     static var v1StoreURL: URL? {
         Bundle(for: TestBundleToken.self).url(forResource: "v1", withExtension: "store")
     }
+
+    /// A store written by the shipped V2 build — the four-tab app, with
+    /// check-ins and plan targets in it. Captured at the V2 commit, before the
+    /// MVP cut deleted the shapes that could write one.
+    static var v2StoreURL: URL? {
+        Bundle(for: TestBundleToken.self).url(forResource: "v2", withExtension: "store")
+    }
 }
 
 // MARK: - Training fixtures

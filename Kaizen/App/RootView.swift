@@ -10,7 +10,7 @@ struct RootView: View {
     @Environment(\.modelContext) private var context
     @Environment(HealthKitService.self) private var health
 
-    @State private var tab: AppTab = LaunchOptions.startTab ?? .stats
+    @State private var tab: AppTab = LaunchOptions.startTab ?? .weight
     @State private var didBootstrap = false
     @State private var showStoreNotice = true
 
@@ -37,29 +37,15 @@ struct RootView: View {
     @ViewBuilder
     private var content: some View {
         switch tab {
-        case .stats:
-            StatsView()
-        case .plan:
-            PlanView()
+        case .weight:
+            WeightView()
         case .train:
             TrainView()
-        case .progress:
-            NavigationStack {
-                #if DEBUG
-                if LaunchOptions.shouldOpenCompare {
-                    DebugCompareRoot()
-                } else {
-                    CheckInsView()
-                }
-                #else
-                CheckInsView()
-                #endif
-            }
         }
     }
 
-    /// First-launch setup: make sure there are plan targets, seed demo content if
-    /// this build is meant to have it, then try to pull real weights from Apple
+    /// First-launch setup: seed the exercise catalog, seed demo content if this
+    /// build is meant to have it, then try to pull real weights from Apple
     /// Health. Runs once per app session.
     private func bootstrap() async {
         guard !didBootstrap else { return }
@@ -76,12 +62,9 @@ struct RootView: View {
             SampleData.reset(in: context)
         } else if LaunchOptions.shouldSeedSampleData {
             SampleData.seedIfNeeded(in: context)
-        } else {
-            // No demo content on a real device — but the Plan screen still needs
-            // something to edit, so the defaults are written on first launch.
-            _ = PlanTargets.current(in: context)
-            try? context.save()
         }
+        // Nothing else to write on a real device: the catalog above is the only
+        // content the app ships, and there are no targets to default any more.
 
         guard health.isAvailable else { return }
         // Only sync what's new after the first full import. This never prompts:

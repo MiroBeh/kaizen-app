@@ -19,7 +19,7 @@ final class CatalogSeedState {
     }
 
     /// Fetches the stored seed state, creating it at version `0` on first
-    /// access — the `PlanTargets.current(in:)` pattern.
+    /// access. The one single-row model left in the store.
     static func current(in context: ModelContext) -> CatalogSeedState {
         let descriptor = FetchDescriptor<CatalogSeedState>()
         if let existing = try? context.fetch(descriptor).first {
