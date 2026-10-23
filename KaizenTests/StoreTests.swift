@@ -4,10 +4,13 @@ import Testing
 
 @testable import Kaizen
 
-/// The promises this suite holds the app to are the ones that decide whether a
-/// month of real weigh-ins and logged Sessions survives a reinstall — including
-/// the reinstall that drops three models, which is what the MVP cut is to a
-/// store that already exists.
+/// The promises this suite holds the app to are the ones that will decide
+/// whether a month of real weigh-ins and logged Sessions survives a reinstall.
+///
+/// There is no migration to test yet: the app has not shipped, so there is one
+/// schema version and nothing in the world written by an older one. What is
+/// tested is that the version is *declared* — the guard that fails the day a
+/// model changes after release without a stage to carry it.
 @MainActor
 @Suite("Store", .serialized)
 struct StoreTests {
@@ -24,7 +27,7 @@ struct StoreTests {
     func schemaLoads() throws {
         let context = try makeInMemoryContext()
 
-        context.insert(WeightEntry(date: .now, kilograms: 81.2, source: .appleHealth, healthKitIdentifier: "abc"))
+        context.insert(WeightEntry(date: .now, kilograms: 81.2, source: .manual))
         try context.save()
 
         let bench = Fixture.exercise(in: context)
@@ -44,90 +47,18 @@ struct StoreTests {
         #expect(try context.fetchCount(FetchDescriptor<SessionExercise>()) == 1)
         #expect(try context.fetchCount(FetchDescriptor<SetEntry>()) == 1)
         #expect(try context.fetchCount(FetchDescriptor<CatalogSeedState>()) == 1)
-        // Eight, not eleven: `PlanTargets`, `CheckIn` and `ProgressPhoto` left
-        // with the Plan tab and the camera.
+        // Eight: one for body weight, six for training, one for the seed state.
         #expect(CurrentSchema.models.count == 8)
     }
 
-    @Test("The current version and its migration stages are declared, not discovered")
+    @Test("The schema version is declared, and there is nothing yet to migrate from")
     func migrationIsDeclared() {
-        #expect(CurrentSchema.versionIdentifier == Schema.Version(3, 0, 0))
-        // One stage per version step, so a change cannot quietly ship without
-        // one: V1 → V2 adds the training models, V2 → V3 drops three.
-        #expect(KaizenMigrationPlan.schemas.count == 3)
-        #expect(KaizenMigrationPlan.stages.count == 2)
-    }
-
-    @Test("A store holding only the V1 models opens under V3, and the weigh-ins come back")
-    func aV1ShapedStoreOpensUnderV3() throws {
-        let url = try temporaryStoreURL()
-
-        do {
-            // The four V1 models and nothing else, written through a container
-            // that has never heard of the training models.
-            let container = try ModelContainer(
-                for: Schema(KaizenSchemaV1.models, version: KaizenSchemaV1.versionIdentifier),
-                migrationPlan: nil,
-                configurations: ModelConfiguration(url: url)
-            )
-            let context = ModelContext(container)
-            context.insert(WeightEntry(date: Fixture.date(daysAgo: 3), kilograms: 84.2, source: .manual))
-            let checkIn = KaizenSchemaV1.CheckIn(date: Fixture.date(daysAgo: 3), weightKilograms: 84.2)
-            context.insert(checkIn)
-            context.insert(KaizenSchemaV1.PlanTargets(calories: 2100))
-            try context.save()
-        }
-
-        let opened = ModelStore.open(at: url)
-        #expect(opened.quarantine == nil, "both lightweight stages should have run, not rejected the store")
-        let context = ModelContext(opened.container)
-
-        // The weigh-in is what had to survive two stages, and it did.
-        #expect(try context.fetch(FetchDescriptor<WeightEntry>()).first?.kilograms == 84.2)
-        // The training tables are there and empty: V2 adds them, and seeding
-        // the catalog is launch-time work rather than a stage.
-        #expect(try context.fetchCount(FetchDescriptor<Exercise>()) == 0)
-        #expect(try context.fetchCount(FetchDescriptor<Session>()) == 0)
-        // And the three dropped models are not in the schema any more, so there
-        // is nothing left to fetch them with.
-        #expect(!CurrentSchema.models.contains { "\($0)".contains("CheckIn") })
-        #expect(!CurrentSchema.models.contains { "\($0)".contains("PlanTargets") })
-        #expect(!CurrentSchema.models.contains { "\($0)".contains("ProgressPhoto") })
-    }
-
-    @Test("A store written by the shipped V1 build opens under V3 with its weigh-ins intact")
-    func theShippedV1StoreMigrates() throws {
-        let fixture = try #require(
-            Fixture.v1StoreURL,
-            "KaizenTests/Fixtures/v1.store is missing from the test bundle"
-        )
-        // Copied out of the bundle first: opening it migrates it in place, and
-        // a fixture that migrates itself only proves anything once.
-        let url = try temporaryStoreURL()
-        try FileManager.default.copyItem(at: fixture, to: url)
-
-        let opened = ModelStore.open(at: url)
-        #expect(opened.quarantine == nil, "the real V1 store was rejected rather than migrated")
-        let context = ModelContext(opened.container)
-
-        // The weigh-ins that were in it when V1 wrote it. Its one check-in and
-        // its plan targets are gone with their models — this is the test that
-        // says so, and that the weights beside them were not taken too.
-        let weights = try context.fetch(FetchDescriptor<WeightEntry>(sortBy: [SortDescriptor(\.date)]))
-        #expect(weights.count == 6)
-        #expect(weights.last?.kilograms == 83.4)
-        #expect(weights.first?.source == .appleHealth)
-
-        // And the training tables arrive empty, ready for the catalog seed.
-        #expect(try context.fetchCount(FetchDescriptor<Exercise>()) == 0)
-        #expect(try context.fetchCount(FetchDescriptor<Session>()) == 0)
-        #expect(try context.fetchCount(FetchDescriptor<Routine>()) == 0)
-
-        // It is a real store afterwards, not a read-only curiosity.
-        let bench = Fixture.exercise(in: context)
-        _ = Fixture.session(performed: [(bench, [(8, 80)])], in: context)
-        try context.save()
-        #expect(try context.fetchCount(FetchDescriptor<SetEntry>()) == 1)
+        #expect(CurrentSchema.versionIdentifier == Schema.Version(1, 0, 0))
+        // One version and no stages, because nothing has shipped. The day a
+        // second version is added this must gain a stage with it: one stage per
+        // version step is the rule, and this is where a missing one shows up.
+        #expect(KaizenMigrationPlan.schemas.count == 1)
+        #expect(KaizenMigrationPlan.stages.count == KaizenMigrationPlan.schemas.count - 1)
     }
 
     @Test("A prescribed set count survives a store reopen, and so does the absence of one")
@@ -249,63 +180,19 @@ struct StoreTests {
     @Test("A weight entry remembers where it came from, and tolerates an unknown source")
     func weightSourceRoundTrips() throws {
         let context = try makeInMemoryContext()
-        let imported = WeightEntry(date: .now, kilograms: 80, source: .appleHealth, healthKitIdentifier: "uuid")
-        context.insert(imported)
+        let seeded = WeightEntry(date: .now, kilograms: 80, source: .sample)
+        context.insert(seeded)
         try context.save()
 
-        #expect(imported.source == .appleHealth)
-        #expect(imported.healthKitIdentifier == "uuid")
+        #expect(seeded.source == .sample)
 
         // A store written by a future build could hold a source this one has
-        // never heard of; that must not be read as a crash or as Apple Health.
-        imported.sourceRaw = "somethingNewer"
-        #expect(imported.source == .manual)
-    }
-
-    @Test("A store written by the shipped V2 build opens under V3, minus the three dropped models")
-    func theShippedV2StoreMigrates() throws {
-        let fixture = try #require(
-            Fixture.v2StoreURL,
-            "KaizenTests/Fixtures/v2.store is missing from the test bundle"
-        )
-        // Copied out of the bundle first: opening it migrates it in place, and
-        // a fixture that migrates itself only proves anything once.
-        let url = try temporaryStoreURL()
-        try FileManager.default.copyItem(at: fixture, to: url)
-
-        let opened = ModelStore.open(at: url)
-        #expect(opened.quarantine == nil, "the real V2 store was rejected rather than migrated")
-        let context = ModelContext(opened.container)
-
-        // This is the migration that meets the phone this change actually
-        // ships to: a four-tab store with check-ins, plan targets, weigh-ins
-        // and a logged Session in it. The first two go; the rest must not.
-        let weights = try context.fetch(FetchDescriptor<WeightEntry>(sortBy: [SortDescriptor(\.date)]))
-        #expect(weights.count == 6)
-        #expect(weights.first?.kilograms == 83.4)
-        #expect(weights.first?.source == .manual)
-        #expect(weights.last?.source == .appleHealth)
-
-        // The Session, which is the thing that cannot be re-derived from
-        // anywhere — not from Health, not from a backup, not from the catalog.
-        let sessions = try context.fetch(FetchDescriptor<Session>())
-        #expect(sessions.count == 1)
-        let session = try #require(sessions.first)
-        #expect(session.isFinished)
-        #expect(session.routine?.name == "Push Day")
-        let node = try #require(session.orderedExercises.first)
-        #expect(node.exerciseName == "Barbell Bench Press")
-        #expect(node.prescribedSets == 3)
-        #expect(node.orderedSets.map(\.summary) == ["80 × 8", "80 × 8", "80 × 6"])
-
-        // The Routine it was logged against, with its prescription.
-        let routines = try context.fetch(FetchDescriptor<Routine>())
-        #expect(routines.count == 1)
-        #expect(routines.first?.orderedExercises.first?.prescribedSets == 3)
-
-        // It is a real store afterwards, not a read-only curiosity.
-        context.insert(WeightEntry(date: .now, kilograms: 82.0, source: .manual))
-        try context.save()
-        #expect(try context.fetchCount(FetchDescriptor<WeightEntry>()) == 7)
+        // never heard of — including `appleHealth`, which a build before the
+        // import was removed could have written. That must read as a manual
+        // entry rather than crash or vanish.
+        seeded.sourceRaw = "appleHealth"
+        #expect(seeded.source == .manual)
+        seeded.sourceRaw = "somethingNewer"
+        #expect(seeded.source == .manual)
     }
 }

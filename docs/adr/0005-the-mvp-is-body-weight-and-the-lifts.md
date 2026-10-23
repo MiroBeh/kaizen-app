@@ -1,9 +1,35 @@
 # ADR 0005 — The MVP is body weight and the lifts, and nothing else
 
-**Status:** accepted, 2026-10-23
+**Status:** accepted, 2026-10-23 — **amended 2026-10-23**, see *Amendment* below
 **Supersedes:** the five-feature MVP in `README.md`
 **Design:** [`design/option-a-hud-lite.html`](../../design/option-a-hud-lite.html)
 **Archive:** branch `archive/full-scope-v1`, at `70762c4`
+
+## Amendment — the migration was never needed
+
+Written on the assumption that this change meets a store that already exists.
+It does not: **the app has not shipped, and no phone holds a Kaizen store.**
+
+Two sections below are therefore historical rather than current. *What this cost,
+and who pays it* argues about orphaned photographs and a tested migration path;
+both described a cost nobody was ever going to pay. What actually happened:
+
+- `KaizenSchemaV3`, the two lightweight stages, the nested V1 shapes, both
+  checked-in fixture stores and the two migration tests are **gone**. The schema
+  collapsed to a single `KaizenSchemaV1` at `1.0.0` with no stages, which is
+  what a pre-release app should have had throughout.
+- There are **no orphaned photographs**, because there are no photographs. No
+  install exists to have taken any.
+- The versioning machinery stays — `VersionedSchema`, `SchemaMigrationPlan`, and
+  `migrationIsDeclared` asserting one stage per version step. The first release
+  is what makes it load-bearing, and a schema is far harder to add a version to
+  after the fact than before.
+
+The reasoning for *the cut itself* — everything above and below this section — is
+unaffected. Only the cost of carrying it out was overstated.
+
+See also [ADR 0006](0006-weight-is-typed-not-imported.md), which removes the
+Apple Health import this ADR left in place.
 
 ## The decision
 
