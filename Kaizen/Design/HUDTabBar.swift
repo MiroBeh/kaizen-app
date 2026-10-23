@@ -18,12 +18,11 @@ enum AppTab: String, CaseIterable, Hashable {
 /// indicator can be a 2pt rule along the top edge, as the design calls for.
 ///
 /// A bar was kept rather than dropped. Two tabs is the one count where the
-/// question is live — the alternative drawn in
-/// `design/option-c-one-screen.html` puts both features on one screen and has
+/// question is live — a rejected redesign put both features on one screen with
 /// no bar at all — and the bar won on the logging screen: a Session is a long
 /// stay on `TRAIN` and a weigh-in is a ten-second visit, so the way back has to
-/// be visible rather than remembered. At 187.5pt a column the labels are also
-/// the widest they have ever been.
+/// be visible rather than remembered. ADR 0001 has the argument. At 187.5pt a
+/// column the labels are also the widest they have ever been.
 struct HUDTabBar: View {
     @Binding var selection: AppTab
 

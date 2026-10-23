@@ -7,7 +7,7 @@ and grey, monospaced uppercase readouts — without any game mechanics. No XP,
 ranks, or achievements; the styling is purely visual.
 
 Two features is the whole scope, and it is a decision rather than a starting
-point: see [ADR 0005](docs/adr/0005-the-mvp-is-body-weight-and-the-lifts.md) for
+point: see [ADR 0001](docs/adr/0001-the-mvp-is-body-weight-and-the-lifts.md) for
 what was cut and why, and `design/` for the three redesigns it was chosen from.
 
 ## Platform & Tech Stack
@@ -24,7 +24,7 @@ Two tabs: **WEIGHT** and **TRAIN**.
 ### 1. Weight
 Every weigh-in, and the trend read off them. Nothing here is a target, and
 everything here was typed —
-[ADR 0006](docs/adr/0006-weight-is-typed-not-imported.md).
+[ADR 0001](docs/adr/0001-the-mvp-is-body-weight-and-the-lifts.md).
 
 - **The entry list** — every weigh-in, newest first, with what it moved
 - **Swipe a row to delete it**, which is also the only way to correct one. The
@@ -42,7 +42,7 @@ Logs **what was actually lifted** — the one place the app records actuals.
 - **Routines**: a reusable, ordered list of exercises, each prescribing a set
   count and nothing else — no rep target and no weight, because both are decided
   set by set under the bar
-  ([ADR 0004](docs/adr/0004-a-routine-prescribes-sets-and-nothing-else.md))
+  ([ADR 0002](docs/adr/0002-logging-is-ticking-off-the-sets-you-planned.md))
 - **Sessions**: one performed instance, started from a Routine or ad-hoc, logged
   set by set as reps and weight in kilograms
 - **History**: a journal of days, with a per-exercise history carrying a
@@ -99,8 +99,8 @@ value; no screen hard-codes either.
 
 # Prototype
 
-The app is built to [`design/option-a-hud-lite.html`](design/option-a-hud-lite.html).
-Open `Kaizen.xcodeproj` and run.
+The app's design is [`design/current.html`](design/current.html), which tracks
+the built screens rather than proposing them. Open `Kaizen.xcodeproj` and run.
 
 ## Running it
 
@@ -185,7 +185,7 @@ is easy to revisit.
   week / week-before / month. Drawing 30 days above three readouts of the same
   30 days made the chart a redrawing of the numbers beside it.
 - **Correcting a weigh-in:** delete it and retype. An edit sheet is two fields
-  and a save cycle to avoid retyping one number — see ADR 0006.
+  and a save cycle to avoid retyping one number — see ADR 0001.
 - **Reminders:** not built. Nothing in the model blocks it.
 
 ## What is real and what is not
@@ -195,17 +195,16 @@ weigh-in, and the whole of the training tracker — Routines, Sessions, per-set
 logging, history and the per-exercise personal best.
 
 Nothing is stubbed. The silhouette placeholder and the fake JPEGs went with the
-check-ins, and the HealthKit path went with ADR 0006.
+check-ins, and the HealthKit path went with ADR 0001.
 
-Where the built app departs from `design/option-a-hud-lite.html` — the open row
-carries no ghost numbers, because a Prescription no longer holds a weight or a
-rep count to put there — is written up in
-[`design/README.md`](design/README.md).
+What the screens may not do — no number ever placed in an input, nothing that
+says you fell short, nothing added up — is written up in
+[`design/README.md`](design/README.md), with the decisions behind each rule.
 
 ## Known gaps
 
 - A weigh-in cannot be edited, only deleted and retyped. That is deliberate;
-  see ADR 0006.
+  see ADR 0001.
 - Nothing exports the data from inside the app. Backups go through
   `scripts/device.sh backup`, which needs this Mac and a cable.
 - No UI tests. The unit tests cover the trend maths, the store and its

@@ -1,116 +1,75 @@
 # Design
 
-Where the app's look is decided before it is built. HTML mockups, opened in a
-browser — nothing here is compiled, imported or read by the app.
-
-> **Option A is the one that shipped.** The app on this branch is built to
-> `option-a-hud-lite.html`. B and C are kept as the alternatives it was chosen
-> over, because the argument for A only reads with them next to it. Where the
-> built app and Option A disagree, see *Where the build departs from the
-> mockup* at the bottom of this file — the mockup is a drawing, and two of its
-> details lost to the domain model.
-
 ```
 design/
-├── current/Design.html          the design the SwiftUI prototype was built to
-├── option-a-hud-lite.html       Option A — HUD, dialled down
-├── option-b-ledger.html         Option B — The Ledger
-└── option-c-one-screen.html     Option C — One Screen Deep
+├── current.html     the app's design — four screens at 390 × 844
+└── README.md
 ```
 
-Open any file directly; each is self-contained and lays its screens out side by
-side at 390 × 844.
+Open `current.html` in a browser. Nothing here is compiled, imported or read by
+the app.
 
----
+## What this file is for
 
-## The cut these three options are drawn to
+**It tracks the built app rather than proposing one.** `current.html` is what
+the SwiftUI in `Kaizen/` renders; when one changes, the other changes with it. A
+mockup that has drifted from the screen it describes is worse than no mockup,
+because it gets believed.
 
-All three draw the **same app**: the MVP reduced to two features.
+It was chosen from three full redesigns drawn against the old four-tab app — a
+light paper *Ledger*, and a *One Screen Deep* with no tab bar at all. Both lost
+and both were deleted; they are in this folder's history and in
+[PR #27](https://github.com/MiroBeh/kaizen-app/pull/27) if the argument is ever
+worth reopening.
 
-**In**
+## The four screens
 
-- **Body weight** — the trend, the days behind it, and logging one by hand.
-  Typing is the only way in; the HealthKit import these mockups still assume
-  was removed afterwards by
-  [ADR 0006](../docs/adr/0006-weight-is-typed-not-imported.md), so the sync
-  glyph drawn in each option's header is not in the built app.
-- **The lifts** — Routines, a Session logged set by set, Last Time at the moment
-  of entry, and a history journal. This is
-  [`docs/workout-tracker-spec.md`](../docs/workout-tracker-spec.md) unchanged;
-  none of the three options argues with it.
+| | Screen | What it has to get right |
+|---|---|---|
+| 01 | **Weight** | One number readable at arm's length, and every weigh-in behind it. Typed in; swipe a row to delete. |
+| 02 | **Train** | Routines as a list. Tapping one starts a Session. |
+| 03 | **Logging** | The only screen used with a barbell waiting. Judge the design here. |
+| 04 | **History** | A journal of days. Nothing is added up. |
 
-**Out**
+## Rules the look holds to
 
-- **Check-ins and photos**, and **Compare** with them. The camera, the three
-  fixed poses, the sandbox photo store, the side-by-side.
-- **The Plan tab** — calories, protein, fat, carbs, steps, cardio. These were
-  values the app only ever *displayed back*: nothing was logged against them, so
-  the whole tab was a form that fed a readout of itself.
-- Four tabs. A two-feature app does not need four, and Option C argues it does
-  not need any.
+- **Monochrome.** Near-black canvas, grey panels, white for primary values. No
+  colour carries meaning anywhere — a weight going down is a `▼`, not a green
+  number — so nothing depends on being able to tell two hues apart.
+- **Monospaced, uppercase labels**, with tracking from `Kaizen/Design/HUDTheme.swift`.
+  Digits are monospaced so a ticking number does not jitter.
+- **Corner brackets and a scanline texture**, at an opacity meant to read as
+  screen grain rather than stripes.
+- **Every colour and tracking value comes from `HUD`.** No screen hard-codes
+  either, which is why a palette change is one file.
 
-The spec's own "out, and not graduating" list stands: no volume, no 1RM, no
-progression, no rest timers, no Session duration, kg only, device-local.
+## What the screens may not do
 
----
+These are design rules with decisions behind them, not preferences:
 
-## The three options
+- **No number is ever placed in an input.** A field is empty until the user
+  types in it. Screen 03's open row has two empty fields — not ghosted ones —
+  because a Routine prescribes a count of sets and nothing else, and Last Time
+  is shown above the input, read-only, never written into it.
+  [ADR 0002](../docs/adr/0002-logging-is-ticking-off-the-sets-you-planned.md)
+- **Nothing says you fell short.** `1 / 3 SETS` stays in one tone whether you
+  are ahead, level or behind. No deviation marker, no arrow, no second colour.
+- **Nothing is added up.** No volume, no totals, no session duration on any
+  history surface.
+- **A Personal Best appears only on an exercise's own history** — never on the
+  history list, and never in front of someone mid-set.
 
-|   | Option A | Option B | Option C |
-|---|---|---|---|
-| **Name** | HUD, dialled down | The Ledger | One Screen Deep |
-| **Look** | The dark tactical HUD you have, stripped of brackets, scanlines and the boot animation | Warm paper, black ink, hairline rules, one serif for every number | Near-black, oversized type, one accent colour marking the one thing to tap |
-| **Navigation** | Two tabs: `WEIGHT` · `TRAIN` | Two words in the header | **None.** One home screen; everything else is a sheet |
-| **Type** | Space Grotesk + IBM Plex Sans/Mono *(unchanged)* | Newsreader + Inter | Archivo + Archivo Narrow |
-| **Cost to build** | Lowest — `Kaizen/Design/` already renders it | Highest — the design system is rewritten, not adjusted | Medium — new tokens, but far fewer screens to build |
-| **The bet** | Keep the identity, lose the clutter | The app's job is reading numbers you logged, and paper is the best surface for that | Two tabs is a tab bar that never earns its 68pt |
+## Deliberate departures from the screens as drawn
 
-Each file carries four screens: the weight surface, the training root, **the
-logging screen**, and history. The logging screen is the one to judge them on —
-it is the only screen used with a barbell waiting, and it is where
-[ADR 0002](../docs/adr/0002-logging-is-ticking-off-the-sets-you-planned.md)'s
-mechanics have to survive contact with a new look: one open row on the whole
-screen, the ghost inside its empty fields, the tick as the commit, and nothing
-anywhere saying you fell short.
-
----
-
-## Where the build departs from the mockup
-
-Two places, both because the drawing was made before its author had read
-[ADR 0004](../docs/adr/0004-a-routine-prescribes-sets-and-nothing-else.md).
-
-- **The logging screen's open row has no ghost numbers.** Screen 03 draws `10`
-  and `26` sitting dim inside the two fields, to be written if nothing is typed
-  over them. That was the old domain model. A Prescription now holds **a number
-  of sets and nothing else** — no rep target, no weight — so there is no number
-  to ghost, and the only reference on the screen is Last Time, shown read-only
-  above the fields. The fields start empty and stay empty until typed into.
-  ADR 0004 has the argument; the mockup is simply out of date, and the built
-  screen is right.
-- **A routine row's caption is counts, not a plan.** Screen 02 reads
-  `5 EXERCISES · 18 SETS`, which survived; what could not is any suggestion that
-  the row knows what weight you will use.
-
-One deliberate addition, which the mockup under-draws: the sparkline spans
-**90 days** against the three delta cells' week, week-before and month. Drawing
-30 days above three readouts of the same 30 days made the chart a redrawing of
-the numbers beside it.
-
-## Settled since
-
-- **A weigh-in is deleted by swiping its row**, and that is also the only way to
-  correct one. Both follow from removing the Apple Health import, which made the
-  entry list the only record of a weigh-in there is —
-  [ADR 0006](../docs/adr/0006-weight-is-typed-not-imported.md).
-- **There are no orphaned check-in photos.** That worry assumed an installed app
-  with a store full of them. The app has not shipped, so there is nothing on any
-  phone to orphan, and the migration the question was really about no longer
-  exists either.
-- **The entries list is a `List`, not a panel.** Option A draws it inside a
-  bracketed `HUDPanel`; swipe-to-delete needs a real `List`, so it reads as a
-  titled section with a hairline rule, the way `ROUTINES` does on `TRAIN`.
+- **The sparkline spans 90 days**, against the three delta cells' week,
+  week-before and month. Drawing 30 days above three readouts of the same 30
+  days made the chart a redrawing of the numbers beside it.
+- **The entries list is a titled section with a hairline rule, not a bracketed
+  panel.** Swipe-to-delete needs a real `List`, so it reads the way `ROUTINES`
+  does on screen 02.
 
 ## Still to settle
 
-- **Units.** kg only. A `lb` toggle would touch every readout.
+- **Units.** kg only. A `lb` toggle would touch every readout, so it is worth
+  doing deliberately rather than as a flag.
+- **Reminders.** Not built. Nothing in the model blocks it.

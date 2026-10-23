@@ -2,7 +2,7 @@
 
 A personal iOS progression tracker: what you weigh, and what you lift. Two
 features and nothing else — see
-[ADR 0005](docs/adr/0005-the-mvp-is-body-weight-and-the-lifts.md). Everything
+[ADR 0001](docs/adr/0001-the-mvp-is-body-weight-and-the-lifts.md). Everything
 lives on the device.
 
 ## Language
@@ -37,7 +37,7 @@ There is deliberately **no prescribed weight and no rep target**: both are
 decided set by set, under the bar, and one pair of numbers standing for every set
 of an exercise is a plan that is wrong by the second row — nobody trains
 `3 × 80 × 10`. What a Routine can settle in advance is how many times you are
-going to do it. See [ADR 0004](docs/adr/0004-a-routine-prescribes-sets-and-nothing-else.md).
+going to do it. See [ADR 0002](docs/adr/0002-logging-is-ticking-off-the-sets-you-planned.md).
 _Avoid_: Goal, target (bare), programming, prescribed weight or prescribed reps
 (neither exists)
 
@@ -131,7 +131,7 @@ Because nothing else writes one, the list is the only record of a weigh-in there
 is, which is what makes deleting one both possible and the only way to correct
 it — there is no edit. A number the user did not type is not their claim, the
 same rule Last Time holds to on the logging screen. See
-[ADR 0006](docs/adr/0006-weight-is-typed-not-imported.md).
+[ADR 0001](docs/adr/0001-the-mvp-is-body-weight-and-the-lifts.md).
 _Avoid_: Weigh-in, measurement, check-in, import, sync
 
 **Trend**:
@@ -145,6 +145,6 @@ _Avoid_: Goal weight, target, progress
 > **Gone, and deliberately not vocabulary any more:** *Plan Targets* (calories,
 > macros, steps, cardio), *Check-in*, *Pose*, and anything naming the Apple
 > Health import — *sync*, *imported*, *source* as a thing a user sees. The app
-> had all of them until the MVP cut and ADR 0006; their definitions are in this
+> had all of them until the MVP cut and ADR 0001; their definitions are in this
 > file's history and the removed code is on `archive/full-scope-v1`. If one of
 > them comes back, it comes back with a new argument, not by reviving the word.

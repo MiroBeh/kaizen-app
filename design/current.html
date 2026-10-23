@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Option A — HUD, Dialled Down</title>
+<title>Kaizen — Current Design</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
@@ -118,17 +118,23 @@
 <body>
 <div class="sheet">
   <header>
-    <div class="kicker">Redesign option A</div>
-    <h1>HUD, DIALLED DOWN</h1>
-    <p>The tactical dark HUD you already have, cut to two features. Same palette, same two
-      typefaces, same monospaced readouts — but the corner brackets, scanlines and boot
-      animation are gone, and so is every panel that showed a target nobody logs against.</p>
+    <div class="kicker">Kaizen · the design as built</div>
+    <h1>WEIGHT &amp; TRAIN</h1>
+    <p>A lean, tactical dark HUD cut to two features: what you weigh, and what you lift.
+      Monochrome, monospaced, no colour used to carry meaning — direction is a glyph and
+      emphasis is weight and size.</p>
     <div class="note">
-      <b>What survives:</b> body weight, and the lifts. Two tabs, <i>WEIGHT</i> and <i>TRAIN</i>.<br>
-      <b>What is cut:</b> photo check-ins, compare, and the whole Plan tab — calories, macros,
-      steps and cardio were targets the app never logged against, so they were decoration.<br>
-      <b>Why this one:</b> the SwiftUI design system in <code>Kaizen/Design/</code> already
-      renders it. This is the cheapest of the three to build and the one that still looks like Kaizen.
+      <b>This file tracks the built app.</b> It is the design the SwiftUI in
+      <code>Kaizen/</code> renders, not a proposal — when one changes, so does the other.
+      Two earlier alternatives (a light paper <i>Ledger</i>, and a no-tab-bar
+      <i>One&nbsp;Screen&nbsp;Deep</i>) were drawn against this and rejected; they are in the
+      history of this folder and in PR&nbsp;#27.<br>
+      <b>The two features:</b> body weight — the trend, the weigh-ins behind it, typed in and
+      swipe-deletable — and the lifts: Routines, Sessions logged set by set, and a history
+      journal.<br>
+      <b>The decisions:</b> scope is
+      <code>docs/adr/0001</code>, the logging screen and history are <code>0002</code>, and
+      what a delete may never reach is <code>0003</code>.
     </div>
   </header>
 
@@ -136,15 +142,12 @@
 
     <!-- 1. WEIGHT -->
     <figure class="slot">
-      <figcaption>01 / Weight<b>The whole tab is one number, one line and the days under it.</b></figcaption>
+      <figcaption>01 / Weight<b>One number, the line under it, and every weigh-in behind that. Typed in; swipe a row to delete.</b></figcaption>
       <div class="phone"><div class="scr">
         <div class="hdr">
           <div class="hdr-top">
-            <div><div class="eyebrow">TODAY · WED 22 OCT</div>
+            <div><div class="eyebrow">TODAY · 22 OCT 2026</div>
               <div class="title">WEIGHT</div></div>
-            <button class="iconbtn" aria-label="Sync Apple Health">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M20 12a8 8 0 0 1-14.3 4.9M4 12a8 8 0 0 1 14.3-4.9"/><path d="M18.5 3v4.5H14M5.5 21v-4.5H10"/></svg>
-            </button>
           </div>
         </div>
         <div class="body">
@@ -163,18 +166,22 @@
             <div class="plabel" style="letter-spacing:.14em"><span>84.2 · 90 DAYS AGO</span><span>LAST 90 DAYS</span></div>
           </section>
 
-          <section class="panel" style="flex:1;min-height:0">
-            <div class="plabel"><span>ENTRIES</span><span>HEALTH + MANUAL</span></div>
-            <div style="overflow:hidden">
-              <div class="wrow"><span class="wdate">WED 22 OCT</span><span class="wval">82.1</span><span class="wdelta">−0.3</span></div>
-              <div class="wrow"><span class="wdate">TUE 21 OCT</span><span class="wval">82.4</span><span class="wdelta">+0.2</span></div>
-              <div class="wrow"><span class="wdate">MON 20 OCT</span><span class="wval">82.2</span><span class="wdelta">−0.5</span></div>
-              <div class="wrow"><span class="wdate">SUN 19 OCT</span><span class="wval">82.7</span><span class="wdelta">+0.1</span></div>
-              <div class="wrow"><span class="wdate">SAT 18 OCT</span><span class="wval">82.6</span><span class="wdelta">−0.2</span></div>
-              <div class="wrow"><span class="wdate">FRI 17 OCT</span><span class="wval">82.8</span><span class="wdelta">—</span></div>
+          <div style="flex:1;min-height:0;display:flex;flex-direction:column;gap:2px">
+            <div style="display:flex;align-items:center;gap:8px;padding:2px 0 2px">
+              <span class="unit" style="font-size:10px;letter-spacing:.18em">ENTRIES</span>
+              <div style="flex-grow:1;height:1px;background:var(--line)"></div>
+              <span class="unit" style="font-size:10px;letter-spacing:.18em">95 WEIGH-INS</span>
             </div>
-          </section>
-          <button class="commit">+ LOG WEIGHT</button>
+            <div style="overflow:hidden">
+              <div class="wrow"><span class="wdate">TODAY</span><span class="wval">82.1</span><span class="wdelta">−0.3</span></div>
+              <div class="wrow"><span class="wdate">YESTERDAY</span><span class="wval">82.4</span><span class="wdelta">+0.2</span></div>
+              <div class="wrow"><span class="wdate">20 OCT 2026</span><span class="wval">82.2</span><span class="wdelta">−0.5</span></div>
+              <div class="wrow"><span class="wdate">19 OCT 2026</span><span class="wval">82.7</span><span class="wdelta">+0.1</span></div>
+              <div class="wrow"><span class="wdate">18 OCT 2026</span><span class="wval">82.6</span><span class="wdelta">−0.2</span></div>
+            </div>
+            <div style="font-family:var(--mono);font-size:8px;letter-spacing:.16em;color:#5A5C61;padding-top:8px">SWIPE A ROW TO DELETE IT</div>
+          </div>
+          <button class="commit">+  LOG WEIGHT</button>
         </div>
         <nav>
           <a href="#" aria-current="page">
@@ -227,7 +234,7 @@
 
     <!-- 3. LOGGING -->
     <figure class="slot">
-      <figcaption>03 / Logging<b>One open row on the whole screen. The tick is the commit.</b></figcaption>
+      <figcaption>03 / Logging<b>One open row on the whole screen, with empty fields. The tick is the commit; Last Time is the only reference.</b></figcaption>
       <div class="phone"><div class="scr">
         <div class="hdr">
           <div class="hdr-top">
@@ -253,18 +260,18 @@
             <div class="set done"><span class="idx">1</span><span>10 × 26 KG</span><span class="minus">−</span><span class="tick on">✓</span></div>
             <div class="open">
               <div class="fields">
-                <div class="field"><span class="fl">REPS</span><span class="fi ghost">10</span></div>
-                <div class="field"><span class="fl">WEIGHT · KG</span><span class="fi ghost">26</span></div>
+                <div class="field"><span class="fl">REPS</span><span class="fi ghost">&nbsp;</span></div>
+                <div class="field"><span class="fl">WEIGHT · KG</span><span class="fi ghost">&nbsp;</span></div>
               </div>
               <button class="commit">TICK SET 2</button>
             </div>
-            <div class="set draft"><span class="idx">3</span><span>10 × 26</span><span class="tick"></span></div>
+            <div class="set draft"><span class="idx">3</span><span>—</span><span class="tick"></span></div>
             <button class="addset">+ SET 4</button>
           </div>
 
           <div class="ex" style="opacity:.45">
             <div class="exhdr"><span class="exname">CABLE FLY</span><span class="exct">0 / 3 SETS</span></div>
-            <div class="set draft"><span class="idx">1</span><span>12 × 15</span><span class="tick"></span></div>
+            <div class="set draft"><span class="idx">1</span><span>—</span><span class="tick"></span></div>
           </div>
         </div>
         <div class="scrollfade"></div>

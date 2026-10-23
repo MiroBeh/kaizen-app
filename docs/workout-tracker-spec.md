@@ -9,9 +9,8 @@ Assembled by [#11](https://github.com/MiroBeh/kaizen-app/issues/11).
 > being rewritten to match later changes — where it and the code disagree about
 > the app around the tab, the code is right.
 >
-> Three things have moved under it since,
-> from [ADR 0005](adr/0005-the-mvp-is-body-weight-and-the-lifts.md) and
-> [ADR 0006](adr/0006-weight-is-typed-not-imported.md):
+> Three things have moved under it since, from
+> [ADR 0001](adr/0001-the-mvp-is-body-weight-and-the-lifts.md):
 >
 > - **There are two tabs, not four.** §6.1 argues `TRAIN` into a
 >   `STATS · PLAN · PROGRESS · TRAIN` bar on gutter and muscle-memory grounds.
@@ -48,11 +47,10 @@ attributes and weight semantics),
 [#9](https://github.com/MiroBeh/kaizen-app/issues/9) (history surfaces),
 [#10](https://github.com/MiroBeh/kaizen-app/issues/10) (schema),
 [#12](https://github.com/MiroBeh/kaizen-app/issues/12) (input mechanics), and
-[ADR 0001](adr/0001-history-is-a-journal-of-days.md),
 [ADR 0002](adr/0002-logging-is-ticking-off-the-sets-you-planned.md) and
 [ADR 0003](adr/0003-logged-history-is-never-reachable-by-a-delete.md).
 
-**Amended by [ADR 0004](adr/0004-a-routine-prescribes-sets-and-nothing-else.md),
+**Amended by [ADR 0002](adr/0002-logging-is-ticking-off-the-sets-you-planned.md),
 2026-10-05.** A Prescription is now a count of sets and nothing else: no
 prescribed weight, no rep target, no Ghost, no `BW` control, and no
 typed-or-not flags. That withdraws rulings 1, 3, 6, 7 and 8 of §10 and rewrites
@@ -203,7 +201,7 @@ Ratified, not re-decided. The reasoning is in the ticket named.
 - **`Session.routine` optional** — #6. An ad-hoc Session is a real entry point,
   and forcing a Routine would breed a junk "Misc" one.
 - **`prescribedSets: Int?` on `RoutineExercise`** — ADR 0002 reversing #6, as
-  narrowed by ADR 0004. A count of sets, and nothing else: a prescribed weight
+  narrowed by ADR 0002. A count of sets, and nothing else: a prescribed weight
   and a rep target are wrong by the second row of any exercise, because both are
   decided set by set. What survives is the margin the reversal was bought for —
   a set count is the only thing that can plan an exercise never performed
@@ -592,7 +590,7 @@ confirmation says that past Sessions keep its name.
   renumbers. It touches no Session.
 
 **The set-count editor** asks one question: `SETS`, an `Int`, required. There is
-no weight field and no rep field — ADR 0004 — because neither is a thing a
+no weight field and no rep field — ADR 0002 — because neither is a thing a
 Routine can say: `3 × 80 × 10` is a plan that is wrong by the second set, and
 both numbers are typed on the logging screen while you train. Adding an exercise
 opens this editor immediately, with the field **empty** — nothing is defaulted,
@@ -621,7 +619,7 @@ bracketed in it. A `⋯` carrying `DISCARD`.
 - **The last-time block**: Last Time verbatim, read-only, every set, above the
   input. Variable height — five rows when the Routine listed that exercise
   twice, one row for a single set, nothing at all for an exercise never
-  performed. It is the only reference block on the screen, and since ADR 0004
+  performed. It is the only reference block on the screen, and since ADR 0002
   the only place a number you lifted before appears at all: the Prescription is
   not summarised above it, because it is already the row count. ADR 0002 has the
   argument.
@@ -692,7 +690,7 @@ the exercises in the order performed, and the set count. A Session with no
 Routine reads as an ad-hoc Session; one whose Routine was since deleted still
 resolves the name from the tombstone and is marked as deleted. **There is no
 volume figure, no total, and no duration on any history surface** — a journal
-does not add things up, and a duration is unobtainable by design. ADR 0001 lists
+does not add things up, and a duration is unobtainable by design. ADR 0002 lists
 a duration here and has been amended to strike it; see §7.3.
 
 **Session detail.** Every Session Exercise with its Set Entries. It carries two
@@ -819,7 +817,7 @@ The copy is also the pattern the codebase already uses for exactly this reason �
 check-in is created, so the number shown next to a photo never shifts
 afterwards"*.
 
-**On storing one number.** ADR 0004 collapsed the `Prescription` value type into
+**On storing one number.** ADR 0002 collapsed the `Prescription` value type into
 a plain `Int?`: one number needs no wrapper to express absence as a nil, and it
 sheds the composite-attribute caveat the value type carried — a `Codable` struct
 must never be reached into from a `#Predicate`, where an `Int?` can be. Every
@@ -844,7 +842,7 @@ Consequences, all of them intended:
 
 ### 7.2 A Set Entry records nothing about where its numbers came from
 
-**Withdrawn by [ADR 0004](adr/0004-a-routine-prescribes-sets-and-nothing-else.md).**
+**Withdrawn by [ADR 0002](adr/0002-logging-is-ticking-off-the-sets-you-planned.md).**
 This section specified `repsFromPrescription: Bool` and
 `weightFromPrescription: Bool` — ADR 0002's "two booleans" — defined as `true`
 only when the number came from the Ghost, so that the question *"how many of
@@ -855,13 +853,13 @@ write a set but typing into the two fields, so the flags could only ever be
 `false`, and a stored boolean that cannot vary is worse than no record at all.
 The audit question is answered by the design: **none of them, ever.**
 
-ADR 0001's amendment said to go looking after a few months of real Sessions if
+ADR 0002's amendment said to go looking after a few months of real Sessions if
 nearly every logged number turned out to be one nobody typed. The instrument is
 gone because the thing it was watching is.
 
-### 7.3 There is no duration, anywhere — and ADR 0001 is amended to say so
+### 7.3 There is no duration, anywhere — and ADR 0002 is amended to say so
 
-ADR 0001 says a history row shows *"the Routine's name, the time of day, the
+ADR 0002 says a history row shows *"the Routine's name, the time of day, the
 exercises in the order performed, the duration and the set count."* **The
 duration cannot exist.** #8 refused a `finishedAt` explicitly, because *"the
 brief rules out timestamps beyond the Session's date and a `finishedAt` is a
@@ -873,7 +871,7 @@ The line came from the #9 prototype's fixture, which carried a `duration: Int`
 on its sample Sessions as scenery. No ticket argued for it and #8 had already
 ruled it out by the time #9's verdict was written.
 
-So: **no duration on any history surface**, and ADR 0001 carries an amendment
+So: **no duration on any history surface**, and ADR 0002 carries an amendment
 saying the word should not have been there. The **time of day stays** — it is
 `Session.date`, which is stored as a full `Date`, so it costs nothing and
 answers "was that the morning one".
@@ -980,7 +978,7 @@ Plus the barbell glyph for the tab bar (§6.1). **Not** a keyboard accessory bar
 One colour acquires meaning a display-only system has never asked of it, and it
 deserves a note in `HUDTheme.swift` where the token is declared: a filled tick
 means "written". `HUD.dim` keeps its single reading — "not yours yet", an empty
-field's `—` and a row with no set in it — because after ADR 0004 there is no
+field's `—` and a row with no set in it — because after ADR 0002 there is no
 such thing as a number nobody typed.
 
 ---
@@ -990,14 +988,14 @@ such thing as a number nobody typed.
 Everything else here is assembled. These are not, and this is the list to argue
 with:
 
-1. ~~**The Prescription is its own value type**~~ — **withdrawn by ADR 0004.**
+1. ~~**The Prescription is its own value type**~~ — **withdrawn by ADR 0002.**
    A Prescription is a count of sets, held as `prescribedSets: Int?` on both
    `RoutineExercise` and `SessionExercise`. There is no prescribed weight and no
    rep target to wrap (§2.1, §7.1).
 2. **The plan survives a cold launch as a copy on the Session Exercise**, not as
    stored draft rows and not as a live read of the Routine (§7.1).
 3. **`prescribedSets == nil` is the marker for "no plan"** — no sentinel set
-   count. ADR 0004 dropped "no ghost" from the wording, there being no ghost
+   count. ADR 0002 dropped "no ghost" from the wording, there being no ghost
    (§7.1).
 4. **The cursor is derived, never stored**, and a `+ SET` row that was never
    ticked does not survive a relaunch (§7.1).
@@ -1006,17 +1004,17 @@ with:
    would be the set you just did, and a Personal Best could appear and then
    vanish when a Session is discarded (§5.1).
 6. ~~**The typed-or-not flags are named for the Prescription**~~ — **withdrawn
-   by ADR 0004.** There are no flags: nothing but typing can write a set (§7.2).
-7. ~~**Nothing on screen reads those flags.**~~ — **withdrawn by ADR 0004**,
+   by ADR 0002.** There are no flags: nothing but typing can write a set (§7.2).
+7. ~~**Nothing on screen reads those flags.**~~ — **withdrawn by ADR 0002**,
    with the flags themselves (§7.2).
 8. **Adding an exercise to a Routine opens its set-count editor immediately,
    with the field empty.** Nothing is defaulted, so a Routine never holds a
-   number the user did not choose — narrowed by ADR 0004 to the one field that
+   number the user did not choose — narrowed by ADR 0002 to the one field that
    is left (§6.3).
 9. **Every delete rule is written out as `.nullify`**, including the three that
    match SwiftData's default — and `.nullify` rather than `.noAction`, because a
    stray delete should cost a name and never a set (§2.3, §2.4, ADR 0003).
-10. **No duration on any history surface**, with ADR 0001 amended (§7.3).
+10. **No duration on any history surface**, with ADR 0002 amended (§7.3).
 11. **The keyboard is dismissed by scroll and tap, with no toolbar**, and the
     escalation is a dismiss-only toolbar (§7.4).
 12. **`seededCatalogVersion` is a model in the store, not `UserDefaults`**
@@ -1040,7 +1038,7 @@ carried forward so it is not mistaken for an oversight.
 
 - **Whether training surfaces on the `STATS` tab at all.** Stats is
   targets-only today and plan-versus-actual is out of scope, but "last session"
-  or "sessions this week" as a pure readout is a different question. ADR 0001
+  or "sessions this week" as a pure readout is a different question. ADR 0002
   constrains history surfaces only and says nothing about `STATS`.
 - **Dynamic Type in the HUD tab bar.** `Font.hudLabel` is `.system(size:)`,
   fixed, so the bar never scales with the user's text size — which is *why*
