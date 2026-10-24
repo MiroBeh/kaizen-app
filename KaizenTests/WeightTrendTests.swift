@@ -44,11 +44,11 @@ struct WeightTrendTests {
         try expectClose(result.weekBefore, -1.5)
     }
 
-    @Test("The month delta compares this week against the week 23–29 days back")
+    @Test("The month delta compares this week against the week 30–36 days back")
     func lastMonth() throws {
         let context = try makeInMemoryContext()
         var entries = Fixture.weights(days: 0...6, kilograms: 80, in: context)
-        entries += Fixture.weights(days: 23...29, kilograms: 84, in: context)
+        entries += Fixture.weights(days: 30...36, kilograms: 84, in: context)
 
         let result = trend(entries)
 

@@ -193,7 +193,9 @@ struct WeightView: View {
 
     private var seriesStartLabel: String {
         guard let start = trend.seriesStart else { return "NO HISTORY YET" }
-        return "\(String(format: "%.1f", start)) · \(Self.sparklineDays) DAYS AGO"
+        // The series starts with the history, so a young one is shorter than the
+        // window and its first point is that many days back, not 90.
+        return "\(String(format: "%.1f", start)) · \(trend.series.count - 1) DAYS AGO"
     }
 
     private var countLabel: String {
