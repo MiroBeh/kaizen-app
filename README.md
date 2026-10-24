@@ -68,6 +68,21 @@ glossary is [`CONTEXT.md`](CONTEXT.md).
 The design system lives in `Kaizen/Design/` and owns every colour and tracking
 value; no screen hard-codes either.
 
+### The brand
+
+The app icon is a **weight plate** — one white ring and one white hub on
+`#0A0A0B` — and the App Store name is **Kaizen — Gym Logbook**. The pitch is
+that the thing being replaced is a notebook, not a coach. The brand takes no
+colour the app does not already have: `AccentColor` is pure white, which is
+`HUD.accent`.
+
+It was chosen from three directions and nine icons, drawn in
+`design/branding.html` on the `prototype/branding` branch. The decision, the
+store copy, and the name check behind it are
+[ADR 0004](docs/adr/0004-the-brand-is-a-plate-and-a-logbook.md) — including the
+part worth knowing before launch day, which is that a near-identical
+*Kaizen: Workout App* already exists with the same local-only pitch.
+
 ## Out of Scope
 - **The Apple Health import.** Removed with the permission flow, the
   entitlement and the de-duplication key it needed. A number the user did not
@@ -157,10 +172,11 @@ Kaizen/
   Services/     WeightTrend, TrainingHistory, SessionLifecycle
   Features/     Weight, Train
   Resources/    exercise-catalog.json — the bundled seed catalog
+  Assets.xcassets/  AppIcon (the plate, 1024) and AccentColor (white)
   Support/      ModelStore, sample data, exercise catalog seeder, launch options
 KaizenTests/    Trend maths, store safety, weigh-ins, seeding, set input,
                 the training model, its history and the session lifecycle
-design/         the three redesign mockups, and the design that preceded them
+design/         current.html — the design the app renders
 scripts/        doctor, sim, test, device (install / backup / restore / logs)
 docs/           WORKFLOW.md, the workout-tracker spec, adr/
 Makefile        shorthand for the scripts — `make` lists the targets

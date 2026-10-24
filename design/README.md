@@ -22,6 +22,20 @@ and both were deleted; they are in this folder's history and in
 [PR #27](https://github.com/MiroBeh/kaizen-app/pull/27) if the argument is ever
 worth reopening.
 
+## The brand is not in here
+
+The icon and the App Store copy were drawn the same way, in a `branding.html`
+that is **not on `main`** — three directions and nine icons, on the
+[`prototype/branding`](https://github.com/MiroBeh/kaizen-app/tree/prototype/branding)
+branch. *Iron* won: a weight plate, and the name **Kaizen — Gym Logbook**. What
+landed here instead is the icon itself, in
+`Kaizen/Assets.xcassets/AppIcon.appiconset/`, and the argument in
+[ADR 0004](../docs/adr/0004-the-brand-is-a-plate-and-a-logbook.md).
+
+The brand holds to this file's rules rather than bending them: `AccentColor` is
+pure white because `HUD.accent` is, and the one direction that wanted a brand
+colour of its own lost partly for wanting it.
+
 ## The four screens
 
 | | Screen | What it has to get right |
