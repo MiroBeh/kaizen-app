@@ -183,4 +183,115 @@ struct TrainingHistoryTests {
         ])
         #expect(journal[0].day(in: Fixture.calendar) == journal[1].day(in: Fixture.calendar))
     }
+
+    // MARK: - Used before
+
+    @Test("Used before is every exercise trained, most recent first")
+    func recentsAreRankedByRecency() throws {
+        let context = try makeInMemoryContext()
+        let bench = Fixture.exercise(in: context)
+        let squat = Fixture.exercise("Back Squat", group: .legs, catalogID: "back-squat", in: context)
+        let curl = Fixture.exercise("Barbell Curl", group: .arms, catalogID: "barbell-curl", in: context)
+        _ = Fixture.session(daysAgo: 20, performed: [(curl, [(10, 30)])], in: context)
+        _ = Fixture.session(daysAgo: 8, performed: [(squat, [(5, 110)])], in: context)
+        _ = Fixture.session(daysAgo: 2, performed: [(bench, [(8, 80)])], in: context)
+        try context.save()
+
+        let recents = TrainingHistory(context: context).recentlyTrained()
+
+        #expect(recents.map(\.exercise.name) == ["Barbell Bench Press", "Back Squat", "Barbell Curl"])
+        #expect(recents[0].date == Fixture.date(daysAgo: 2, hour: 18, minute: 0))
+    }
+
+    @Test("An exercise trained again moves up, and appears once")
+    func recentsHoldTheLatestDateOnly() throws {
+        let context = try makeInMemoryContext()
+        let bench = Fixture.exercise(in: context)
+        let squat = Fixture.exercise("Back Squat", group: .legs, catalogID: "back-squat", in: context)
+        _ = Fixture.session(daysAgo: 14, performed: [(bench, [(8, 75)])], in: context)
+        _ = Fixture.session(daysAgo: 6, performed: [(squat, [(5, 110)])], in: context)
+        _ = Fixture.session(daysAgo: 1, performed: [(bench, [(8, 80)])], in: context)
+        try context.save()
+
+        let recents = TrainingHistory(context: context).recentlyTrained()
+
+        #expect(recents.map(\.exercise.name) == ["Barbell Bench Press", "Back Squat"])
+        #expect(recents[0].date == Fixture.date(daysAgo: 1, hour: 18, minute: 0))
+    }
+
+    @Test("An exercise performed twice in one Session is one row")
+    func recentsCountANodeTwiceAsOnce() throws {
+        let context = try makeInMemoryContext()
+        let bench = Fixture.exercise(in: context)
+        // Bench at the start and a back-off set at the end.
+        _ = Fixture.session(daysAgo: 3, performed: [(bench, [(8, 80)]), (bench, [(12, 60)])], in: context)
+        try context.save()
+
+        let recents = TrainingHistory(context: context).recentlyTrained()
+
+        #expect(recents.count == 1)
+        #expect(recents[0].date == Fixture.date(daysAgo: 3, hour: 18, minute: 0))
+    }
+
+    @Test("The Session in progress has not been trained yet")
+    func recentsExcludeTheSessionInProgress() throws {
+        let context = try makeInMemoryContext()
+        let bench = Fixture.exercise(in: context)
+        let squat = Fixture.exercise("Back Squat", group: .legs, catalogID: "back-squat", in: context)
+        _ = Fixture.session(daysAgo: 4, performed: [(bench, [(8, 80)])], in: context)
+        // Today's Session is under way — squat is not history until it finishes.
+        _ = Fixture.session(daysAgo: 0, finished: false, performed: [(squat, [(5, 110)])], in: context)
+        try context.save()
+
+        let recents = TrainingHistory(context: context).recentlyTrained()
+
+        #expect(recents.map(\.exercise.name) == ["Barbell Bench Press"])
+    }
+
+    @Test("An exercise reached but never performed is not used before")
+    func recentsIgnoreANodeWithNoSets() throws {
+        let context = try makeInMemoryContext()
+        let bench = Fixture.exercise(in: context)
+        let fly = Fixture.exercise("Cable Fly", catalogID: "cable-fly", in: context)
+        // The fly came up and the Session ended before a set was written.
+        _ = Fixture.session(daysAgo: 3, performed: [(bench, [(8, 80)]), (fly, [])], in: context)
+        try context.save()
+
+        let recents = TrainingHistory(context: context).recentlyTrained()
+
+        #expect(recents.map(\.exercise.name) == ["Barbell Bench Press"])
+    }
+
+    @Test("Everything in one Session ties, and a tie is broken by name")
+    func recentsAreStableWithinASession() throws {
+        let context = try makeInMemoryContext()
+        let bench = Fixture.exercise(in: context)
+        let fly = Fixture.exercise("Cable Fly", catalogID: "cable-fly", in: context)
+        let press = Fixture.exercise("Overhead Press", group: .shoulders, catalogID: "overhead-press", in: context)
+        _ = Fixture.session(
+            daysAgo: 2,
+            performed: [(press, [(8, 45)]), (bench, [(8, 80)]), (fly, [(14, 22.5)])],
+            in: context
+        )
+        try context.save()
+
+        let history = TrainingHistory(context: context)
+
+        // The same order twice, so the block cannot reshuffle itself between two
+        // openings of the same sheet.
+        #expect(history.recentlyTrained().map(\.exercise.name)
+            == ["Barbell Bench Press", "Cable Fly", "Overhead Press"])
+        #expect(history.recentlyTrained().map(\.exercise.name)
+            == history.recentlyTrained().map(\.exercise.name))
+    }
+
+    @Test("Nothing trained is an empty block, not a list of the catalog")
+    func recentsAreEmptyBeforeTheFirstSession() throws {
+        let context = try makeInMemoryContext()
+        _ = Fixture.exercise(in: context)
+        _ = Fixture.exercise("Back Squat", group: .legs, catalogID: "back-squat", in: context)
+        try context.save()
+
+        #expect(TrainingHistory(context: context).recentlyTrained().isEmpty)
+    }
 }

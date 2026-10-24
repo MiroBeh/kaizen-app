@@ -5,11 +5,11 @@ design/
 ├── current.html       the app's design — four screens at 390 × 844
 ├── branding.html      three branding directions and nine app icons
 ├── weight-entry.html  three ways to replace the weigh-in slider — tappable
+├── exercise-picker.html  six ways to pick an exercise, drawn against the one we have
 └── README.md
 ```
 
-Open any of them in a browser. Nothing here is compiled, imported or read by
-the app. `current.html` tracks what is built; the other two are arguments.
+Open any of them in a browser. Nothing here is compiled, imported or read by the app.
 
 ## What `current.html` is for
 
@@ -52,8 +52,8 @@ store name as **Kaizen — Gym Logbook**. That icon is now real, in
 the store copy and the name check — is
 [ADR 0004](../docs/adr/0004-the-brand-is-a-plate-and-a-logbook.md).
 
-**Unlike `current.html`, this file does not track the app**, and it is the only
-thing in here that doesn't. It is a record of a decision, dated by the commit
+**Unlike `current.html`, this file does not track the app.** It is a record of a
+decision, dated by the commit
 that made it: *Instrument* and *Increment* are kept in it as what was weighed
 against C, and the two retired Iron candidates are marked as retired rather
 than removed. Nothing in it will be brought back into line with a later
@@ -62,6 +62,27 @@ redesign — if the branding is reopened, it gets a new file and a new argument.
 The brand holds to this folder's rules rather than bending them: `AccentColor`
 is pure white because `HUD.accent` is, and the one direction that wanted a brand
 colour of its own lost partly for wanting it.
+
+## Picking an exercise
+
+`exercise-picker.html` is the argument behind the picker. The old one was a flat
+scroll of 70 entries in six Muscle Group sections with no search, and building a
+six-exercise Routine meant walking it six times. The file draws six options at
+device size — a search field, a *used before* block, a Muscle Group grid, a
+multi-select tray, equipment and pattern chips, and duplicating a Routine so the
+list never opens — and costs each one honestly.
+
+**B + A + D won and are built**: a `USED BEFORE` block ranked by recency, a
+search field matching on word starts, and a tray that stages several exercises
+and adds them in one go. The tray is the Routine editor only — mid-Session the
+picker still takes one exercise and closes, because that is the screen used with
+a barbell waiting. *Used Before* is in `CONTEXT.md`, with the rule that keeps it
+a reading rather than a recommendation.
+
+Like `branding.html` and unlike `current.html`, **the file does not track the
+app**: C, E and F are kept in it as what the three that shipped were weighed
+against. The picker is not one of the four screens in `current.html`, so nothing
+there had to move.
 
 ## The four screens (`current.html`)
 
