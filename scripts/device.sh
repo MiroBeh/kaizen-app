@@ -10,7 +10,7 @@
 #   scripts/device.sh list
 #
 # Installing over the app already on the phone is an *update*: iOS keeps the
-# app's container, so weigh-ins, check-in photos and plan targets survive. What
+# app's container, so weigh-ins, Routines and logged Sessions survive. What
 # loses data is deleting the app, or signing the next build as a different team.
 # `install` therefore takes a backup first, unless told not to.
 
@@ -127,7 +127,7 @@ do_restore() {
         --remove-existing-content true \
         || fail "Restore failed. The app's own data is untouched unless the copy had already started."
 
-    ok "Restored. Launch the app and check the Stats and Progress tabs."
+    ok "Restored. Launch the app and check the WEIGHT and TRAIN tabs."
 }
 
 # ---------------------------------------------------------------- install

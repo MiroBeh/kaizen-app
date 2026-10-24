@@ -11,7 +11,7 @@ xcuserdata/
 # Build output from the scripts
 *.xcresult
 
-# Device data pulled off the phone — your own weigh-ins and photos
+# Device data pulled off the phone — your own weigh-ins and Sessions
 backups/
 
 # Machine-specific settings (team ID, which phone)

@@ -55,9 +55,6 @@ final class Exercise {
     /// Shown in place of a name when a reference came back nil — which is a data
     /// error rather than a state, so the row renders it instead of vanishing.
     static let missingName = "UNKNOWN EXERCISE"
-
-    /// The name, for a row that has one.
-    var exerciseName: String { name }
 }
 
 /// One of six fixed groups every Exercise belongs to. Calves count as legs.

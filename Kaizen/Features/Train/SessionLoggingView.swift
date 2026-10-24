@@ -132,7 +132,7 @@ struct SessionLoggingView: View {
                 }
             }
             .confirmationDialog("Discard this session?", isPresented: $confirmingDiscard, titleVisibility: .visible) {
-                Button("Discard", role: .destructive) { end { SessionLifecycle.discard(session, in: context) } }
+                Button("Discard", role: .destructive) { end { SessionLifecycle.delete(session, in: context) } }
                 Button("Keep logging", role: .cancel) {}
             } message: {
                 Text("Every set logged in it goes with it. This cannot be undone.")

@@ -39,11 +39,4 @@ enum WeightSource: String {
     case manual
     /// Seeded in the simulator so the screens have something to show.
     case sample
-
-    var label: String {
-        switch self {
-        case .manual: "MANUAL"
-        case .sample: "SAMPLE"
-        }
-    }
 }

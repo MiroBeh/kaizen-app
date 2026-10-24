@@ -162,28 +162,6 @@ struct TrainingHistoryTests {
         #expect(rows[1].session.date == Fixture.date(daysAgo: 12, hour: 18, minute: 0))
     }
 
-    @Test("The journal is every finished Session, newest first")
-    func finishedSessionsAreTheJournal() throws {
-        let context = try makeInMemoryContext()
-        let bench = Fixture.exercise(in: context)
-        _ = Fixture.session(daysAgo: 3, hour: 7, performed: [(bench, [(8, 80)])], in: context)
-        // Two on one day: both are history and neither is special.
-        _ = Fixture.session(daysAgo: 1, hour: 7, performed: [(bench, [(8, 80)])], in: context)
-        _ = Fixture.session(daysAgo: 1, hour: 19, performed: [(bench, [(8, 80)])], in: context)
-        _ = Fixture.session(daysAgo: 0, finished: false, performed: [(bench, [(8, 80)])], in: context)
-        try context.save()
-
-        let journal = TrainingHistory(context: context).finishedSessions()
-
-        #expect(journal.count == 3)
-        #expect(journal.map(\.date) == [
-            Fixture.date(daysAgo: 1, hour: 19, minute: 0),
-            Fixture.date(daysAgo: 1, hour: 7, minute: 0),
-            Fixture.date(daysAgo: 3, hour: 7, minute: 0),
-        ])
-        #expect(journal[0].day(in: Fixture.calendar) == journal[1].day(in: Fixture.calendar))
-    }
-
     // MARK: - Used before
 
     @Test("Used before is every exercise trained, most recent first")

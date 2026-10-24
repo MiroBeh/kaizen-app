@@ -103,7 +103,7 @@ enum SetRepsInput: Equatable {
         if trimmed.isEmpty {
             self = .empty
         } else if trimmed.count <= Self.maximumDigits,
-                  trimmed.allSatisfy(\.isNumber),
+                  trimmed.allSatisfy(Self.isDigit),
                   let value = Int(trimmed),
                   value > 0 {
             self = .reps(value)
@@ -126,7 +126,13 @@ enum SetRepsInput: Equatable {
     /// Keeps what is still typeable and drops the keystroke that is not, so a
     /// field cannot be left holding something this type would reject.
     static func sanitized(_ typed: String) -> String {
-        String(typed.filter(\.isNumber).prefix(maximumDigits))
+        String(typed.filter(isDigit).prefix(maximumDigits))
+    }
+
+    /// ASCII only, as the weight field holds it: `isNumber` alone passes `½` and
+    /// `٣`, which `Int(_:)` cannot read, and the tick would stay blocked.
+    private static func isDigit(_ character: Character) -> Bool {
+        character.isASCII && character.isNumber
     }
 }
 

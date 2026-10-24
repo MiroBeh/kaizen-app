@@ -179,5 +179,6 @@ struct SetDraftTests {
         #expect(SetRepsInput("1000") == .rejected)
         #expect(SetRepsInput("999") == .reps(999))
         #expect(SetRepsInput("eight") == .rejected)
+        #expect(SetRepsInput.sanitized("8½٣") == "8", "a digit Int(_:) cannot read never lands")
     }
 }

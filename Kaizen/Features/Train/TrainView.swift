@@ -97,7 +97,7 @@ struct TrainView: View {
                 titleVisibility: .visible
             ) {
                 Button("Discard", role: .destructive) {
-                    if let resumable { SessionLifecycle.discard(resumable, in: context) }
+                    if let resumable { SessionLifecycle.delete(resumable, in: context) }
                 }
                 Button("Keep it", role: .cancel) {}
             } message: {

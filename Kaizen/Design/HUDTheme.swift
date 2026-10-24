@@ -39,7 +39,6 @@ enum HUD {
     static let panelRadius: CGFloat = 16
     static let controlRadius: CGFloat = 10
     static let screenPadding: CGFloat = 20
-    static let panelSpacing: CGFloat = 16
     /// Minimum hit target, per Apple's HIG.
     static let tapTarget: CGFloat = 44
     static let tabBarHeight: CGFloat = 72
