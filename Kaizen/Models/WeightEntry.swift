@@ -32,6 +32,13 @@ final class WeightEntry {
     }
 }
 
+extension [WeightEntry] {
+    /// Whether any weigh-in falls on the same calendar day as `day`.
+    func hasEntry(on day: Date, calendar: Calendar = .current) -> Bool {
+        contains { calendar.isDate($0.date, inSameDayAs: day) }
+    }
+}
+
 /// Where a weigh-in came from. Two cases, and one of them never reaches a real
 /// device: the distinction exists so the simulator's fabricated history can be
 /// told apart from something a person actually stood on a scale for.

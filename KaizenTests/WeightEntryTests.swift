@@ -109,4 +109,14 @@ struct WeightEntryTests {
         #expect(WeightSource(rawValue: "manual") == .manual)
         #expect(WeightSource(rawValue: "sample") == .sample)
     }
+
+    @Test("A day with a weigh-in counts as logged, whatever the time")
+    func oneWeighInPerDay() throws {
+        let context = try makeInMemoryContext()
+        let entries = Fixture.weights(days: [1], kilograms: 82, in: context)
+
+        #expect(entries.hasEntry(on: Fixture.date(daysAgo: 1, hour: 23), calendar: Fixture.calendar))
+        #expect(!entries.hasEntry(on: Fixture.date(daysAgo: 0), calendar: Fixture.calendar))
+        #expect(!entries.hasEntry(on: Fixture.date(daysAgo: 2), calendar: Fixture.calendar))
+    }
 }
