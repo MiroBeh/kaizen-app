@@ -195,7 +195,8 @@ is easy to revisit.
 - **Units:** kg only. A `lb` toggle would touch every readout, so it is worth
   doing deliberately rather than as a prototype flag.
 - **Weight trend:** 7-day averages, as proposed. `WeightTrend` compares week 0 to
-  week 1, week 1 to week 2, and week 0 to a window 23–30 days back. The
+  week 1, week 1 to week 2, and week 0 to the week 30–36 days back, so
+  the month delta spans 30 days between the windows' centres. The
   sparkline is a centred 7-day rolling mean, with gaps carried forward so the
   line stays continuous. The `WEIGHT` tab says so under the deltas.
 - **Sparkline window:** 90 days on the `WEIGHT` tab, against the three deltas'

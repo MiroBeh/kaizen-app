@@ -85,7 +85,9 @@ struct WeightTrend: Sendable {
         let week0 = average(daysAgo: 0..<7)
         let week1 = average(daysAgo: 7..<14)
         let week2 = average(daysAgo: 14..<21)
-        let monthAgo = average(daysAgo: 23..<30)
+        // 30 days centre to centre: this week's middle is 3 days back, so the
+        // older week's middle has to be 33.
+        let monthAgo = average(daysAgo: 30..<37)
 
         currentAverage = week0
         lastWeek = Self.difference(week0, week1)
