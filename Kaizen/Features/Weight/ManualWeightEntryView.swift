@@ -7,6 +7,7 @@ import SwiftUI
 struct ManualWeightEntryView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Query private var weights: [WeightEntry]
 
     @State private var typed = ""
     @State private var date: Date = .now
@@ -17,6 +18,10 @@ struct ManualWeightEntryView: View {
         guard case .kilograms(let kg) = SetWeightInput(typed), (30...250).contains(kg) else { return nil }
         return kg
     }
+
+    /// One weigh-in per day, so a second one can't double-weight a day in the
+    /// trend's averages. Correcting a day means deleting its row first.
+    private var dayIsLogged: Bool { weights.hasEntry(on: date) }
 
     var body: some View {
         NavigationStack {
@@ -39,11 +44,17 @@ struct ManualWeightEntryView: View {
                                 "Date",
                                 selection: $date,
                                 in: ...Date.now,
-                                displayedComponents: [.date, .hourAndMinute]
+                                displayedComponents: .date
                             )
                             .labelsHidden()
                             .datePickerStyle(.compact)
                             .colorScheme(.dark)
+
+                            if dayIsLogged {
+                                Text("ALREADY LOGGED · DELETE IT TO CHANGE IT")
+                                    .font(.hudLabel(9))
+                                    .foregroundStyle(HUD.dim)
+                            }
                         }
                     }
 
@@ -51,8 +62,8 @@ struct ManualWeightEntryView: View {
 
                     Button("ADD ENTRY") { addEntry() }
                         .buttonStyle(HUDFilledButtonStyle())
-                        .disabled(kilograms == nil)
-                        .opacity(kilograms == nil ? 0.4 : 1)
+                        .disabled(kilograms == nil || dayIsLogged)
+                        .opacity(kilograms == nil || dayIsLogged ? 0.4 : 1)
                 }
                 .padding(HUD.screenPadding)
             }
@@ -76,7 +87,7 @@ struct ManualWeightEntryView: View {
     }
 
     private func addEntry() {
-        guard let kilograms else { return }
+        guard let kilograms, !dayIsLogged else { return }
         context.insert(
             WeightEntry(
                 date: date,
