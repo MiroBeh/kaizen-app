@@ -77,7 +77,7 @@ colour the app does not already have: `AccentColor` is pure white, which is
 `HUD.accent`.
 
 It was chosen from three directions and nine icons, drawn in
-`design/branding.html` on the `prototype/branding` branch. The decision, the
+[`design/branding.html`](design/branding.html). The decision, the
 store copy, and the name check behind it are
 [ADR 0004](docs/adr/0004-the-brand-is-a-plate-and-a-logbook.md) — including the
 part worth knowing before launch day, which is that a near-identical
@@ -176,7 +176,8 @@ Kaizen/
   Support/      ModelStore, sample data, exercise catalog seeder, launch options
 KaizenTests/    Trend maths, store safety, weigh-ins, seeding, set input,
                 the training model, its history and the session lifecycle
-design/         current.html — the design the app renders
+design/         current.html — the design the app renders;
+                branding.html — the icon and store copy it was chosen from
 scripts/        doctor, sim, test, device (install / backup / restore / logs)
 docs/           WORKFLOW.md, the workout-tracker spec, adr/
 Makefile        shorthand for the scripts — `make` lists the targets

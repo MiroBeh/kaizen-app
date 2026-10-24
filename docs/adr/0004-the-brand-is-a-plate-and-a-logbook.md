@@ -1,9 +1,8 @@
 # 4. The brand is a plate and a logbook
 
 Status: Accepted, 2026-10-24
-Prototype: three directions and nine icons on
-[`prototype/branding`](https://github.com/MiroBeh/kaizen-app/tree/prototype/branding) —
-`design/branding.html`, opened in a browser
+Prototype: three directions and nine icons —
+[`design/branding.html`](../../design/branding.html), opened in a browser
 Design: [the look the app already holds to](../../design/README.md)
 
 ## Context
@@ -139,10 +138,18 @@ discoverability ever starts to matter more than the word does, the thing to
 reconsider is the name — not the icon, and not the positioning, both of which
 survive a rename intact.
 
-**`design/branding.html` does not land on `main`.** The three directions and
-all nine icons stay on `prototype/branding` as the record of what was weighed,
-the way the losing redesigns stayed on their own branch and in
-[PR #27](https://github.com/MiroBeh/kaizen-app/pull/27).
+**`design/branding.html` lives in `design/`, beside `current.html`.** This
+reverses what this ADR said when it was accepted, which was that the three
+directions would stay on `prototype/branding` as a branch, the way the losing
+redesigns stayed on theirs
+([PR #27](https://github.com/MiroBeh/kaizen-app/pull/27)). The reason for the
+change: a branch is the right home for a mockup that *lost*, and the wrong one
+for the argument behind something the app now ships. The icon is in the bundle;
+the reasoning should be a file away from it, not a branch away.
+
+It comes with the caveat `current.html` does not need — **it does not track the
+app**, and nothing will drag it back into line with a later redesign. See
+[`design/README.md`](../../design/README.md).
 
 ## Rejected
 
