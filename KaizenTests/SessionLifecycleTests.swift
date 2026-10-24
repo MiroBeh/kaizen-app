@@ -232,7 +232,7 @@ struct SessionLifecycleTests {
         let node = SessionLifecycle.add(bench, to: session, in: context)
         SessionLifecycle.log(SetValues(reps: 8, weightKilograms: 80), to: node, in: context)
 
-        SessionLifecycle.discard(session, in: context)
+        SessionLifecycle.delete(session, in: context)
         try context.save()
 
         #expect(try context.fetchCount(FetchDescriptor<Session>()) == 0)

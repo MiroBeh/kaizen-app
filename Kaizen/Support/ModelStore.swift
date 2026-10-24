@@ -3,8 +3,8 @@ import SwiftData
 
 /// Opens the app's SwiftData store, and survives a store it cannot read.
 ///
-/// The store on the phone holds the only copy of the weigh-in history and the
-/// check-in photos: there is no backend and no iCloud sync. So the one thing
+/// The store on the phone holds the only copy of the weigh-ins and the logged
+/// Sessions: there is no backend and no iCloud sync. So the one thing
 /// this must never do is crash on launch, because the only way a user can clear
 /// a crash-on-launch is deleting the app — which takes the data with it.
 ///

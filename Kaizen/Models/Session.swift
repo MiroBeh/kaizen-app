@@ -96,7 +96,7 @@ final class SessionExercise {
 
     /// The name to show for an exercise, including when a bug has left the
     /// reference nil — the row stays visible rather than silently disappearing.
-    var exerciseName: String { exercise?.exerciseName ?? Exercise.missingName }
+    var exerciseName: String { exercise?.name ?? Exercise.missingName }
 }
 
 extension SessionExercise: Positioned {}

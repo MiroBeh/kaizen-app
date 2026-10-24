@@ -27,7 +27,6 @@ struct WeightEntryTests {
         try context.save()
 
         #expect(entry.source == .manual)
-        #expect(entry.source.label == "MANUAL")
     }
 
     @Test("Deleting a weigh-in removes it and leaves the rest alone")

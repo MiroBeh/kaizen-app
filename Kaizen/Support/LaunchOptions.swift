@@ -16,7 +16,7 @@ enum LaunchOptions {
     /// Whether to seed the 120-day demo history into an empty store.
     ///
     /// Off on a real device. The whole point of running this on a phone is to
-    /// see one's *own* weigh-ins and photos, and fabricated entries would sit in
+    /// see one's *own* weigh-ins and Sessions, and fabricated entries would sit in
     /// the same store as the real ones, drag every trend and average with them,
     /// and be indistinguishable a month later. The simulator still seeds, so
     /// design work keeps its content, and `-seedSampleData` asks for it

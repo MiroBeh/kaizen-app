@@ -100,7 +100,7 @@ final class RoutineExercise {
     /// The name to show, including when a bug has left the reference nil — the
     /// row stays visible and says so, rather than disappearing from a Routine
     /// the user built.
-    var exerciseName: String { exercise?.exerciseName ?? Exercise.missingName }
+    var exerciseName: String { exercise?.name ?? Exercise.missingName }
 
     /// `3 SETS`, which is the entire plan for this row.
     var prescriptionSummary: String? {

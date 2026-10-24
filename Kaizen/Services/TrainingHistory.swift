@@ -142,7 +142,11 @@ struct TrainingHistory {
     /// capped — the list is bounded by what the user has ever trained, and how
     /// many of those fit on a screen is the picker's business, not this one's.
     func recentlyTrained() -> [Trained] {
-        let nodes = (try? context.fetch(FetchDescriptor<SessionExercise>())) ?? []
+        var descriptor = FetchDescriptor<SessionExercise>()
+        // Every node reads its Session and its sets below; fetched one fault at
+        // a time, that is two trips per node ever logged.
+        descriptor.relationshipKeyPathsForPrefetching = [\.session, \.sets]
+        let nodes = (try? context.fetch(descriptor)) ?? []
         var latest: [PersistentIdentifier: Trained] = [:]
 
         for node in nodes {
@@ -164,18 +168,6 @@ struct TrainingHistory {
         return latest.values.sorted {
             $0.date == $1.date ? $0.exercise.name < $1.exercise.name : $0.date > $1.date
         }
-    }
-
-    // MARK: - The whole journal
-
-    /// Every finished Session, newest first — the history list, which is not
-    /// per-exercise and so does not go through `performedNodes`.
-    func finishedSessions() -> [Session] {
-        let descriptor = FetchDescriptor<Session>(
-            predicate: #Predicate { $0.isFinished == true },
-            sortBy: [SortDescriptor(\.date, order: .reverse)]
-        )
-        return (try? context.fetch(descriptor)) ?? []
     }
 
     // MARK: - The one fetch

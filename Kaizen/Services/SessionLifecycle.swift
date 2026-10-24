@@ -176,14 +176,9 @@ enum SessionLifecycle {
         _ = prune(session, in: context)
     }
 
-    /// Discards a Session: a hard delete, cascading to its Session Exercises and
-    /// Set Entries. Behind a confirmation, which is the screen's job.
-    static func discard(_ session: Session, in context: ModelContext) {
-        delete(session, in: context)
-    }
-
-    /// Deletes a Session and everything under it. For a finished Session the
-    /// confirmation has to have said this is the only copy.
+    /// Deletes a Session and everything under it — discarding one in progress
+    /// or deleting a finished one. Behind a confirmation, which is the screen's
+    /// job; for a finished Session it has to have said this is the only copy.
     static func delete(_ session: Session, in context: ModelContext) {
         context.delete(session)
         try? context.save()
