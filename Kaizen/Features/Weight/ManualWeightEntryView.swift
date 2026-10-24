@@ -8,8 +8,15 @@ struct ManualWeightEntryView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
 
-    @State private var kilograms: Double = 82.0
+    @State private var typed = ""
     @State private var date: Date = .now
+    @FocusState private var focus: Bool?
+
+    /// 30–250 kg, so a slipped decimal (`8.24`) can't be saved as a weigh-in.
+    private var kilograms: Double? {
+        guard case .kilograms(let kg) = SetWeightInput(typed), (30...250).contains(kg) else { return nil }
+        return kg
+    }
 
     var body: some View {
         NavigationStack {
@@ -21,25 +28,7 @@ struct ManualWeightEntryView: View {
                         VStack(alignment: .leading, spacing: 12) {
                             Text("WEIGHT").hudSectionLabel()
 
-                            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                                Text(String(format: "%.1f", kilograms))
-                                    .hudReadout(44)
-                                    .monospacedDigit()
-                                Text("KG").hudUnit()
-                            }
-
-                            // 0.1 kg steps: finer than a scale's own precision
-                            // isn't worth the tap cost.
-                            Slider(value: $kilograms, in: 30...250, step: 0.1)
-                                .tint(HUD.accent)
-                                .accessibilityLabel("Weight in kilograms")
-
-                            HStack(spacing: 8) {
-                                Button("−0.1") { kilograms = max(30, kilograms - 0.1) }
-                                    .buttonStyle(HUDOutlineButtonStyle())
-                                Button("+0.1") { kilograms = min(250, kilograms + 0.1) }
-                                    .buttonStyle(HUDOutlineButtonStyle())
-                            }
+                            HUDNumberField(kind: .weight, text: $typed, size: 44, focus: $focus, equals: true)
                         }
                     }
 
@@ -62,6 +51,8 @@ struct ManualWeightEntryView: View {
 
                     Button("ADD ENTRY") { addEntry() }
                         .buttonStyle(HUDFilledButtonStyle())
+                        .disabled(kilograms == nil)
+                        .opacity(kilograms == nil ? 0.4 : 1)
                 }
                 .padding(HUD.screenPadding)
             }
@@ -80,21 +71,12 @@ struct ManualWeightEntryView: View {
             .navigationBarTitleDisplayMode(.inline)
         }
         .preferredColorScheme(.dark)
-        .onAppear { seedFromLatestEntry() }
-    }
-
-    /// Start from the most recent weight — the next one is almost always close.
-    private func seedFromLatestEntry() {
-        var descriptor = FetchDescriptor<WeightEntry>(
-            sortBy: [SortDescriptor(\.date, order: .reverse)]
-        )
-        descriptor.fetchLimit = 1
-        if let latest = try? context.fetch(descriptor).first {
-            kilograms = latest.kilograms
-        }
+        // Keyboard up on open: the weigh-in is read off the scale and typed, nothing else.
+        .onAppear { focus = true }
     }
 
     private func addEntry() {
+        guard let kilograms else { return }
         context.insert(
             WeightEntry(
                 date: date,
