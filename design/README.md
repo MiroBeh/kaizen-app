@@ -2,12 +2,14 @@
 
 ```
 design/
-├── current.html     the app's design — four screens at 390 × 844
-├── branding.html    three branding directions and nine app icons
+├── current.html       the app's design — four screens at 390 × 844
+├── branding.html      three branding directions and nine app icons
+├── weight-entry.html  three ways to replace the weigh-in slider — tappable
 └── README.md
 ```
 
-Open either in a browser. Nothing here is compiled, imported or read by the app.
+Open any of them in a browser. Nothing here is compiled, imported or read by
+the app. `current.html` tracks what is built; the other two are arguments.
 
 ## What `current.html` is for
 
@@ -21,6 +23,21 @@ light paper *Ledger*, and a *One Screen Deep* with no tab bar at all. Both lost
 and both were deleted; they are in this folder's history and in
 [PR #27](https://github.com/MiroBeh/kaizen-app/pull/27) if the argument is ever
 worth reopening.
+
+## What `weight-entry.html` is for
+
+**It proposes, and it is tappable.** Three replacements for the manual weigh-in
+sheet, drawn against each other and wired up enough to use: *A — Keypad* (own
+the keyboard, four taps), *B — Deltas* (say what changed from yesterday, two
+taps) and *C — Two taps* (the kilo, then the tenth, and the tenth saves). A tap
+counter sits under each phone, because taps-before-coffee is the thing being
+compared.
+
+None of them is a slider. The built sheet's slider asks for 0.1 kg out of a
+30–250 kg track and arrives already holding yesterday's weight, which breaks
+the rule below about numbers in inputs. **Nothing is decided yet** — the file
+carries a recommendation (build C, keep A as its escape hatch) and the case
+against B, and it stops tracking the app the moment one is built.
 
 ## The brand
 
