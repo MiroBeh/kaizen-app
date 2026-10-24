@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Kaizen — Branding options (PROTOTYPE)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+<!--
+  THROWAWAY PROTOTYPE — not app code. Nothing here is compiled or read by the app.
+
+  Question: the name stays "Kaizen". What should the brand around it be — what
+  goes on the home screen, what the App Store page argues, and whether the
+  brand is allowed a colour the app itself does not have. Three directions,
+  each with three icon candidates, switchable via ?variant=A|B|C and the
+  floating bottom bar, and the page opens on C because C is the one that won.
+  Palette and type from Kaizen/Design/HUDTheme.swift.
+  App Store limits checked live: name 30, subtitle 30, promo 170, keywords 100.
+
+  The phone screenshots stay monochrome in all three directions, on purpose:
+  the accent in direction B is a brand surface only and never enters the app.
+
+  Every icon was rasterised at a true 29 pt and 60 pt before the notes under it
+  were written, so "holds at 29 px" means it was looked at, not assumed.
+-->
+<style>
+  :root{
+    --bg:#0C0C0D; --panel:#161618; --panel-2:#1D1E21; --rail:#111113;
+    --line:#2C2D30; --line-2:#26272A;
+    --dim:#4A4C51; --mid:#909297; --ink:#E6E6E8; --ink-hi:#FFFFFF;
+    --ok:#7FB08A; --warn:#C0705F;
+    --disp:'Space Grotesk','Helvetica Neue',sans-serif;
+    --body:'IBM Plex Sans','Helvetica Neue',sans-serif;
+    --mono:'IBM Plex Mono',ui-monospace,'SF Mono',monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#070708;color:var(--ink);font-family:var(--body);-webkit-font-smoothing:antialiased}
+  header.page{padding:40px 32px 8px;max-width:1240px}
+  .kicker{font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--mid)}
+  header.page h1{margin:12px 0 0;font-family:var(--disp);font-size:30px;font-weight:700;letter-spacing:.03em;color:var(--ink-hi)}
+  header.page .idea{margin:14px 0 0;max-width:72ch;font-size:15px;line-height:1.6;color:#B9BABE}
+  main{padding:24px 32px 160px;max-width:1340px}
+  section{margin-top:44px}
+  h2{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--mid);font-weight:500;margin:0 0 16px;
+     border-top:1px solid var(--line);padding-top:14px}
+  h2 .hint{float:right;color:var(--dim);letter-spacing:.12em;text-transform:none;font-size:11px}
+
+  /* identity */
+  .identity{display:grid;grid-template-columns:auto 1fr;gap:44px;align-items:center}
+  .icon-xl{width:216px;height:216px;border-radius:48px;overflow:hidden;box-shadow:0 30px 60px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.07)}
+  .icon-xl svg,.ic svg{display:block;width:100%;height:100%}
+  .wordmark{font-family:var(--disp);font-size:62px;font-weight:700;letter-spacing:.02em;line-height:1;color:var(--ink-hi)}
+  .tagline{font-size:20px;color:var(--mid);margin:12px 0 0}
+  .why{font-size:15px;line-height:1.65;color:#B9BABE;max-width:64ch;margin:18px 0 0}
+  .alts{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .alts span{font-family:var(--mono);font-size:11px;letter-spacing:.08em;padding:7px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--mid)}
+  .alts span b{color:var(--ink);font-weight:500}
+
+  /* icon candidates */
+  .cands{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .cand{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:14px}
+  .cand.pick{border-color:#50545A;box-shadow:inset 0 0 0 1px rgba(255,255,255,.04)}
+  .cand .big{width:100%;aspect-ratio:1;border-radius:24%;overflow:hidden;box-shadow:0 10px 24px rgba(0,0,0,.45)}
+  .cand .nm{display:flex;align-items:baseline;gap:10px}
+  .cand .nm b{font-family:var(--disp);font-size:17px;font-weight:500;color:var(--ink-hi);letter-spacing:.02em}
+  .cand .role{font-family:var(--mono);font-size:9px;letter-spacing:.18em;padding:3px 7px;border-radius:5px;border:1px solid var(--line);color:var(--mid)}
+  .cand .role.pick{color:#0C0C0D;background:var(--ink-hi);border-color:var(--ink-hi)}
+  .cand p{margin:0;font-size:13px;line-height:1.6;color:var(--mid)}
+  .cand p .flag{color:var(--warn)}
+  .sizes{display:flex;align-items:flex-end;gap:14px;border-top:1px solid var(--line-2);padding-top:14px;margin-top:auto}
+  .sizes .lbl{font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--dim)}
+  .sizes figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:6px}
+
+  /* home-screen contexts */
+  .contexts{display:flex;gap:24px;flex-wrap:wrap}
+  .ctx{border-radius:26px;padding:24px;display:flex;gap:22px;align-items:flex-end}
+  .ctx.dark{background:linear-gradient(160deg,#2a2d33,#111214)}
+  .ctx.light{background:linear-gradient(160deg,#e2e5e9,#bcc1c8)}
+  .app{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px}
+  .ctx.dark .app{color:#fff}.ctx.light .app{color:#1b1d22}
+  .ic{border-radius:22.5%;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+  .ghost-ic{border-radius:22.5%;opacity:.3}
+
+  /* store listing */
+  .store{display:grid;grid-template-columns:430px 1fr;gap:40px;align-items:start}
+  .listing{background:#fff;color:#1b1d22;border-radius:28px;padding:22px;box-shadow:0 30px 60px rgba(0,0,0,.5)}
+  .listing .top{display:flex;gap:16px;align-items:center}
+  .listing .ic{width:96px;height:96px;flex:0 0 auto}
+  .listing .nm{font-size:19px;font-weight:600;letter-spacing:-.01em}
+  .listing .st{font-size:14px;color:#6e6e73;margin-top:2px}
+  .listing .get{margin-top:10px;display:inline-block;background:#0a7aff;color:#fff;font-weight:600;font-size:14px;padding:5px 20px;border-radius:999px}
+  .listing .meta{display:flex;justify-content:space-between;border-top:1px solid #e5e5ea;border-bottom:1px solid #e5e5ea;margin:18px 0 0;padding:10px 0;font-size:11px;color:#8e8e93;text-align:center}
+  .listing .meta b{display:block;font-size:15px;color:#3a3a3c;margin-top:2px}
+  .shots{display:flex;gap:8px;margin-top:16px;overflow:hidden}
+  .shot{flex:0 0 122px;height:252px;border-radius:14px;padding:12px 10px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+  .shot .cap{font-size:13px;font-weight:700;line-height:1.2;letter-spacing:-.01em}
+
+  /* mini phone screens inside screenshots */
+  .mini{flex:1;border-radius:11px;background:var(--bg);border:1px solid var(--line);padding:9px;display:flex;flex-direction:column;gap:7px;min-height:0;overflow:hidden}
+  .mini .eb{font-family:var(--mono);font-size:6px;letter-spacing:.2em;color:var(--dim)}
+  .mini .rd{font-family:var(--disp);font-weight:700;color:#fff;line-height:1;letter-spacing:.02em}
+  .mini .un{font-family:var(--mono);font-size:6px;letter-spacing:.14em;color:var(--mid)}
+  .mini .mrow{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line-2);padding:4px 0;font-family:var(--mono);font-size:7px;color:var(--mid)}
+  .mini .mrow b{color:var(--ink);font-weight:500}
+  .mini .mpanel{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:7px;display:flex;flex-direction:column;gap:5px}
+  .mini .set{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:7px;color:var(--mid)}
+  .mini .set i{width:9px;height:9px;border-radius:2px;border:1px solid var(--line);display:inline-block;flex:0 0 auto}
+  .mini .set.done i{background:#fff;border-color:#fff}
+  .mini .set.done{color:var(--ink)}
+  .mini .set.open i{border-color:#fff}
+  .mini .fld{flex:1;height:9px;border-bottom:1px solid var(--line)}
+
+  /* metadata + plan */
+  .fields{display:grid;gap:12px}
+  .field{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 18px}
+  .field .lbl{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+  .field .lbl .n.ok{color:var(--ok)}.field .lbl .n.over{color:var(--warn)}
+  .field .val{font-size:15px;line-height:1.55;margin-top:6px}
+  .field.kw .val{font-family:var(--mono);font-size:13px;color:var(--mid);word-break:break-word}
+  .plan{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .plan .field .val{color:#B9BABE;font-size:14px}
+  .cost{border-color:rgba(192,112,95,.45)}
+  .verdict{border-color:#6A6F76;background:var(--panel-2);margin-bottom:8px}
+  .verdict .val{font-size:14px;color:#B9BABE}.verdict .val b{color:var(--ink-hi);font-weight:600}
+  .cost .val{color:#B9BABE;font-size:14px}
+
+  /* switcher */
+  #switcher{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);z-index:999;
+    display:flex;align-items:center;gap:4px;padding:7px;border-radius:999px;
+    background:#F2F2F4;color:#15161A;box-shadow:0 12px 40px rgba(0,0,0,.6);font-family:var(--body)}
+  #switcher button{width:40px;height:40px;border:0;border-radius:999px;background:transparent;font-size:17px;
+    color:#15161A;cursor:pointer;display:grid;place-items:center}
+  #switcher button:hover{background:rgba(0,0,0,.08)}
+  #switcher .lab{padding:0 16px;font-size:14px;font-weight:600;white-space:nowrap}
+  #switcher .lab em{font-family:var(--mono);font-style:normal;opacity:.5;margin-right:8px}
+  #switcher .keys{padding:0 14px 0 4px;font-size:11px;color:rgba(0,0,0,.4);white-space:nowrap}
+
+  @media (max-width:1000px){
+    header.page,main{padding-left:16px;padding-right:16px}
+    .identity,.store,.plan,.cands{grid-template-columns:1fr}
+    .icon-xl{width:150px;height:150px;border-radius:34px}
+    .wordmark{font-size:42px}
+    .listing{max-width:430px}
+    #switcher .keys{display:none}
+  }
+</style>
+</head>
+<body>
+<header class="page">
+  <div class="kicker">Prototype · Branding · <span id="v-key"></span></div>
+  <h1 id="v-name"></h1>
+  <p class="idea" id="v-idea"></p>
+</header>
+<main id="stage"></main>
+
+<div id="switcher">
+  <button id="prev" aria-label="Previous option">←</button>
+  <span class="lab" id="lab"></span>
+  <button id="next" aria-label="Next option">→</button>
+  <span class="keys">← → keys</span>
+</div>
+
+<script>
+/* ── icon candidates (1024 grid, square — iOS applies the mask) ─────────── */
+const JP = "'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif";
+
+const DIRECTIONS = [
+{
+  key:'A', name:'Instrument', color:'#FFFFFF',
+  tagline:'What you weigh. What you lifted.',
+  idea:'The brand is the app with nothing added to it. Monochrome the whole way out to the App Store page: the icon is the HUD, the screenshots are the real screens, and the copy states what gets recorded and then stops. It sells on refusal — no coach, no streaks, no notifications, no account, no subscription — which is the one claim most of this shelf cannot make. It is also the quietest option on a home screen, where a near-black icon with a thin white mark is the easiest of the three to lose among sixty others.',
+  why:'Nothing had to be invented: every candidate is drawn from HUDTheme — the #0C0C0D canvas, the #4A4C51 dim tone, the corner brackets, white reserved for a value. The icon is a frame around a reading, which is what all four screens are.',
+  facts:[['Type','IBM Plex Mono, uppercase, .18em'],['Palette','HUD unchanged — no brand colour'],['Marketing','Screens as shot, no mockup frames']],
+  icons:[
+    { id:'A1', name:'Readout', role:'pick',
+      why:'Corner brackets and one reading: a white value with its dim unit beneath. Four strokes and two bars, so it survives 29 px, and it is literally a crop of the WEIGHT screen.',
+      svg:`<svg viewBox="0 0 1024 1024"><rect width="1024" height="1024" fill="#0C0C0D"/>
+        <g stroke="#2C2D30" stroke-width="2" opacity=".9">${Array.from({length:32},(_,i)=>`<line x1="0" y1="${i*32+16}" x2="1024" y2="${i*32+16}"/>`).join('')}</g>
+        <g stroke="#FFFFFF" stroke-width="34" fill="none" stroke-linecap="square">
+          <path d="M196 338 V196 H338"/><path d="M686 196 H828 V338"/>
+          <path d="M828 686 V828 H686"/><path d="M338 828 H196 V686"/></g>
+        <rect x="372" y="434" width="280" height="62" rx="8" fill="#FFFFFF"/>
+        <rect x="372" y="534" width="152" height="30" rx="8" fill="#4A4C51"/></svg>` },
+    { id:'A2', name:'Scale', role:'alt',
+      why:'A measuring rule with one reading taken: dim graduations and a single white bar across them. The most instrument-like and least gym-like of the three. <span class="flag">Weakest at 29 px</span> — rendered at true size the graduations blur into one grey smear and only the white bar survives.',
+      svg:`<svg viewBox="0 0 1024 1024"><rect width="1024" height="1024" fill="#0C0C0D"/>
+        <g fill="#4A4C51">${[0,1,2,3,4,5,6,7].map(i=>`<rect x="364" y="${232+i*74}" width="${i%2?104:172}" height="22" rx="6"/>`).join('')}</g>
+        <rect x="300" y="528" width="424" height="34" rx="8" fill="#FFFFFF"/></svg>` },
+    { id:'A3', name:'Kai', role:'alt',
+      why:'改 — the first of the two characters the name is written with. Confident and unmistakable, but a fragment to anyone who reads it, and decoration to everyone else. <span class="flag">A real icon needs it as outlines, not live type.</span>',
+      svg:`<svg viewBox="0 0 1024 1024"><rect width="1024" height="1024" fill="#0C0C0D"/>
+        <text x="512" y="726" font-size="560" fill="#FFFFFF" text-anchor="middle"
+          font-family=${JSON.stringify(JP)} font-weight="600">改</text></svg>` },
+  ],
+  store:{ name:'Kaizen — Lift & Weight Log', subtitle:'Two numbers. Nothing else.', category:'Health & Fitness',
+    promo:'Your body weight and the sets you lifted, written down by you. No coach, no streaks, no notifications, no account. It records what happened and never says what to do.',
+    keywords:'workout log,lifting,barbell,weight,body weight,gym,sets,reps,logbook,offline,no ads',
+    shots:[['#0C0C0D','#FFFFFF','Your weight, and every weigh-in behind it.','weight'],
+           ['#FFFFFF','#0C0C0D','Tick the set. That writes it.','log'],
+           ['#0C0C0D','#FFFFFF','A journal of days. Nothing added up.','history']] },
+  plan:[['Who it is for','Someone who already knows what they are doing in the gym and wants a record, not a program. They have tried an app that nagged them and deleted it.'],
+        ['Lead message','"It records. It does not advise." The first screenshot is a real screen at real density, because the density is the product.'],
+        ['Launch angle','Nothing to launch — this one grows on being recommended in a thread by name. Low ceiling, and the only direction that needs no story told about it.']],
+  cost:'The icon is the weak point, not the positioning: #0C0C0D sits flat against a dark home screen and vanishes on a dark Spotlight row, and it gives the user nothing to point at. A1 itself holds its shape down to a true 29 pt; the risk is not legibility but presence — put it on a dark wallpaper next to four other dark icons and it is the one the eye skips. If that is how it lands on your own phone, the field has to lift to #1D1E21 or the brackets have to get heavier, and that is a concession this direction can absorb.' },
+
+{
+  key:'B', name:'Increment', color:'#D4502C',
+  tagline:'One more than last time.',
+  idea:'The only direction that trades on what the name means: one small improvement, repeated, forever. It makes the app\'s smallness the argument rather than an apology — two features is what continuous improvement actually needs. A chalk-white icon on a dark home screen is the one option here that cannot be missed, and the tally marks are both the word and the gesture the app is built around. Its cost is the promise: the tagline implies progression, and the app computes none.',
+  why:'Chalk and ink rather than HUD black, so the icon reads as marks made on a wall and not as another dark utility. One signal colour (#D4502C) marks the most recent increment — and that colour exists on the icon and the store page only. It never enters the app, where no hue is allowed to carry meaning.',
+  facts:[['Type','IBM Plex Sans for the brand, mono inside the app'],['Palette','Chalk #EDE7DA, ink #17181B, signal #D4502C'],['Rule','The accent never ships inside the app']],
+  icons:[
+    { id:'B1', name:'Tally', role:'pick',
+      why:'Four uprights and the fifth struck across them, the last mark in signal. It is the word (increments accumulating) and the interaction (ticking a set) in one shape, and a tally is legible at any size because everyone already knows it.',
+      svg:`<svg viewBox="0 0 1024 1024"><rect width="1024" height="1024" fill="#EDE7DA"/>
+        <g fill="#17181B">${[0,1,2,3].map(i=>`<rect x="${318+i*112}" y="300" width="54" height="440" rx="16"/>`).join('')}</g>
+        <path d="M286 752 L740 296" stroke="#D4502C" stroke-width="56" stroke-linecap="round"/></svg>` },
+    { id:'B2', name:'Step', role:'alt',
+      why:'A stepped line, each tread the same size as the last, the final riser in signal. Cleanest of the three at 29 px. <span class="flag">Also the candidate most likely to be read as a progress chart</span> — and the app draws no such line.',
+      svg:`<svg viewBox="0 0 1024 1024"><rect width="1024" height="1024" fill="#EDE7DA"/>
+        <path d="M212 764 H392 V624 H572 V484 H752 V344" fill="none" stroke="#17181B" stroke-width="60" stroke-linejoin="miter" stroke-linecap="square"/>
+        <path d="M752 484 V344" fill="none" stroke="#D4502C" stroke-width="60" stroke-linecap="square"/></svg>` },
+    { id:'B3', name:'Four', role:'alt',
+      why:'Four squares, three in ink and the fourth in signal — the set you have just written. Quietest of the three and the most abstract; it needs the wordmark beside it to mean anything.',
+      svg:`<svg viewBox="0 0 1024 1024"><rect width="1024" height="1024" fill="#EDE7DA"/>
+        <g fill="#17181B"><rect x="184" y="184" width="300" height="300" rx="44"/>
+        <rect x="540" y="184" width="300" height="300" rx="44"/><rect x="184" y="540" width="300" height="300" rx="44"/></g>
+        <rect x="540" y="540" width="300" height="300" rx="44" fill="#D4502C"/></svg>` },
+  ],
+  store:{ name:'Kaizen — Lifting Log', subtitle:'One more than last time', category:'Health & Fitness',
+    promo:'Kaizen means one small improvement, again. Log the sets you did and what you weigh — the app keeps the record and leaves the improving to you. No plans, no scores.',
+    keywords:'lifting log,workout,gym,barbell,sets,reps,body weight,progress,journal,habit,simple',
+    shots:[['#EDE7DA','#17181B','Last time is right there.','log'],
+           ['#17181B','#EDE7DA','Your weight, read off seven days.','weight'],
+           ['#D4502C','#FFFFFF','Every day you showed up.','history']] },
+  plan:[['Who it is for','Someone starting their third attempt at training consistently. They are not short of plans; they are short of a record that does not make them feel behind.'],
+        ['Lead message','The name, explained in four words. "One more than last time" is the user\'s own intention — it has to read as theirs, never as advice the app is giving.'],
+        ['Launch angle','The strongest of the three on a store page and in a screenshot, because the icon and the idea can be taken in at a glance. Also the only one that could carry a landing page.']],
+  cost:'This direction promises progression and the app refuses to compute any: nothing totals a session, nothing scores a week, and nothing anywhere says you fell short (ADR 0002, ADR 0003). So the first screenshot may not be a rising line — there isn\'t one — and the copy has to keep the improving on the user\'s side of the sentence. Candidate B2 is the trap: a staircase reads as a chart. B1 does not, which is most of why it is the pick.' },
+
+{
+  key:'C', name:'Iron', color:'#E6E6E8',
+  tagline:'A logbook, not a coach.',
+  verdict:'Chosen 23 October 2026, with the icon settled as <b>C1 Plate</b> and the store name widened from <b>Barbell Logbook</b> to <b>Gym Logbook</b> — a logbook covering only the bar argues away the WEIGHT tab, which is half of what the app records. A and B are kept below as the record of what was weighed against it, not as live options. Nothing is committed until the name check at the foot of this page has actually been run.',
+  idea:'Sells against the shelf rather than on the word. Everything competing for this download is a program — a plan telling you what to lift, a subscription behind it, a graph scoring you afterwards. This direction puts a weight plate on the home screen and says plainly that the thing being replaced is a notebook, because that is what people actually keep in their gym bag. Heaviest and most physical of the three, and the only one that will be recognised as a gym app with the phone at arm\'s length. The name says gym rather than barbell on purpose: a logbook covering only the bar would be arguing away the WEIGHT tab, which is half of what the app records.',
+  why:'Objects, not abstractions. Pure white on near-black at full contrast, no greys doing work, because the icon has to survive being glanced at in bad gym light. A plate is the one object that reads as <i>gym</i> to everybody while belonging to no particular lift, which is why it survived the brief widening from barbell to gym and the two alternates below did not. The risk is the obvious one: a plate is also the most-used mark in the category.',
+  facts:[['Type','Space Grotesk, tight, heavy'],['Palette','#0A0A0B and pure white, nothing between'],['Marketing','The object first, the screen second']],
+  icons:[
+    { id:'C1', name:'Plate', role:'pick',
+      why:'A bumper plate head-on: one white ring, one white hub. Unmistakable at 29 px and in a 1-bit icon, and it is the one shape nobody needs the wordmark to decode. Generic by construction — the ring thickness and the hub size are the only places to be distinctive.',
+      svg:`<svg viewBox="0 0 1024 1024"><rect width="1024" height="1024" fill="#0A0A0B"/>
+        <circle cx="512" cy="512" r="332" fill="none" stroke="#FFFFFF" stroke-width="118"/>
+        <circle cx="512" cy="512" r="104" fill="#FFFFFF"/></svg>` },
+    { id:'C2', name:'Knurl', role:'alt',
+      why:'The cross-hatch off the middle of a bar, banded between two smooth collars. The most distinctive and most tactile candidate — nobody else owns this mark. Rendered at a true 29 pt the coarse pitch holds as a lattice rather than collapsing into moiré, which is what the heavy strokes are for — <span class="flag">still worth confirming on a real display</span>. <span class="flag">Off-brief since the name widened to Gym Logbook</span>: knurling is a barbell and nothing else.',
+      svg:`<svg viewBox="0 0 1024 1024"><defs><clipPath id="kb"><rect x="0" y="300" width="1024" height="424"/></clipPath></defs>
+        <rect width="1024" height="1024" fill="#0A0A0B"/>
+        <g clip-path="url(#kb)" stroke="#FFFFFF" stroke-width="34">
+          ${Array.from({length:16},(_,i)=>`<line x1="${-480+i*132}" y1="200" x2="${120+i*132}" y2="820"/>`).join('')}
+          ${Array.from({length:16},(_,i)=>`<line x1="${-480+i*132}" y1="820" x2="${120+i*132}" y2="200"/>`).join('')}</g>
+        <g fill="#FFFFFF"><rect x="104" y="300" width="56" height="424"/><rect x="864" y="300" width="56" height="424"/></g></svg>` },
+    { id:'C3', name:'Loaded', role:'alt',
+      why:'A loaded bar, cropped hard so the sleeves run off both edges — the crop is what keeps it off the pile of centred dumbbell icons. Reads at small sizes, and is the most literal of everything here. <span class="flag">Off-brief for the same reason as C2</span> — it names one piece of equipment, and the logbook now covers the room.',
+      svg:`<svg viewBox="0 0 1024 1024"><rect width="1024" height="1024" fill="#0A0A0B"/>
+        <g fill="#FFFFFF"><rect x="0" y="470" width="1024" height="84" rx="10"/>
+        <rect x="156" y="250" width="86" height="524" rx="18"/><rect x="782" y="250" width="86" height="524" rx="18"/>
+        <rect x="290" y="372" width="44" height="280" rx="12"/><rect x="690" y="372" width="44" height="280" rx="12"/></g></svg>` },
+  ],
+  store:{ name:'Kaizen — Gym Logbook', subtitle:'Write the set. Nothing else.', category:'Health & Fitness',
+    promo:'A notebook for the gym, not a program. Routines say how many sets; you type reps and weight. Your weight goes in too. Nothing is added up, nothing says you fell short.',
+    keywords:'gym log,logbook,workout log,lifting,strength,sets,reps,body weight,notebook,offline,barbell',
+    shots:[['#0A0A0B','#FFFFFF','Tick it off, set by set.','log'],
+           ['#FFFFFF','#0A0A0B','Routines prescribe sets. That is all.','routines'],
+           ['#0A0A0B','#FFFFFF','What you weigh, over ninety days.','weight']] },
+  plan:[['Who it is for','Someone who already knows what they are doing in the gym — their own programme, a coach\'s, or a split they have run for years. They need somewhere to write it down, not a second opinion.'],
+        ['Lead message','"It replaces the notebook." Concrete and checkable, and it explains every omission at once: a notebook has no streaks either.'],
+        ['Launch angle','Lifting subreddits and forums, where "no subscription, nothing leaves the phone, no AI" is the whole pitch and a plate needs no explaining.']],
+  cost:'A plate is the most crowded mark in the category — a shelf of them, and the name is the only thing separating this icon from five competitors. Widening to "Gym Logbook" spends the narrowing objection that "Barbell Logbook" raised, and buys a milder one: broader is blander in search, it stands against more listings, and it says less about who the app is for. It also leaves the icon saying barbell while the name says gym — a mismatch worth keeping, because a plate is the universal shorthand for a gym and no shape meaning "gym in general" survives 29 px.' },
+];
+
+/* ── helpers ────────────────────────────────────────────────────────────── */
+const pickOf = d => d.icons.find(i=>i.role==='pick');
+const ic = (svg, size) => `<div class="ic" style="width:${size}px;height:${size}px">${svg}</div>`;
+const ghost = (c, size) => `<div class="ghost-ic" style="width:${size}px;height:${size}px;background:${c}"></div>`;
+
+/* mini screens — always monochrome, whatever the direction's brand colour is */
+const MINI = {
+  weight: `<div class="mini">
+    <div class="eb">7-DAY AVERAGE</div>
+    <div class="rd" style="font-size:30px">82.4<span class="un"> KG</span></div>
+    <div class="mpanel" style="padding:8px 7px">
+      <svg viewBox="0 0 160 34" style="width:100%;height:30px"><polyline points="0,26 18,22 34,25 52,18 70,20 88,13 108,15 126,8 144,10 160,5"
+        fill="none" stroke="#E6E6E8" stroke-width="2"/></svg></div>
+    <div class="mrow"><span>23 OCT</span><b>82.1</b><span>▼ 0.3</span></div>
+    <div class="mrow"><span>21 OCT</span><b>82.4</b><span>▲ 0.2</span></div>
+    <div class="mrow" style="border:0"><span>19 OCT</span><b>82.2</b><span>▼ 0.4</span></div></div>`,
+  log: `<div class="mini">
+    <div class="eb">SESSION · PUSH DAY</div>
+    <div class="mpanel">
+      <div class="set" style="color:#E6E6E8;font-size:8px">BENCH PRESS<span style="margin-left:auto">3 SETS</span></div>
+      <div style="border-left:1px solid #2C2D30;padding-left:6px">
+        <div class="eb">LAST TIME</div><div class="set" style="gap:4px">80×8 · 80×7 · 75×8</div></div>
+      <div class="set done"><i></i>1<span class="fld"></span><b style="color:#fff">80 × 8</b></div>
+      <div class="set done"><i></i>2<span class="fld"></span><b style="color:#fff">80 × 7</b></div>
+      <div class="set open"><i></i>3<span class="fld"></span><span class="fld"></span></div></div>
+    <div class="mpanel" style="opacity:.5"><div class="set" style="font-size:8px">OVERHEAD PRESS<span style="margin-left:auto">3 SETS</span></div></div></div>`,
+  history: `<div class="mini">
+    <div class="eb">HISTORY</div>
+    ${[['MON 20 OCT','PUSH DAY','4 EX'],['SAT 18 OCT','PULL DAY','5 EX'],['THU 16 OCT','LEGS','4 EX'],['TUE 14 OCT','PUSH DAY','4 EX'],['SUN 12 OCT','PULL DAY','5 EX']]
+      .map(([d,n,e])=>`<div class="mrow" style="flex-direction:column;align-items:flex-start;gap:2px"><span>${d}</span><b style="font-size:8px">${n}</b><span style="font-size:6px">${e}</span></div>`).join('')}</div>`,
+  routines: `<div class="mini">
+    <div class="eb">ROUTINES</div>
+    ${[['PUSH DAY','4 EXERCISES'],['PULL DAY','5 EXERCISES'],['LEGS','4 EXERCISES']]
+      .map(([n,m])=>`<div class="mpanel" style="padding:8px 7px"><div class="set" style="color:#fff;font-size:8px">${n}<span style="margin-left:auto;color:#4A4C51">›</span></div><div class="eb">${m}</div></div>`).join('')}
+    <div style="border:1px dashed #2C2D30;border-radius:7px;padding:7px;text-align:center" class="eb">+ NEW ROUTINE</div></div>`,
+};
+const shot = ([bg, ink, cap, screen]) => `<div class="shot" style="background:${bg};color:${ink}"><div class="cap">${cap}</div>${MINI[screen]}</div>`;
+
+const LIMITS = {name:30, subtitle:30, promo:170, keywords:100};
+const field = (label, key, val, cls='') => {
+  const n = [...val].length, max = LIMITS[key];
+  return `<div class="field ${cls}"><div class="lbl"><span>${label}</span>${max?`<span class="n ${n<=max?'ok':'over'}">${n} / ${max}</span>`:''}</div><div class="val">${val}</div></div>`;
+};
+
+/* ── page ───────────────────────────────────────────────────────────────── */
+function page(d){
+  const s = d.store, pick = pickOf(d), others = DIRECTIONS.filter(o=>o!==d);
+  return `
+  ${d.verdict?`<div class="field verdict"><div class="lbl"><span>Decided</span></div><div class="val">${d.verdict}</div></div>`:''}
+  <section class="identity">
+    <div class="icon-xl">${pick.svg}</div>
+    <div><div class="wordmark">Kaizen</div><p class="tagline">${d.tagline}</p>
+      <p class="why">${d.why}</p>
+      <div class="alts">${d.facts.map(([k,v])=>`<span><b>${k}:</b> ${v}</span>`).join('')}</div></div>
+  </section>
+
+  <section><h2>Icon options<span class="hint">three per direction · the pick is the one shown above</span></h2>
+    <div class="cands">${d.icons.map(i=>`
+      <div class="cand ${i.role==='pick'?'pick':''}">
+        <div class="big">${i.svg}</div>
+        <div class="nm"><b>${i.name}</b><span class="role ${i.role==='pick'?'pick':''}">${i.id} · ${i.role==='pick'?'PICK':'ALT'}</span></div>
+        <p>${i.why}</p>
+        <div class="sizes">
+          <figure>${ic(i.svg,60)}<span class="lbl">60 HOME</span></figure>
+          <figure>${ic(i.svg,40)}<span class="lbl">40 SPOT</span></figure>
+          <figure>${ic(i.svg,29)}<span class="lbl">29 SETTINGS</span></figure>
+        </div>
+      </div>`).join('')}</div></section>
+
+  <section><h2>The pick on a home screen<span class="hint">${pick.id} · ${pick.name}</span></h2><div class="contexts">
+    <div class="ctx dark">
+      ${[ghost('#4C6EF0',60),ghost('#8E9196',60)].map(g=>`<div class="app">${g}<span>&nbsp;</span></div>`).join('')}
+      <div class="app">${ic(pick.svg,60)}<span>Kaizen</span></div>
+      <div class="app">${ghost('#5FCF8A',60)}<span>&nbsp;</span></div>
+      <div class="app">${ghost('#E0B341',60)}<span>&nbsp;</span></div></div>
+    <div class="ctx light">
+      <div class="app">${ic(pick.svg,60)}<span>Kaizen</span></div>
+      <div class="app">${ic(pick.svg,40)}<span>Spotlight</span></div>
+      <div class="app">${ic(pick.svg,29)}<span>Settings</span></div></div>
+  </div></section>
+
+  <section class="store">
+    <div><h2>App Store listing</h2><div class="listing">
+      <div class="top">${ic(pick.svg,96)}<div><div class="nm">${s.name}</div><div class="st">${s.subtitle}</div><span class="get">Get</span></div></div>
+      <div class="meta"><div>RATING<b>4+</b></div><div>CATEGORY<b>${s.category}</b></div><div>PRICE<b>Free</b></div><div>SIZE<b>3 MB</b></div></div>
+      <div class="shots">${s.shots.map(shot).join('')}</div>
+    </div></div>
+    <div><h2>Metadata<span class="hint">counts are live</span></h2><div class="fields">
+      ${field('App name','name',s.name)}${field('Subtitle','subtitle',s.subtitle)}
+      ${field('Promotional text','promo',s.promo)}${field('Keywords','keywords',s.keywords,'kw')}
+    </div></div>
+  </section>
+
+  <section><h2>How it gets sold</h2><div class="plan">
+    ${d.plan.map(([l,t])=>`<div class="field"><div class="lbl"><span>${l}</span></div><div class="val">${t}</div></div>`).join('')}</div>
+    <div class="field cost" style="margin-top:16px"><div class="lbl"><span>What it costs</span></div><div class="val">${d.cost}</div></div>
+    <div class="field" style="margin-top:12px"><div class="lbl"><span>Name check — not done</span></div><div class="val" style="font-size:14px;color:#B9BABE">
+      Unverified, and it has to be before anything is filed or submitted. What is known without looking: <b>Kaizen</b> is a dictionary word in common use as a product name — habit trackers, project-management tools and consultancies all use it — so <b>"Kaizen" alone is almost certainly unavailable as an App Store name</b>, which is why all three directions carry a qualifier. That same genericness cuts both ways: weak as a trademark to own, hard for anyone to stop you using descriptively. Worth doing: search the App Store for "Kaizen" in Health &amp; Fitness, then USPTO, EUIPO and UKIPO classes 9 and 42.</div></div>
+  </section>
+
+  <section><h2>All nine, side by side<span class="hint">this direction first</span></h2><div class="contexts"><div class="ctx dark" style="flex-wrap:wrap">
+    ${[d,...others].flatMap(o=>o.icons.map(i=>`<div class="app">${ic(i.svg, o===d?72:56)}<span>${i.id} · ${i.name}</span></div>`)).join('')}
+  </div></div></section>`;
+}
+
+/* ── switcher ───────────────────────────────────────────────────────────── */
+const keys = DIRECTIONS.map(d=>d.key);
+const current = () => {
+  const k = (new URLSearchParams(location.search).get('variant')||'C').toUpperCase();
+  return keys.includes(k) ? k : 'C';
+};
+function render(){
+  const d = DIRECTIONS.find(x=>x.key===current());
+  document.getElementById('v-key').textContent = `?variant=${d.key}`;
+  document.getElementById('v-name').textContent = `${d.key} — ${d.name}`;
+  document.getElementById('v-idea').textContent = d.idea;
+  document.getElementById('lab').innerHTML = `<em>${d.key}</em>${d.name}`;
+  document.getElementById('stage').innerHTML = page(d);
+  document.title = `Kaizen — Branding option ${d.key}: ${d.name} (PROTOTYPE)`;
+}
+function go(step){
+  const i = keys.indexOf(current());
+  const k = keys[(i+step+keys.length)%keys.length];
+  const u = new URL(location.href); u.searchParams.set('variant',k);
+  history.replaceState(null,'',u); render(); scrollTo({top:0});
+}
+document.getElementById('prev').onclick = ()=>go(-1);
+document.getElementById('next').onclick = ()=>go(1);
+addEventListener('keydown', e=>{
+  const t = e.target;
+  if(t && (t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable)) return;
+  if(e.key==='ArrowLeft') go(-1);
+  if(e.key==='ArrowRight') go(1);
+});
+render();
+</script>
+</body>
+</html>

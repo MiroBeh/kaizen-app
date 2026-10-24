@@ -3,13 +3,13 @@
 ```
 design/
 ├── current.html     the app's design — four screens at 390 × 844
+├── branding.html    three branding directions and nine app icons
 └── README.md
 ```
 
-Open `current.html` in a browser. Nothing here is compiled, imported or read by
-the app.
+Open either in a browser. Nothing here is compiled, imported or read by the app.
 
-## What this file is for
+## What `current.html` is for
 
 **It tracks the built app rather than proposing one.** `current.html` is what
 the SwiftUI in `Kaizen/` renders; when one changes, the other changes with it. A
@@ -22,21 +22,31 @@ and both were deleted; they are in this folder's history and in
 [PR #27](https://github.com/MiroBeh/kaizen-app/pull/27) if the argument is ever
 worth reopening.
 
-## The brand is not in here
+## The brand
 
-The icon and the App Store copy were drawn the same way, in a `branding.html`
-that is **not on `main`** — three directions and nine icons, on the
-[`prototype/branding`](https://github.com/MiroBeh/kaizen-app/tree/prototype/branding)
-branch. *Iron* won: a weight plate, and the name **Kaizen — Gym Logbook**. What
-landed here instead is the icon itself, in
-`Kaizen/Assets.xcassets/AppIcon.appiconset/`, and the argument in
+`branding.html` is the other half: three directions and nine app icons, drawn
+against each other to settle what goes on the home screen and what an App Store
+page would argue, given that the name stays *Kaizen*. Arrow keys or the bar at
+the bottom switch directions; `?variant=A|B|C` is shareable.
+
+**Direction C — *Iron* — won**, with the icon settled as **C1 Plate** and the
+store name as **Kaizen — Gym Logbook**. That icon is now real, in
+`Kaizen/Assets.xcassets/AppIcon.appiconset/`, and the argument behind it — with
+the store copy and the name check — is
 [ADR 0004](../docs/adr/0004-the-brand-is-a-plate-and-a-logbook.md).
 
-The brand holds to this file's rules rather than bending them: `AccentColor` is
-pure white because `HUD.accent` is, and the one direction that wanted a brand
+**Unlike `current.html`, this file does not track the app**, and it is the only
+thing in here that doesn't. It is a record of a decision, dated by the commit
+that made it: *Instrument* and *Increment* are kept in it as what was weighed
+against C, and the two retired Iron candidates are marked as retired rather
+than removed. Nothing in it will be brought back into line with a later
+redesign — if the branding is reopened, it gets a new file and a new argument.
+
+The brand holds to this folder's rules rather than bending them: `AccentColor`
+is pure white because `HUD.accent` is, and the one direction that wanted a brand
 colour of its own lost partly for wanting it.
 
-## The four screens
+## The four screens (`current.html`)
 
 | | Screen | What it has to get right |
 |---|---|---|
