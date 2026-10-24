@@ -1,11 +1,13 @@
 import SwiftUI
 
-/// The two things the logging screen costs a display-only design system: a
-/// numeric field, and a row whose tick writes a record.
+/// What a display-only design system costs once screens start taking input: a
+/// numeric field, a row whose tick writes a record, and — for the picker — a
+/// field holding text that is never stored.
 ///
 /// This system had no inputs at all before the logging screen: every component
 /// in it was a readout, because every screen was. A row that *commits* is the
-/// thing that made the design system grow, and it is the only one.
+/// thing that made it grow, and it is still the only component here that writes
+/// anything.
 
 // MARK: - A plain monospaced numeric field
 
@@ -228,5 +230,102 @@ struct HUDSmallAction: View {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
+    }
+}
+
+// MARK: - A search field
+
+/// The picker's query field, and the only text input in the app.
+///
+/// Every other field here is a number that gets stored. What is typed into this
+/// one filters a list and is then thrown away, so the rule the rest hold to —
+/// nothing is ever placed in a field for you — has nothing to bite on: there is
+/// no value the app could put here on the user's behalf.
+///
+/// Typing is capitalised because the list it filters is, so what you type and
+/// what you are reading are the same shape.
+struct HUDSearchField: View {
+    @Binding var text: String
+    let placeholder: String
+    var focus: FocusState<Bool>.Binding
+
+    private var isFocused: Bool { focus.wrappedValue }
+
+    var body: some View {
+        HStack(spacing: 10) {
+            HUDMagnifier(active: isFocused || !text.isEmpty)
+                .frame(width: 15, height: 15)
+
+            ZStack(alignment: .leading) {
+                if text.isEmpty {
+                    Text(placeholder)
+                        .font(.hudLabel(10))
+                        .tracking(1.4)
+                        .foregroundStyle(HUD.dim)
+                }
+                TextField("", text: $text)
+                    .textFieldStyle(.plain)
+                    .font(.hudDisplay(16))
+                    .foregroundStyle(HUD.accent)
+                    .tint(HUD.accent)
+                    .textInputAutocapitalization(.characters)
+                    .autocorrectionDisabled()
+                    .submitLabel(.done)
+                    .focused(focus)
+            }
+
+            if !text.isEmpty {
+                Button {
+                    text = ""
+                } label: {
+                    Text("✕")
+                        .font(.hudLabel(11))
+                        .foregroundStyle(HUD.secondary)
+                        .frame(width: 34, height: 34)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Clear the search")
+            }
+        }
+        .padding(.horizontal, 12)
+        .frame(height: 48)
+        .hudSurface(
+            fill: HUD.panelRaised,
+            stroke: isFocused ? HUD.accent : HUD.border,
+            brackets: false,
+            radius: HUD.controlRadius
+        )
+        // The whole field is the hit target, the way a number field is.
+        .contentShape(.rect)
+        .onTapGesture { focus.wrappedValue = true }
+        .accessibilityLabel(placeholder)
+    }
+}
+
+/// The one glyph the search field needs, drawn in the same line-art idiom as the
+/// tab bar's rather than pulled from a symbol set the rest of the app does not
+/// use.
+private struct HUDMagnifier: View {
+    var active: Bool
+
+    var body: some View {
+        Canvas { context, size in
+            let unit = size.width / 24
+            let colour: Color = active ? HUD.accent : HUD.secondary
+            let lens = Path(ellipseIn: CGRect(
+                x: 2 * unit, y: 2 * unit, width: 14 * unit, height: 14 * unit
+            ))
+            context.stroke(lens, with: .color(colour), lineWidth: 2 * unit)
+
+            var handle = Path()
+            handle.move(to: CGPoint(x: 15.5 * unit, y: 15.5 * unit))
+            handle.addLine(to: CGPoint(x: 21 * unit, y: 21 * unit))
+            context.stroke(
+                handle,
+                with: .color(colour),
+                style: StrokeStyle(lineWidth: 2 * unit, lineCap: .round)
+            )
+        }
     }
 }

@@ -1,7 +1,8 @@
 import Foundation
 import SwiftData
 
-/// The four reads the training surfaces need, all of them per-`Exercise`.
+/// The reads the training surfaces need — all of them per-`Exercise` except
+/// the last, which is the picker asking what has been trained at all.
 ///
 /// `WeightTrend` is the nearest neighbour but not the shape to copy: it is a
 /// `Sendable` struct handed a pre-fetched array and never touches a
@@ -9,7 +10,7 @@ import SwiftData
 /// service with `WeightTrend`'s *discipline* instead — no view state, no
 /// caching, every figure derived on demand.
 ///
-/// Two rules run through all four:
+/// Two rules run through all of them:
 ///
 /// - **Finished Sessions only.** The Session in progress is excluded, or
 ///   mid-Session "last time" would be the set you just did, and a Personal Best
@@ -18,9 +19,10 @@ import SwiftData
 ///   at the start and a back-off set at the end, so no query may assume one node
 ///   per exercise per Session or treat the first hit as the whole story.
 ///
-/// The fetch is always of `SessionExercise` filtered by `exercise`, never of
-/// `Session` — one predicated fetch rather than a walk over every Session the
-/// user has ever trained.
+/// The fetch is always of `SessionExercise`, never of `Session` — one fetch
+/// rather than a walk over every Session the user has ever trained. Four of the
+/// five predicate it by exercise; `recentlyTrained()` drops the predicate
+/// because its question is about all of them, and keeps the shape.
 @MainActor
 struct TrainingHistory {
     let context: ModelContext
@@ -112,6 +114,56 @@ struct TrainingHistory {
                 return (session, nodes.inPositionOrder)
             }
             .sorted { $0.session.date > $1.session.date }
+    }
+
+    // MARK: - What has actually been trained
+
+    /// One Exercise, and when it was last performed.
+    struct Trained {
+        let exercise: Exercise
+        /// The date of the most recent finished Session it appeared in.
+        let date: Date
+    }
+
+    /// Every Exercise this store has actually trained, most recent first.
+    ///
+    /// What the picker's `USED BEFORE` block reads. The catalog is 70 entries
+    /// and a person's own catalog is about fifteen; those fifteen are what the
+    /// first screenful should be.
+    ///
+    /// **Recency, and never frequency.** How often you have done something is a
+    /// tally, and nothing in this app is added up — ranking by one would turn
+    /// the picker into a scoreboard of your own training. When it last happened
+    /// is a fact a row can state; how many times is a verdict.
+    ///
+    /// The one read here that is not per-exercise, and so the one that cannot go
+    /// through `performedNodes(of:)`: it fetches every Session Exercise once and
+    /// groups, rather than asking the same question seventy times. Nothing is
+    /// capped — the list is bounded by what the user has ever trained, and how
+    /// many of those fit on a screen is the picker's business, not this one's.
+    func recentlyTrained() -> [Trained] {
+        let nodes = (try? context.fetch(FetchDescriptor<SessionExercise>())) ?? []
+        var latest: [PersistentIdentifier: Trained] = [:]
+
+        for node in nodes {
+            guard
+                let session = node.session, session.isFinished, !node.sets.isEmpty,
+                let exercise = node.exercise
+            else { continue }
+
+            // An exercise performed twice in one Session is one entry at that
+            // Session's date — the same rule every other read here holds to.
+            let id = exercise.persistentModelID
+            if let seen = latest[id], seen.date >= session.date { continue }
+            latest[id] = Trained(exercise: exercise, date: session.date)
+        }
+
+        // Everything in one Session shares its date, so a tie is broken by name:
+        // the block has to come back in the same order it went out, or it
+        // reshuffles itself between two openings of the same sheet.
+        return latest.values.sorted {
+            $0.date == $1.date ? $0.exercise.name < $1.exercise.name : $0.date > $1.date
+        }
     }
 
     // MARK: - The whole journal

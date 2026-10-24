@@ -111,6 +111,18 @@ every planned row is written has none at all. Derived from what is written, neve
 stored, so a cold launch lands on the right row.
 _Avoid_: Cursor, active row, current set, focus
 
+**Used Before**:
+Every Exercise this store has actually trained, most recent first — what the
+exercise picker puts above the catalog, because at 70 entries a person's own
+catalog is about fifteen. Read across every finished Session, the way Last Time
+is: whatever Routine it came from, and never the Session in progress. The
+ranking is **recency and never a count** — how often you have done something is
+a tally, and nothing in this app is added up, so a frequency ranking would make
+the picker a scoreboard of your own training. An Exercise performed twice in one
+Session is one entry. It is empty until the first Session is finished, which the
+picker draws rather than hides.
+_Avoid_: Favourites, frequent, most used, popular, recommended, suggested
+
 **Personal Best**:
 The heaviest Set Entry ever recorded against an Exercise, ties broken by reps.
 A readout of what happened, never a suggestion of what to do next — the moment
