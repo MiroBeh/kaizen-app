@@ -59,28 +59,24 @@ struct WeightView: View {
                     .onDelete(perform: delete)
                 }
             } header: {
-                HStack(spacing: 8) {
-                    Text("ENTRIES").hudSectionLabel()
-                    HUDRule()
-                    Text(countLabel).hudSectionLabel()
-                }
-                .padding(.horizontal, HUD.screenPadding)
-                .padding(.bottom, 4)
-                .listRowInsets(EdgeInsets())
-                .listRowBackground(Color.clear)
-                .background(HUD.background)
-            } footer: {
-                Group {
+                // The swipe hint belongs above the rows, not in a footer: it
+                // is the only way to correct a weigh-in, and a footer under a
+                // hundred entries is a hint nobody scrolls far enough to read.
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 8) {
+                        Text("ENTRIES").hudSectionLabel()
+                        HUDRule()
+                        Text(countLabel).hudSectionLabel()
+                    }
+
                     if !weights.isEmpty {
                         Text("SWIPE A ROW TO DELETE IT")
                             .font(.hudLabel(8))
                             .foregroundStyle(HUD.dim)
-                            .padding(.horizontal, HUD.screenPadding)
-                            .padding(.top, 8)
                     }
                 }
-                // A plain List draws a section footer on its own backdrop
-                // rather than the List's, which reads as a pure-black band.
+                .padding(.horizontal, HUD.screenPadding)
+                .padding(.bottom, 6)
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
                 .background(HUD.background)
