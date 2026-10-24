@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kaizen — Picking an Exercise</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0C0C0D; --panel:#161618; --panel-2:#1D1E21; --rail:#111113;
+    --line:#2C2D30; --line-2:#26272A;
+    --dim:#4A4C51; --mid:#909297; --ink:#E6E6E8; --ink-hi:#FFFFFF;
+    --disp:'Space Grotesk','Helvetica Neue',sans-serif;
+    --body:'IBM Plex Sans','Helvetica Neue',sans-serif;
+    --mono:'IBM Plex Mono',ui-monospace,monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#070708;color:var(--ink);font-family:var(--body);padding:40px 16px 100px}
+  .sheet{max-width:1500px;margin:0 auto}
+
+  /* ---- document chrome ---- */
+  .sheet > header{max-width:860px;margin:0 0 34px}
+  .kicker{font-family:var(--mono);font-size:11px;letter-spacing:.24em;color:var(--mid);text-transform:uppercase}
+  h1{font-family:var(--disp);font-size:40px;font-weight:700;letter-spacing:.04em;margin:8px 0 16px;color:var(--ink-hi)}
+  .sheet > header p{font-size:15px;line-height:1.65;color:#B9BABE;margin-bottom:12px}
+  .sheet > header p b{color:var(--ink-hi);font-weight:600}
+  .box{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:18px 20px;margin-top:22px}
+  .box h4{font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--mid);text-transform:uppercase;margin-bottom:12px}
+  .box ul{list-style:none;display:flex;flex-direction:column;gap:9px}
+  .box li{font-size:13.5px;line-height:1.6;color:#B9BABE;padding-left:16px;position:relative}
+  .box li::before{content:'·';position:absolute;left:4px;color:var(--mid)}
+  .box li b{color:var(--ink-hi);font-weight:600}
+  code{font-family:var(--mono);font-size:.9em;color:var(--ink);background:var(--panel-2);padding:1px 5px;border-radius:4px}
+
+  .toc{display:flex;flex-wrap:wrap;gap:8px;max-width:860px;margin:0 0 10px}
+  .toc a{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--mid);text-decoration:none;
+         border:1px solid var(--line);border-radius:999px;padding:8px 12px}
+  .toc a:hover{color:var(--ink-hi);border-color:var(--ink-hi)}
+
+  /* ---- option block ---- */
+  .opt{border-top:1px solid var(--line);padding:40px 0 10px;scroll-margin-top:20px}
+  .opt-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+  .num{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--dim)}
+  .opt h2{font-family:var(--disp);font-size:27px;font-weight:700;letter-spacing:.04em;color:var(--ink-hi)}
+  .lede{font-size:15px;line-height:1.6;color:#B9BABE;max-width:760px;margin-bottom:16px}
+  .tags{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:24px}
+  .tag{border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-family:var(--mono);
+       font-size:9px;letter-spacing:.16em;color:var(--mid);text-transform:uppercase}
+  .tag.hi{border-color:var(--ink-hi);color:var(--ink-hi)}
+  .tag.warn{border-style:dashed}
+
+  .cols{display:grid;grid-template-columns:auto minmax(320px,1fr);gap:36px;align-items:start}
+  .phones{display:flex;gap:18px;flex-wrap:wrap}
+  .shot{display:flex;flex-direction:column;gap:10px}
+  .shot figcaption{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--dim);max-width:390px;text-transform:uppercase}
+
+  .prose h3{font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--mid);text-transform:uppercase;
+            margin:0 0 8px;padding-bottom:6px;border-bottom:1px solid var(--line-2)}
+  .prose section{margin-bottom:22px}
+  .prose p{font-size:14px;line-height:1.7;color:#B9BABE}
+  .prose ul{list-style:none;display:flex;flex-direction:column;gap:8px}
+  .prose li{font-size:14px;line-height:1.65;color:#B9BABE;padding-left:16px;position:relative}
+  .prose li::before{content:'·';position:absolute;left:4px;color:var(--mid)}
+  .prose b{color:var(--ink-hi);font-weight:600}
+  .prose .cost li::before{content:'×';font-family:var(--mono);font-size:11px;color:var(--mid)}
+
+  /* ---- phone ---- */
+  .phone{width:390px;height:844px;background:var(--bg);border:1px solid var(--line);border-radius:28px;
+         overflow:hidden;display:flex;flex-direction:column;position:relative}
+  .scr{flex:1;display:flex;flex-direction:column;min-height:0}
+  .pkhdr{padding:22px 20px 10px;display:flex;align-items:baseline;justify-content:space-between;
+         border-bottom:1px solid var(--line);flex-shrink:0}
+  .pkhdr .t{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--ink-hi)}
+  .pkhdr .c{font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--mid)}
+  .pkbody{position:relative;flex:1;min-height:0;overflow:hidden;padding:14px 20px 8px;display:flex;flex-direction:column;gap:14px}
+  .pkfoot{flex-shrink:0;border-top:1px solid var(--line);background:var(--rail);padding:12px 20px 16px;
+          display:flex;flex-direction:column;gap:10px}
+  .ghostbtn{background:transparent;border:1px solid var(--ink-hi);color:var(--ink-hi);border-radius:10px;padding:14px;
+            font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-align:center}
+  .subbtn{font-family:var(--mono);font-size:9px;letter-spacing:.16em;color:var(--mid);text-align:center}
+  .commit{background:var(--ink-hi);color:#0C0C0D;border:0;border-radius:10px;padding:14px;
+          font-family:var(--mono);font-size:11px;letter-spacing:.2em;font-weight:600;text-align:center}
+
+  /* group label + rule */
+  .grp{display:flex;align-items:center;gap:8px}
+  .grp span{font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--mid);white-space:nowrap}
+  .grp i{flex:1;height:1px;background:var(--line)}
+  .grp em{font-family:var(--mono);font-size:9px;letter-spacing:.16em;color:var(--dim);font-style:normal}
+  .stack{display:flex;flex-direction:column}
+
+  /* exercise row */
+  .erow{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line-2)}
+  .erow .n{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--ink)}
+  .erow .cap{margin-left:auto;font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--dim);white-space:nowrap}
+  .erow .n b{color:var(--ink-hi);font-weight:600}
+  .erow.dimmed .n{color:var(--dim)}
+  .tick{width:20px;height:20px;border:1px solid var(--line);border-radius:5px;flex-shrink:0;margin-left:auto}
+  .tick.on{background:var(--ink-hi);border-color:var(--ink-hi);color:#0C0C0D;display:flex;align-items:center;
+           justify-content:center;font-size:12px;font-family:var(--mono)}
+
+  /* search field */
+  .search{display:flex;align-items:center;gap:10px;background:var(--panel-2);border:1px solid var(--line);
+          border-radius:10px;padding:0 12px;height:48px;flex-shrink:0}
+  .search.live{border-color:var(--ink-hi)}
+  .search .q{font-family:var(--disp);font-size:17px;font-weight:600;color:var(--ink-hi);letter-spacing:.04em}
+  .search .q.ph{color:var(--dim);font-weight:500;font-size:13px;font-family:var(--mono);letter-spacing:.12em}
+  .search .caret{width:2px;height:20px;background:var(--ink-hi)}
+  .search .clr{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--mid)}
+
+  /* keyboard */
+  .kbd{flex-shrink:0;background:var(--rail);border-top:1px solid var(--line);padding:8px 5px 20px;
+       display:flex;flex-direction:column;gap:7px}
+  .kbd .r{display:flex;gap:5px;justify-content:center}
+  .kbd .k{flex:1;height:38px;background:var(--panel-2);border-radius:6px;display:flex;align-items:center;
+          justify-content:center;font-family:var(--body);font-size:15px;color:var(--ink)}
+  .kbd .k.w{flex:1.6;background:var(--panel);font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--mid)}
+
+  /* tiles */
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .tile{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:16px 14px;min-height:112px;
+        display:flex;flex-direction:column;justify-content:space-between;gap:10px;position:relative;overflow:hidden}
+  .tile .tn{font-family:var(--disp);font-size:20px;font-weight:700;letter-spacing:.05em;color:var(--ink-hi)}
+  .tile .tc{font-family:var(--mono);font-size:9px;letter-spacing:.18em;color:var(--dim)}
+  .tile svg{position:absolute;right:12px;top:12px;opacity:.5}
+
+  /* chips */
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{border:1px solid var(--line);border-radius:999px;padding:7px 11px;font-family:var(--mono);
+        font-size:9.5px;letter-spacing:.14em;color:var(--mid);white-space:nowrap}
+  .chip.on{border-color:var(--ink-hi);background:var(--ink-hi);color:#0C0C0D;font-weight:600}
+
+  /* tray */
+  .tray{background:var(--ink-hi);color:#0C0C0D;border-radius:10px;padding:13px 14px;display:flex;align-items:center;gap:10px}
+  .tray .tl{font-family:var(--mono);font-size:10px;letter-spacing:.16em;font-weight:600}
+  .tray .ta{margin-left:auto;font-family:var(--mono);font-size:11px;letter-spacing:.18em;font-weight:600}
+  .staged{display:flex;gap:6px;flex-wrap:wrap}
+  .staged b{border:1px solid var(--line);border-radius:999px;padding:5px 9px;font-family:var(--mono);
+            font-size:9px;letter-spacing:.12em;color:var(--mid);font-weight:400}
+
+  /* routine rows (option F) */
+  .rrow{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);
+        border-radius:14px;padding:15px 16px}
+  .rrow .rname{font-family:var(--disp);font-size:17px;font-weight:500;color:var(--ink-hi);letter-spacing:.02em}
+  .rrow .rmeta{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--mid);margin-top:4px}
+  .rrow .chev{margin-left:auto;color:var(--mid);font-size:16px}
+  .dashbtn{background:transparent;border:1px dashed var(--line);color:var(--mid);border-radius:14px;padding:14px;
+           font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-align:center}
+  .fade{position:absolute;left:0;right:0;bottom:0;height:46px;pointer-events:none;
+        background:linear-gradient(to top,var(--bg),transparent)}
+
+  /* ---- table ---- */
+  .cmp{width:100%;border-collapse:collapse;margin-top:18px;font-size:13.5px}
+  .cmp th,.cmp td{text-align:left;padding:13px 12px;border-bottom:1px solid var(--line-2);vertical-align:top}
+  .cmp th{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;color:var(--mid);text-transform:uppercase;
+          border-bottom:1px solid var(--line)}
+  .cmp td:first-child{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--ink-hi);white-space:nowrap}
+  .cmp td{color:#B9BABE;line-height:1.55}
+  .cmp .y{font-family:var(--mono);color:var(--ink-hi)}
+  .cmp .n{font-family:var(--mono);color:var(--mid)}
+
+  .pick{border:1px solid var(--ink-hi);background:var(--panel-2);border-radius:16px;padding:26px 28px;margin-top:20px}
+  .pick h3{font-family:var(--disp);font-size:22px;font-weight:700;letter-spacing:.04em;color:var(--ink-hi);margin-bottom:14px}
+  .pick p{font-size:14.5px;line-height:1.7;color:#B9BABE;margin-bottom:10px}
+  .pick ol{margin:14px 0 0 18px;display:flex;flex-direction:column;gap:10px}
+  .pick li{font-size:14px;line-height:1.65;color:#B9BABE}
+  .pick li b{color:var(--ink-hi);font-weight:600}
+
+  footer{border-top:1px solid var(--line);margin-top:46px;padding-top:20px;font-size:13px;line-height:1.7;color:var(--mid);max-width:820px}
+  footer b{color:var(--ink)}
+
+  @media (max-width:1320px){ .cols{grid-template-columns:minmax(0,1fr)} .phones{gap:18px} }
+  @media (max-width:860px){ body{padding:24px 14px 60px} .phone{transform-origin:top left} }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <header>
+    <div class="kicker">Kaizen · concept · picking an exercise</div>
+    <h1>SEVENTY IN A LIST</h1>
+    <p><b>The problem.</b> Building a Routine means opening the picker once per exercise and finding
+      a movement in a flat scroll of <b>70</b> entries, cut into six Muscle Group sections and nothing
+      else. There is no search field, no history, no shortcut. Legs alone is 19 rows. Picking six
+      exercises for a Push Day means six round trips through that list, and every one of them starts
+      at <code>CHEST</code>.</p>
+    <p>Six options follow. Each one is drawn at device size, costed honestly, and checked against the
+      rules the app already holds to. They are not mutually exclusive — the last section picks a
+      combination and says what to build first.</p>
+
+    <div class="box">
+      <h4>What the picker is today — the constraints any option inherits</h4>
+      <ul>
+        <li><b>70 exercises, six sections.</b> <code>Kaizen/Resources/exercise-catalog.json</code> at
+          <code>catalogVersion 1</code>: legs 19, back 12, arms 12, shoulders 10, chest 9, core 8.</li>
+        <li><b>One picker, two callers.</b> <code>ExercisePickerView</code> is presented from
+          <code>RoutineEditorView</code> (building at a desk) <i>and</i> from the logging screen
+          (mid-Session, barbell waiting). Anything added has to be right in both places, or the
+          picker has to learn which caller it has.</li>
+        <li><b>It never filters or greys out what is already added</b>, because the same Exercise may
+          legitimately appear twice in one Routine. No option here may quietly break that.</li>
+        <li><b>Hidden exercises are absent</b> until <code>SHOW HIDDEN</code>, and a long press on a
+          row opens the edit sheet. Both gestures are already spent.</li>
+        <li><b>The six Muscle Groups exist for this screen and nothing else</b> — CONTEXT.md says so
+          outright. Any option that leans on them is using something already paid for; any option
+          that needs a second axis is asking for new data.</li>
+        <li><b>Monochrome, monospaced, no colour carries meaning.</b> A matched substring is weight,
+          never a highlight. Nothing is added up, so a "you have done this 14 times" counter is out.</li>
+        <li><b>The round trip, today:</b> <code>+ ADD EXERCISE</code> → scroll → tap a row → the sheet
+          closes → the set-count editor opens empty → type → <code>SAVE SETS</code>. About five
+          interactions plus the scroll, and then you do it again. Six exercises is roughly thirty.</li>
+      </ul>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <a href="#a">A · Search field</a>
+    <a href="#b">B · Used before, first</a>
+    <a href="#c">C · Muscle Group first</a>
+    <a href="#d">D · Multi-select tray</a>
+    <a href="#e">E · Equipment &amp; pattern</a>
+    <a href="#f">F · Never open the list</a>
+    <a href="#cmp">Comparison</a>
+    <a href="#rec">What to build</a>
+  </nav>
+
+  <!-- ============================ A ============================ -->
+  <section class="opt" id="a">
+    <div class="opt-head">
+      <span class="num">OPTION A</span>
+      <h2>A SEARCH FIELD</h2>
+    </div>
+    <p class="lede">The control. A sticky field above the sections; typing collapses the six sections
+      into one ranked list of matches, each row carrying its group as a right-hand caption so you never
+      lose where it came from. An empty field is today's picker, unchanged.</p>
+    <div class="tags">
+      <span class="tag hi">no new data</span>
+      <span class="tag">no schema change</span>
+      <span class="tag">~half a day</span>
+      <span class="tag warn">raises the keyboard</span>
+    </div>
+
+    <div class="cols">
+      <div class="phones">
+
+        <figure class="shot">
+          <figcaption>A1 — at rest: the field adds a line, takes nothing away</figcaption>
+          <div class="phone"><div class="scr">
+            <div class="pkhdr"><span class="t">ADD EXERCISE</span><span class="c">CLOSE</span></div>
+            <div class="pkbody">
+              <div class="search">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#909297" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
+                <span class="q ph">SEARCH 70 EXERCISES</span>
+              </div>
+              <div class="stack">
+                <div class="grp"><span>CHEST</span><i></i><em>9</em></div>
+                <div class="erow"><span class="n">BARBELL BENCH PRESS</span></div>
+                <div class="erow"><span class="n">INCLINE BARBELL BENCH PRESS</span></div>
+                <div class="erow"><span class="n">DUMBBELL BENCH PRESS</span></div>
+                <div class="erow"><span class="n">INCLINE DUMBBELL BENCH PRESS</span></div>
+                <div class="erow"><span class="n">CABLE FLY</span></div>
+                <div class="erow"><span class="n">PEC DECK</span></div>
+                <div class="erow"><span class="n">CHEST PRESS MACHINE</span></div>
+                <div class="erow"><span class="n">PUSH-UP</span></div>
+                <div class="erow"><span class="n">DIP</span></div>
+              </div>
+              <div class="stack">
+                <div class="grp"><span>BACK</span><i></i><em>12</em></div>
+                <div class="erow"><span class="n">DEADLIFT</span></div>
+                <div class="erow"><span class="n">RACK PULL</span></div>
+                <div class="erow"><span class="n">BARBELL ROW</span></div>
+                <div class="erow"><span class="n">DUMBBELL ROW</span></div>
+                <div class="erow"><span class="n">CHEST-SUPPORTED ROW</span></div>
+                <div class="erow"><span class="n">T-BAR ROW</span></div>
+                <div class="erow"><span class="n">SEATED CABLE ROW</span></div>
+                <div class="erow"><span class="n">LAT PULLDOWN</span></div>
+                <div class="erow"><span class="n">STRAIGHT-ARM PULLDOWN</span></div>
+              </div>
+              <div class="fade"></div>
+            </div>
+            <div class="pkfoot">
+              <div class="ghostbtn">+&nbsp; NEW EXERCISE</div>
+              <div class="subbtn">SHOW HIDDEN</div>
+            </div>
+          </div></div>
+        </figure>
+
+        <figure class="shot">
+          <figcaption>A2 — "BENCH" returns six rows across two groups, which the sections cannot show you at once</figcaption>
+          <div class="phone"><div class="scr">
+            <div class="pkhdr"><span class="t">ADD EXERCISE</span><span class="c">CLOSE</span></div>
+            <div class="pkbody">
+              <div class="search live">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
+                <span class="q">BENCH</span><span class="caret"></span><span class="clr">✕</span>
+              </div>
+              <div class="stack">
+                <div class="grp"><span>6 MATCHES</span><i></i><em>OF 70</em></div>
+                <div class="erow"><span class="n">BARBELL <b>BENCH</b> PRESS</span><span class="cap">CHEST</span></div>
+                <div class="erow"><span class="n">INCLINE BARBELL <b>BENCH</b> PRESS</span><span class="cap">CHEST</span></div>
+                <div class="erow"><span class="n">DUMBBELL <b>BENCH</b> PRESS</span><span class="cap">CHEST</span></div>
+                <div class="erow"><span class="n">INCLINE DUMBBELL <b>BENCH</b> PRESS</span><span class="cap">CHEST</span></div>
+                <div class="erow"><span class="n">CLOSE-GRIP <b>BENCH</b> PRESS</span><span class="cap">ARMS</span></div>
+                <div class="erow"><span class="n"><b>BENCH</b> DIP</span><span class="cap">ARMS</span></div>
+              </div>
+              <div style="font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--dim);padding-top:4px">
+                NO MATCH? +&nbsp;NEW EXERCISE KEEPS WHAT YOU TYPED
+              </div>
+            </div>
+            <div class="kbd">
+              <div class="r"><div class="k">q</div><div class="k">w</div><div class="k">e</div><div class="k">r</div><div class="k">t</div><div class="k">y</div><div class="k">u</div><div class="k">i</div><div class="k">o</div><div class="k">p</div></div>
+              <div class="r"><div class="k">a</div><div class="k">s</div><div class="k">d</div><div class="k">f</div><div class="k">g</div><div class="k">h</div><div class="k">j</div><div class="k">k</div><div class="k">l</div></div>
+              <div class="r"><div class="k w">⇧</div><div class="k">z</div><div class="k">x</div><div class="k">c</div><div class="k">v</div><div class="k">b</div><div class="k">n</div><div class="k">m</div><div class="k w">⌫</div></div>
+              <div class="r"><div class="k w">123</div><div class="k" style="flex:4">space</div><div class="k w">done</div></div>
+            </div>
+          </div></div>
+        </figure>
+
+      </div>
+
+      <div class="prose">
+        <section>
+          <h3>What it buys</h3>
+          <ul>
+            <li>Three characters beats any amount of scrolling <b>when you already know the name</b>.
+              For the user building their fourth Push Day, that is most picks.</li>
+            <li>It is the <b>only option here that still works at 300 entries</b>. Everything else
+              reshapes a list that is still a list.</li>
+            <li>Matching on word starts rather than prefixes means <code>BENCH</code> finds
+              <i>Close-Grip Bench Press</i>, and <code>ROW</code> finds all five rows across back —
+              a cut the Muscle Group sections cannot make.</li>
+            <li>The picker's own doc comment already calls this the first thing to add.</li>
+          </ul>
+        </section>
+        <section>
+          <h3>What it costs</h3>
+          <ul class="cost">
+            <li>It <b>raises the keyboard</b>. On the build-routine page that is fine. Mid-Session it
+              puts a keyboard between a user and a loaded bar, which is the one screen the design
+              README says to judge the app on.</li>
+            <li>It only answers <b>a name you can already spell</b>. "The chest machine with the
+              handles" is <i>Pec Deck</i>, and no amount of typing finds that. Synonyms would need a
+              <code>searchTerms</code> field on the catalog — see Option E's cost.</li>
+            <li>A matched substring cannot be highlighted in a second colour. Weight is the only
+              emphasis available, which is weaker than users expect from search.</li>
+          </ul>
+        </section>
+        <section>
+          <h3>Rules it has to hold</h3>
+          <ul>
+            <li>Hidden rows stay out of the results unless <code>SHOW HIDDEN</code> is on — the
+              toggle has to filter the match set too, not just the sections.</li>
+            <li>Results are a flat list, so <b>the row has to carry its group</b>, or a user cannot
+              tell <i>Dip</i> (chest) from <i>Bench Dip</i> (arms).</li>
+            <li>No match is not an error state: it is where <code>+ NEW EXERCISE</code> belongs, with
+              the typed text already in the name field.</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ B ============================ -->
+  <section class="opt" id="b">
+    <div class="opt-head">
+      <span class="num">OPTION B</span>
+      <h2>USED BEFORE, FIRST</h2>
+    </div>
+    <p class="lede">The catalog is 70 entries; a person's actual catalog is about fifteen. The picker
+      opens with a pinned block of the exercises you have really trained, most recent first, and the
+      six sections sit underneath it untouched. No typing, no scroll, no new taxonomy.</p>
+    <div class="tags">
+      <span class="tag hi">no new data</span>
+      <span class="tag">no schema change</span>
+      <span class="tag">~a day</span>
+      <span class="tag warn">empty for a new user</span>
+    </div>
+
+    <div class="cols">
+      <div class="phones">
+
+        <figure class="shot">
+          <figcaption>B1 — the first screenful is your own training, not the alphabet</figcaption>
+          <div class="phone"><div class="scr">
+            <div class="pkhdr"><span class="t">ADD EXERCISE</span><span class="c">CLOSE</span></div>
+            <div class="pkbody">
+              <div class="stack">
+                <div class="grp"><span>USED BEFORE</span><i></i><em>LAST TRAINED</em></div>
+                <div class="erow"><span class="n">BARBELL BENCH PRESS</span><span class="cap">3D AGO</span></div>
+                <div class="erow"><span class="n">INCLINE DUMBBELL BENCH PRESS</span><span class="cap">3D AGO</span></div>
+                <div class="erow"><span class="n">CABLE FLY</span><span class="cap">3D AGO</span></div>
+                <div class="erow"><span class="n">CABLE TRICEPS PUSHDOWN</span><span class="cap">3D AGO</span></div>
+                <div class="erow"><span class="n">LAT PULLDOWN</span><span class="cap">5D AGO</span></div>
+                <div class="erow"><span class="n">BARBELL ROW</span><span class="cap">5D AGO</span></div>
+                <div class="erow"><span class="n">BARBELL CURL</span><span class="cap">5D AGO</span></div>
+                <div class="erow"><span class="n">BACK SQUAT</span><span class="cap">1W AGO</span></div>
+                <div class="erow"><span class="n">ROMANIAN DEADLIFT</span><span class="cap">1W AGO</span></div>
+                <div class="erow"><span class="n">SEATED LEG CURL</span><span class="cap">1W AGO</span></div>
+              </div>
+              <div class="stack">
+                <div class="grp"><span>ALL EXERCISES</span><i></i><em>70</em></div>
+                <div class="erow" style="border-bottom:0;padding-bottom:4px"></div>
+                <div class="grp"><span style="color:var(--dim)">CHEST</span><i style="background:var(--line-2)"></i></div>
+                <div class="erow"><span class="n">BARBELL BENCH PRESS</span></div>
+                <div class="erow"><span class="n">INCLINE BARBELL BENCH PRESS</span></div>
+                <div class="erow"><span class="n">DUMBBELL BENCH PRESS</span></div>
+                <div class="erow"><span class="n">INCLINE DUMBBELL BENCH PRESS</span></div>
+                <div class="erow"><span class="n">CABLE FLY</span></div>
+                <div class="erow"><span class="n">PEC DECK</span></div>
+                <div class="erow"><span class="n">CHEST PRESS MACHINE</span></div>
+              </div>
+              <div class="fade"></div>
+            </div>
+            <div class="pkfoot">
+              <div class="ghostbtn">+&nbsp; NEW EXERCISE</div>
+              <div class="subbtn">SHOW HIDDEN</div>
+            </div>
+          </div></div>
+        </figure>
+
+        <figure class="shot">
+          <figcaption>B2 — the honest weakness: on day one the block has nothing in it, and must not read as an apology</figcaption>
+          <div class="phone"><div class="scr">
+            <div class="pkhdr"><span class="t">ADD EXERCISE</span><span class="c">CLOSE</span></div>
+            <div class="pkbody">
+              <div class="stack">
+                <div class="grp"><span>USED BEFORE</span><i></i><em>NOTHING YET</em></div>
+                <div style="border:1px dashed var(--line);border-radius:12px;padding:16px;margin-top:8px">
+                  <div style="font-family:var(--mono);font-size:10px;line-height:1.8;letter-spacing:.1em;color:var(--mid)">
+                    WHAT YOU TRAIN SHOWS UP HERE,<br>MOST RECENT FIRST.
+                  </div>
+                </div>
+              </div>
+              <div class="stack">
+                <div class="grp"><span>ALL EXERCISES</span><i></i><em>70</em></div>
+                <div class="erow" style="border-bottom:0;padding-bottom:4px"></div>
+                <div class="grp"><span style="color:var(--dim)">CHEST</span><i style="background:var(--line-2)"></i></div>
+                <div class="erow"><span class="n">BARBELL BENCH PRESS</span></div>
+                <div class="erow"><span class="n">INCLINE BARBELL BENCH PRESS</span></div>
+                <div class="erow"><span class="n">DUMBBELL BENCH PRESS</span></div>
+                <div class="erow"><span class="n">INCLINE DUMBBELL BENCH PRESS</span></div>
+                <div class="erow"><span class="n">CABLE FLY</span></div>
+                <div class="erow"><span class="n">PEC DECK</span></div>
+                <div class="erow"><span class="n">CHEST PRESS MACHINE</span></div>
+                <div class="erow"><span class="n">PUSH-UP</span></div>
+                <div class="erow"><span class="n">DIP</span></div>
+                <div class="grp" style="padding-top:10px"><span style="color:var(--dim)">BACK</span><i style="background:var(--line-2)"></i></div>
+                <div class="erow"><span class="n">DEADLIFT</span></div>
+                <div class="erow"><span class="n">RACK PULL</span></div>
+                <div class="erow"><span class="n">BARBELL ROW</span></div>
+              </div>
+              <div class="fade"></div>
+            </div>
+            <div class="pkfoot">
+              <div class="ghostbtn">+&nbsp; NEW EXERCISE</div>
+              <div class="subbtn">SHOW HIDDEN</div>
+            </div>
+          </div></div>
+        </figure>
+
+      </div>
+
+      <div class="prose">
+        <section>
+          <h3>What it buys</h3>
+          <ul>
+            <li><b>Zero interactions to find the common pick.</b> Building Push Day #4 is re-picking
+              what you benched last week; the block is that list, already sorted.</li>
+            <li>It is the <b>only option that gets better the more the app is used</b>, and the only
+              one that needs nothing from the user — no typing, no taxonomy to learn.</li>
+            <li>It is <b>right in both callers</b>. Mid-Session, "what did I do last time" is an even
+              stronger signal than it is at a desk, and no keyboard appears.</li>
+            <li>A custom Exercise the user created and trained <b>lands here automatically</b>, which
+              today is buried at the bottom of whichever section it was filed under.</li>
+          </ul>
+        </section>
+        <section>
+          <h3>What it costs</h3>
+          <ul class="cost">
+            <li><b>Cold start.</b> A new user's block is empty and the first few Routines get no help
+              at all — exactly the user who most needs it. B2 is the state that has to be designed,
+              not patched later.</li>
+            <li>It is <b>a judgment the app makes</b>. The ranking is an opinion about what you want
+              next, and the app is otherwise strict about not suggesting anything.</li>
+            <li>The picker gains a read that needs a <code>ModelContext</code>, so the view can no
+              longer be a plain <code>@Query</code> — it wants a small service beside
+              <code>TrainingHistory</code>, with the same discipline: finished Sessions only, derived
+              on demand, nothing cached.</li>
+          </ul>
+        </section>
+        <section>
+          <h3>Rules it has to hold</h3>
+          <ul>
+            <li><b>Recency, never frequency.</b> "Nothing is added up" — print no counts and rank by
+              no tally, or the block becomes a scoreboard of your own training. <code>3D AGO</code> is
+              a fact; <code>14×</code> is a verdict.</li>
+            <li>It <b>must not hide what is already in this Routine.</b> The same Exercise may appear
+              twice, so the block ranks and never filters — same rule as the sections.</li>
+            <li>Cap it at one screenful, around ten rows. A "used before" block of forty is the
+              original problem with a nicer label.</li>
+            <li>Should a Routine Exercise count as "used", or only a performed Session Exercise?
+              <b>Performed only</b> — otherwise a Routine you built and abandoned permanently pollutes
+              the top of the picker.</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ C ============================ -->
+  <section class="opt" id="c">
+    <div class="opt-head">
+      <span class="num">OPTION C</span>
+      <h2>MUSCLE GROUP FIRST</h2>
+    </div>
+    <p class="lede">Stop showing a list at all. The picker opens on six large tiles; tapping one shows
+      that group's exercises — eight to nineteen rows, which is one screenful instead of seven. One
+      70-row scroll becomes a six-way decision followed by a short list, with the biggest tap targets
+      in the app and no keyboard anywhere.</p>
+    <div class="tags">
+      <span class="tag hi">no new data</span>
+      <span class="tag">no schema change</span>
+      <span class="tag">~a day</span>
+      <span class="tag warn">one extra tap, always</span>
+    </div>
+
+    <div class="cols">
+      <div class="phones">
+
+        <figure class="shot">
+          <figcaption>C1 — six tiles, thumb-sized; the count tells you what you are walking into</figcaption>
+          <div class="phone"><div class="scr">
+            <div class="pkhdr"><span class="t">ADD EXERCISE</span><span class="c">CLOSE</span></div>
+            <div class="pkbody" style="gap:18px">
+              <div style="font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--mid)">PICK A MUSCLE GROUP</div>
+              <div class="tiles">
+                <div class="tile"><div class="tn">CHEST</div><div class="tc">9 EXERCISES</div></div>
+                <div class="tile"><div class="tn">BACK</div><div class="tc">12 EXERCISES</div></div>
+                <div class="tile"><div class="tn">SHOULDERS</div><div class="tc">10 EXERCISES</div></div>
+                <div class="tile"><div class="tn">ARMS</div><div class="tc">12 EXERCISES</div></div>
+                <div class="tile"><div class="tn">LEGS</div><div class="tc">19 EXERCISES</div></div>
+                <div class="tile"><div class="tn">CORE</div><div class="tc">8 EXERCISES</div></div>
+              </div>
+              <div style="font-family:var(--mono);font-size:9px;line-height:1.8;letter-spacing:.12em;color:var(--dim)">
+                CALVES COUNT AS LEGS.<br>SHRUGS ARE SHOULDERS. DIP IS CHEST,<br>BENCH DIP IS ARMS.
+              </div>
+            </div>
+            <div class="pkfoot">
+              <div class="ghostbtn">+&nbsp; NEW EXERCISE</div>
+              <div class="subbtn">SHOW HIDDEN</div>
+            </div>
+          </div></div>
+        </figure>
+
+        <figure class="shot">
+          <figcaption>C2 — nine rows, no scroll, nothing else on screen to read past</figcaption>
+          <div class="phone"><div class="scr">
+            <div class="pkhdr"><span class="t">‹&nbsp; GROUPS</span><span class="c">CHEST · 9</span></div>
+            <div class="pkbody">
+              <div class="stack">
+                <div class="erow"><span class="n">BARBELL BENCH PRESS</span><span class="cap">3D AGO</span></div>
+                <div class="erow"><span class="n">INCLINE BARBELL BENCH PRESS</span></div>
+                <div class="erow"><span class="n">DUMBBELL BENCH PRESS</span></div>
+                <div class="erow"><span class="n">INCLINE DUMBBELL BENCH PRESS</span><span class="cap">3D AGO</span></div>
+                <div class="erow"><span class="n">CABLE FLY</span><span class="cap">3D AGO</span></div>
+                <div class="erow"><span class="n">PEC DECK</span></div>
+                <div class="erow"><span class="n">CHEST PRESS MACHINE</span></div>
+                <div class="erow"><span class="n">PUSH-UP</span></div>
+                <div class="erow"><span class="n">DIP</span></div>
+              </div>
+              <div style="font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--dim);padding-top:6px">
+                LONG PRESS A ROW TO EDIT OR HIDE IT
+              </div>
+            </div>
+            <div class="pkfoot">
+              <div class="ghostbtn">+&nbsp; NEW CHEST EXERCISE</div>
+              <div class="subbtn">SHOW HIDDEN</div>
+            </div>
+          </div></div>
+        </figure>
+
+      </div>
+
+      <div class="prose">
+        <section>
+          <h3>What it buys</h3>
+          <ul>
+            <li>It is <b>the strongest reading of something the app already owns.</b> CONTEXT.md says
+              Muscle Group exists to give this picker its sections and nothing else reads it — this
+              option spends that for everything it is worth instead of using it as a divider.</li>
+            <li><b>Thumb-only and keyboard-free</b>, with 110px tap targets. The one option that is
+              strictly better mid-Session than at a desk.</li>
+            <li>It matches how a Routine is actually built: you decide <i>I need a hinge today</i>
+              before you decide <i>Romanian Deadlift</i>. Today's picker asks for the second answer
+              first.</li>
+            <li>Five of six groups fit one screen, so the list stops being a scroll for 51 of 70
+              entries.</li>
+          </ul>
+        </section>
+        <section>
+          <h3>What it costs</h3>
+          <ul class="cost">
+            <li><b>One extra tap for everybody</b>, including the user who knew exactly what they
+              wanted. It makes the common case slightly worse to make the hard case much better.</li>
+            <li><b>Legs is still 19 rows</b> and still scrolls, and legs is the group people build
+              the longest Routines out of.</li>
+            <li>It <b>cannot help when you don't know which drawer the app used.</b> <i>Dip</i> is
+              chest, <i>Bench Dip</i> is arms, <i>Barbell Shrug</i> is shoulders, calves are legs. Get
+              the group wrong and you are worse off than with a flat list, because now you have to
+              back out and guess again.</li>
+            <li>It makes the picker two screens, so the <code>SHOW HIDDEN</code> toggle and
+              <code>+ NEW EXERCISE</code> now have to live on both — and "new <i>chest</i> exercise"
+              preselects a group, which is either a nice touch or a surprise.</li>
+          </ul>
+        </section>
+        <section>
+          <h3>Rules it has to hold</h3>
+          <ul>
+            <li>A tile count of <code>9 EXERCISES</code> is a count of catalog rows, not of training —
+              it is a fact about the list, not a tally of what you did, so it stays on the right side
+              of "nothing is added up".</li>
+            <li>An Exercise carrying a Muscle Group this build has never heard of already lands in
+              <code>core</code> by design. With a grid that is more visible, not less — which is what
+              the model comment wanted.</li>
+            <li>Long press must stay the edit gesture on the row, so the tiles cannot claim it.</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ D ============================ -->
+  <section class="opt" id="d">
+    <div class="opt-head">
+      <span class="num">OPTION D</span>
+      <h2>PICK SIX AT ONCE</h2>
+    </div>
+    <p class="lede">A different diagnosis. On the build-routine page the expensive thing is not finding
+      one exercise — it is the round trip, paid six times. Rows become ticks, a tray counts what is
+      staged, and one <code>ADD</code> appends them all in tap order. The set counts get filled in
+      afterwards, on the Routine page, where a row with no Prescription already reads
+      <code>NO SETS</code>.</p>
+    <div class="tags">
+      <span class="tag hi">no new data</span>
+      <span class="tag">~30 interactions → ~10</span>
+      <span class="tag warn">routine editor only</span>
+      <span class="tag warn">duplicates need an answer</span>
+    </div>
+
+    <div class="cols">
+      <div class="phones">
+
+        <figure class="shot">
+          <figcaption>D1 — a whole Push Day staged in one visit; the tray is the only thing that ever closes the sheet</figcaption>
+          <div class="phone"><div class="scr">
+            <div class="pkhdr"><span class="t">ADD EXERCISES</span><span class="c">CANCEL</span></div>
+            <div class="pkbody">
+              <div class="stack">
+                <div class="grp"><span>USED BEFORE</span><i></i><em>LAST TRAINED</em></div>
+                <div class="erow"><span class="n">BARBELL BENCH PRESS</span><span class="tick on">✓</span></div>
+                <div class="erow"><span class="n">INCLINE DUMBBELL BENCH PRESS</span><span class="tick on">✓</span></div>
+                <div class="erow"><span class="n">CABLE FLY</span><span class="tick on">✓</span></div>
+                <div class="erow"><span class="n">CABLE TRICEPS PUSHDOWN</span><span class="tick on">✓</span></div>
+                <div class="erow"><span class="n">LAT PULLDOWN</span><span class="tick"></span></div>
+                <div class="erow"><span class="n">BARBELL ROW</span><span class="tick"></span></div>
+                <div class="erow"><span class="n">BACK SQUAT</span><span class="tick"></span></div>
+              </div>
+              <div class="stack">
+                <div class="grp"><span>SHOULDERS</span><i></i><em>10</em></div>
+                <div class="erow"><span class="n">OVERHEAD PRESS</span><span class="tick on">✓</span></div>
+                <div class="erow"><span class="n">SEATED DUMBBELL SHOULDER PRESS</span><span class="tick"></span></div>
+                <div class="erow"><span class="n">ARNOLD PRESS</span><span class="tick"></span></div>
+                <div class="erow"><span class="n">MACHINE SHOULDER PRESS</span><span class="tick"></span></div>
+                <div class="erow"><span class="n">DUMBBELL LATERAL RAISE</span><span class="tick on">✓</span></div>
+              </div>
+              <div class="fade"></div>
+            </div>
+            <div class="pkfoot">
+              <div class="staged">
+                <b>1 BENCH PRESS</b><b>2 INCL. DB BENCH</b><b>3 CABLE FLY</b><b>4 PUSHDOWN</b><b>5 OHP</b><b>6 LAT RAISE</b>
+              </div>
+              <div class="tray"><span class="tl">6 STAGED · IN TAP ORDER</span><span class="ta">ADD&nbsp;→</span></div>
+            </div>
+          </div></div>
+        </figure>
+
+        <figure class="shot">
+          <figcaption>D2 — back on the Routine page: six rows landed in order, each owing a Prescription</figcaption>
+          <div class="phone"><div class="scr">
+            <div class="pkhdr"><span class="t">‹&nbsp; TRAIN</span><span class="c">ROUTINE</span></div>
+            <div class="pkbody">
+              <div style="font-family:var(--disp);font-size:22px;font-weight:700;letter-spacing:.05em;color:var(--ink-hi);padding:6px 0 2px">PUSH DAY</div>
+              <div class="stack">
+                <div class="grp"><span>EXERCISES</span><i></i><em>6</em></div>
+                <div class="erow"><span class="n">BARBELL BENCH PRESS</span><span class="cap" style="font-family:var(--disp);font-size:13px;color:var(--mid)">NO SETS</span></div>
+                <div class="erow"><span class="n">INCLINE DUMBBELL BENCH PRESS</span><span class="cap" style="font-family:var(--disp);font-size:13px;color:var(--mid)">NO SETS</span></div>
+                <div class="erow"><span class="n">CABLE FLY</span><span class="cap" style="font-family:var(--disp);font-size:13px;color:var(--mid)">NO SETS</span></div>
+                <div class="erow"><span class="n">CABLE TRICEPS PUSHDOWN</span><span class="cap" style="font-family:var(--disp);font-size:13px;color:var(--mid)">NO SETS</span></div>
+                <div class="erow"><span class="n">OVERHEAD PRESS</span><span class="cap" style="font-family:var(--disp);font-size:13px;color:var(--mid)">NO SETS</span></div>
+                <div class="erow"><span class="n">DUMBBELL LATERAL RAISE</span><span class="cap" style="font-family:var(--disp);font-size:13px;color:var(--mid)">NO SETS</span></div>
+              </div>
+              <div style="font-family:var(--mono);font-size:8.5px;letter-spacing:.14em;color:var(--dim);padding-top:4px">
+                DRAG TO REORDER · SWIPE TO REMOVE · TAP A ROW FOR ITS SETS
+              </div>
+              <div class="dashbtn" style="margin-top:6px">+&nbsp; ADD EXERCISE</div>
+            </div>
+          </div></div>
+        </figure>
+
+      </div>
+
+      <div class="prose">
+        <section>
+          <h3>What it buys</h3>
+          <ul>
+            <li><b>It attacks the cost the other five don't.</b> A, B, C and E all shorten the hunt;
+              only this one removes five sheet dismissals, five set-count detours and five taps on
+              <code>+ ADD EXERCISE</code>.</li>
+            <li>You build the Routine <b>while your head is in the Routine</b> — pick the whole shape
+              of a Push Day, see it as a list, then go back and say how many sets each one gets.</li>
+            <li>Tap order becomes Routine order, so the thing you pick first is the thing you do
+              first, and reordering is a drag you were going to do anyway.</li>
+            <li>It composes with every other option on this page: the tray does not care whether you
+              found the row by search, by recency or by group.</li>
+          </ul>
+        </section>
+        <section>
+          <h3>What it costs</h3>
+          <ul class="cost">
+            <li><b>The shared picker breaks.</b> Mid-Session you add one exercise and expect the sheet
+              to close; a tray there is wrong. <code>ExercisePickerView</code> would take a mode —
+              <code>.one</code> for the logging screen, <code>.many</code> for the Routine editor —
+              which is real new surface area on a view with two callers and no current knowledge of
+              either.</li>
+            <li><b>Duplicates need a decision.</b> The picker must still allow the same Exercise
+              twice, so a tick cannot simply mean on/off. Either a staged row gets a stepper
+              (<code>×2</code>) in the tray, or a second tap stages a second copy and un-staging moves
+              to the tray chip — and long press is already taken by the edit sheet.</li>
+            <li>It <b>gives up the one guarantee the current flow has</b>: today, adding an exercise
+              opens the set editor immediately, so a Prescription is always chosen deliberately.
+              Batch-added rows land with none. That state already exists and already renders
+              (<code>NO SETS</code>, dim) — but it goes from an edge case to the normal path.</li>
+            <li>A tray of six chips is the most visual furniture any option here adds to a screen the
+              app otherwise keeps bare.</li>
+          </ul>
+        </section>
+        <section>
+          <h3>Rules it has to hold</h3>
+          <ul>
+            <li>No number lands in an input. The staged rows arrive with an empty Prescription, never
+              a guessed <code>3</code> — ADR 0002 is about exactly this.</li>
+            <li>A filled tick already means <b>written</b> on the logging screen. Reusing it here for
+              <b>staged</b> is a second meaning for the same mark; if that reads wrong, the staged row
+              takes a <code>+</code> that turns into a chip instead.</li>
+            <li><code>CANCEL</code> has to discard the whole tray, and six staged rows thrown away by
+              a swipe-down is worth a confirmation the app otherwise never asks for.</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ E ============================ -->
+  <section class="opt" id="e">
+    <div class="opt-head">
+      <span class="num">OPTION E</span>
+      <h2>EQUIPMENT &amp; PATTERN</h2>
+    </div>
+    <p class="lede">A second axis. Muscle Group answers <i>what does this work</i>; it cannot answer
+      <i>the squat rack is taken, what else hinges</i> or <i>what can I do with one pair of dumbbells</i>.
+      A row of chips above the list narrows by equipment and by movement pattern, and the sections keep
+      structuring whatever is left.</p>
+    <div class="tags">
+      <span class="tag warn">needs new catalog data</span>
+      <span class="tag warn">needs catalog v2 + a migration</span>
+      <span class="tag">~three days</span>
+      <span class="tag hi">finds things you can't name</span>
+    </div>
+
+    <div class="cols">
+      <div class="phones">
+
+        <figure class="shot">
+          <figcaption>E1 — DUMBBELL + PRESS: four rows out of seventy, and not one of them needed a name</figcaption>
+          <div class="phone"><div class="scr">
+            <div class="pkhdr"><span class="t">ADD EXERCISE</span><span class="c">CLOSE</span></div>
+            <div class="pkbody" style="gap:12px">
+              <div style="display:flex;flex-direction:column;gap:7px">
+                <div style="font-family:var(--mono);font-size:9px;letter-spacing:.18em;color:var(--dim)">EQUIPMENT</div>
+                <div class="chips">
+                  <span class="chip">BARBELL</span><span class="chip on">DUMBBELL</span><span class="chip">CABLE</span>
+                  <span class="chip">MACHINE</span><span class="chip">BODYWEIGHT</span>
+                </div>
+                <div style="font-family:var(--mono);font-size:9px;letter-spacing:.18em;color:var(--dim);padding-top:4px">PATTERN</div>
+                <div class="chips">
+                  <span class="chip on">PRESS</span><span class="chip">ROW</span><span class="chip">PULL</span>
+                  <span class="chip">SQUAT</span><span class="chip">HINGE</span><span class="chip">CURL</span>
+                  <span class="chip">EXTEND</span><span class="chip">RAISE</span>
+                </div>
+              </div>
+              <div class="grp"><span>4 MATCHES</span><i></i><em>OF 70</em></div>
+              <div class="stack">
+                <div class="grp"><span style="color:var(--dim)">CHEST</span><i style="background:var(--line-2)"></i></div>
+                <div class="erow"><span class="n">DUMBBELL BENCH PRESS</span></div>
+                <div class="erow"><span class="n">INCLINE DUMBBELL BENCH PRESS</span></div>
+                <div class="grp" style="padding-top:10px"><span style="color:var(--dim)">SHOULDERS</span><i style="background:var(--line-2)"></i></div>
+                <div class="erow"><span class="n">SEATED DUMBBELL SHOULDER PRESS</span></div>
+                <div class="erow"><span class="n">ARNOLD PRESS</span></div>
+              </div>
+              <div style="border:1px dashed var(--line);border-radius:12px;padding:14px;margin-top:4px;
+                          font-family:var(--mono);font-size:9.5px;line-height:2;letter-spacing:.1em;color:var(--mid)">
+                DROP <span style="color:var(--ink-hi)">PRESS</span> &nbsp;→&nbsp; EVERY DUMBBELL MOVEMENT<br>
+                DROP <span style="color:var(--ink-hi)">DUMBBELL</span> &nbsp;→&nbsp; EVERY PRESS, ANY EQUIPMENT<br>
+                DROP BOTH &nbsp;→&nbsp; THE PICKER YOU HAVE TODAY
+              </div>
+            </div>
+            <div class="pkfoot">
+              <div class="subbtn" style="text-align:left;line-height:1.7">CUSTOM EXERCISES CARRY NO EQUIPMENT — THEY ALWAYS SHOW</div>
+              <div class="ghostbtn">+&nbsp; NEW EXERCISE</div>
+            </div>
+          </div></div>
+        </figure>
+
+      </div>
+
+      <div class="prose">
+        <section>
+          <h3>What it buys</h3>
+          <ul>
+            <li>It answers <b>the question the user actually has in the gym</b>, which is usually about
+              a machine being free rather than about a muscle.</li>
+            <li>It is the only option that <b>finds a movement whose name you do not know.</b> Search
+              can't, recency can't if you've never done it, and the groups put <i>Pec Deck</i>
+              thirteen rows from <i>Cable Fly</i> without telling you they are the same idea.</li>
+            <li>Two cheap chips cut 70 entries to <b>four</b> — a sharper cut than any single
+              Muscle Group makes, and it composes with the sections rather than replacing them.</li>
+            <li>It is the only option whose value <b>grows with the catalog</b> rather than decaying.</li>
+          </ul>
+        </section>
+        <section>
+          <h3>What it costs</h3>
+          <ul class="cost">
+            <li><b>It is the only option on this page that needs data the app does not have.</b>
+              <code>Exercise</code> holds a name, a Muscle Group, a catalog slug and a hidden date.
+              Equipment and pattern are two new stored fields plus the enums behind them.</li>
+            <li><b>A catalog bump will not backfill them.</b> <code>ExerciseCatalog.seedIfNeeded</code>
+              deliberately never rewrites an already-seeded row's fields — it adds and does not
+              reconcile. So every existing install needs an explicit migration keyed on
+              <code>catalogID</code>, which is the one piece of real engineering risk in this document.</li>
+            <li><b>Custom exercises have no answer.</b> Either the editor sheet grows two more pickers
+              — against a sheet whose whole argument is "a name and a muscle group, and that is all" —
+              or custom rows carry nothing and must always survive every filter, which is the footer
+              note in E1 and a permanent asterisk.</li>
+            <li><b>The taxonomy is an argument.</b> Is a Dip a press? Is a Pull-Up a pull or a row? Is
+              a Trap Bar Deadlift a hinge or a squat? Every one of those is a decision the app would
+              be shipping an opinion about, and a wrong one makes the filter lie.</li>
+          </ul>
+        </section>
+        <section>
+          <h3>Rules it has to hold</h3>
+          <ul>
+            <li>A chip is a border and a fill, not a hue. Selected is an inverted pill; nothing is
+              colour-coded by equipment.</li>
+            <li>Chips narrow, they never reorder. The six sections stay the structure so the screen is
+              still the picker the user knows.</li>
+            <li>Zero matches must name which chip to drop, not just say "nothing found".</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ F ============================ -->
+  <section class="opt" id="f">
+    <div class="opt-head">
+      <span class="num">OPTION F</span>
+      <h2>NEVER OPEN THE LIST</h2>
+    </div>
+    <p class="lede">Question the premise. The worst run through the picker is the first one — a new
+      user, an empty Routine, seventy unfamiliar names and no history to lean on. Two moves remove the
+      list from that path entirely: <b>duplicate a Routine you already have</b>, and <b>start from a
+      shape</b> the app offers.</p>
+    <div class="tags">
+      <span class="tag hi">no new data (duplicate)</span>
+      <span class="tag warn">starter routines are an opinion</span>
+      <span class="tag">~a day / ~three days</span>
+      <span class="tag warn">a feature, not a picker fix</span>
+    </div>
+
+    <div class="cols">
+      <div class="phones">
+
+        <figure class="shot">
+          <figcaption>F1 — three ways to start a Routine, only one of which is the 70-row list</figcaption>
+          <div class="phone"><div class="scr">
+            <div class="pkhdr"><span class="t">NEW ROUTINE</span><span class="c">CANCEL</span></div>
+            <div class="pkbody" style="gap:16px">
+              <div class="stack" style="gap:10px">
+                <div class="grp"><span>COPY ONE OF YOURS</span><i></i><em>3</em></div>
+                <div class="rrow" style="margin-top:4px">
+                  <div><div class="rname">PUSH DAY</div><div class="rmeta">6 EXERCISES · 18 SETS</div></div><span class="chev">›</span>
+                </div>
+                <div class="rrow">
+                  <div><div class="rname">PULL DAY</div><div class="rmeta">6 EXERCISES · 17 SETS</div></div><span class="chev">›</span>
+                </div>
+                <div class="rrow">
+                  <div><div class="rname">LEG DAY</div><div class="rmeta">5 EXERCISES · 16 SETS</div></div><span class="chev">›</span>
+                </div>
+              </div>
+              <div class="stack" style="gap:10px">
+                <div class="grp"><span>START FROM A SHAPE</span><i></i><em>6</em></div>
+                <div class="chips" style="margin-top:4px;gap:7px">
+                  <span class="chip">PUSH</span><span class="chip">PULL</span><span class="chip">LEGS</span>
+                  <span class="chip">UPPER</span><span class="chip">LOWER</span><span class="chip">FULL BODY</span>
+                </div>
+                <div style="font-family:var(--mono);font-size:9px;line-height:1.8;letter-spacing:.12em;color:var(--dim);padding-top:6px">
+                  A SHAPE LANDS SIX EXERCISES WITH NO SETS.<br>YOU SAY HOW MANY, AND YOU CHANGE ANY OF THEM.
+                </div>
+              </div>
+              <div class="dashbtn">START EMPTY — PICK YOUR OWN</div>
+            </div>
+          </div></div>
+        </figure>
+
+      </div>
+
+      <div class="prose">
+        <section>
+          <h3>What it buys</h3>
+          <ul>
+            <li><b>Duplicate is the real answer to Push Day A and Push Day B</b>, which is how people
+              with more than one Routine actually work. Today that is built by hand, twice, through
+              the 70-row list.</li>
+            <li>It is <b>the only option that helps the cold-start user</b> — the exact case Option B
+              cannot reach.</li>
+            <li>Duplicating needs nothing new: it is a walk over <code>orderedExercises</code> copying
+              an <code>exercise</code> reference and a <code>prescribedSets</code>, which the Routine
+              model already supports in <code>append</code>.</li>
+          </ul>
+        </section>
+        <section>
+          <h3>What it costs</h3>
+          <ul class="cost">
+            <li><b>It is not a picker change.</b> It belongs on the Train page and on the new-Routine
+              path, so it does not reduce the frustration for anyone already inside the picker. The
+              list is still the list.</li>
+            <li><b>Starter shapes are content with an opinion in them.</b> This app deliberately
+              prescribes a count of sets and nothing else — no weight, no reps, no progression. A
+              Routine that picks your six exercises for you is a bigger claim than anything the app
+              currently makes, and it deserves its own argument before it ships. Duplicating carries
+              no such claim; only the shapes do.</li>
+            <li>Two features, not one, with quite different costs — they are grouped here because they
+              share a diagnosis, not an implementation.</li>
+          </ul>
+        </section>
+        <section>
+          <h3>Rules it has to hold</h3>
+          <ul>
+            <li>A shape lands exercises with <b>no Prescription</b>, never a default
+              <code>3 × 10</code>. The sets stay the user's to type — ADR 0002 again.</li>
+            <li>A duplicate must copy <code>exercise</code> references and set counts and <b>touch no
+              Session</b>, finished or in progress.</li>
+            <li>Starter shapes build from <code>catalogID</code> slugs, and have to cope with a slug
+              the user has hidden — the hidden Exercise still goes in, dimmed, exactly as a hidden row
+              in any other Routine does.</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ COMPARISON ============================ -->
+  <section class="opt" id="cmp">
+    <div class="opt-head">
+      <span class="num">SIDE BY SIDE</span>
+      <h2>WHAT EACH ONE ACTUALLY FIXES</h2>
+    </div>
+    <p class="lede">The six are not competing for one slot. A, B, C and E shorten the hunt for one
+      exercise; D shortens the trip you make per exercise; F removes the trip. The column that
+      matters most is the last one.</p>
+
+    <table class="cmp">
+      <thead>
+        <tr>
+          <th>Option</th>
+          <th>Taps to a known pick</th>
+          <th>Helps when you can't name it</th>
+          <th>Good mid-Session</th>
+          <th>Works on day one</th>
+          <th>New data?</th>
+          <th>Cost</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>A · Search</td>
+          <td>1 tap + 3 keys</td>
+          <td class="n">no</td>
+          <td class="n">keyboard</td>
+          <td class="y">yes</td>
+          <td class="y">none</td>
+          <td>~half a day</td>
+        </tr>
+        <tr>
+          <td>B · Used before</td>
+          <td class="y">1 tap, no scroll</td>
+          <td>partly — you recognise it</td>
+          <td class="y">best of the six</td>
+          <td class="n">empty block</td>
+          <td class="y">none</td>
+          <td>~a day</td>
+        </tr>
+        <tr>
+          <td>C · Group first</td>
+          <td>2 taps, no scroll</td>
+          <td>only if you know the drawer</td>
+          <td class="y">yes — no keyboard</td>
+          <td class="y">yes</td>
+          <td class="y">none</td>
+          <td>~a day</td>
+        </tr>
+        <tr>
+          <td>D · Multi-select</td>
+          <td>unchanged per pick<br>— six picks cost one trip</td>
+          <td class="n">no</td>
+          <td class="n">wrong there</td>
+          <td class="y">yes</td>
+          <td class="y">none</td>
+          <td>~two days + a mode on a shared view</td>
+        </tr>
+        <tr>
+          <td>E · Equipment</td>
+          <td>2 taps, short list</td>
+          <td class="y">yes — the only one</td>
+          <td class="y">yes</td>
+          <td class="y">yes</td>
+          <td class="n">2 fields, catalog v2,<br>a migration</td>
+          <td>~three days</td>
+        </tr>
+        <tr>
+          <td>F · Don't open it</td>
+          <td class="y">0 — no list at all</td>
+          <td class="y">yes, by sidestepping</td>
+          <td class="n">n/a</td>
+          <td class="y">yes — its best case</td>
+          <td>none to duplicate;<br>shapes are content</td>
+          <td>~a day / ~three days</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ============================ RECOMMENDATION ============================ -->
+  <section class="opt" id="rec">
+    <div class="opt-head">
+      <span class="num">THE ARGUMENT</span>
+      <h2>WHAT TO BUILD, IN ORDER</h2>
+    </div>
+
+    <div class="cols">
+      <div class="phones">
+        <figure class="shot">
+          <figcaption>The combination — B gives the first screenful, A catches the tail, D pays for the trip. One screen, three mechanisms, nothing removed.</figcaption>
+          <div class="phone"><div class="scr">
+            <div class="pkhdr"><span class="t">ADD EXERCISES</span><span class="c">CANCEL</span></div>
+            <div class="pkbody" style="gap:12px">
+              <div class="search">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#909297" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
+                <span class="q ph">SEARCH 70 EXERCISES</span>
+              </div>
+              <div class="stack">
+                <div class="grp"><span>USED BEFORE</span><i></i><em>LAST TRAINED</em></div>
+                <div class="erow"><span class="n">BARBELL BENCH PRESS</span><span class="cap">3D</span><span class="tick on">✓</span></div>
+                <div class="erow"><span class="n">INCLINE DUMBBELL BENCH PRESS</span><span class="cap">3D</span><span class="tick on">✓</span></div>
+                <div class="erow"><span class="n">CABLE FLY</span><span class="cap">3D</span><span class="tick"></span></div>
+                <div class="erow"><span class="n">CABLE TRICEPS PUSHDOWN</span><span class="cap">3D</span><span class="tick on">✓</span></div>
+                <div class="erow"><span class="n">LAT PULLDOWN</span><span class="cap">5D</span><span class="tick"></span></div>
+                <div class="erow"><span class="n">BARBELL ROW</span><span class="cap">5D</span><span class="tick"></span></div>
+                <div class="erow"><span class="n">BARBELL CURL</span><span class="cap">5D</span><span class="tick"></span></div>
+                <div class="erow"><span class="n">BACK SQUAT</span><span class="cap">1W</span><span class="tick"></span></div>
+              </div>
+              <div class="stack">
+                <div class="grp"><span>ALL EXERCISES</span><i></i><em>70</em></div>
+                <div class="grp" style="padding-top:8px"><span style="color:var(--dim)">CHEST</span><i style="background:var(--line-2)"></i></div>
+                <div class="erow"><span class="n">BARBELL BENCH PRESS</span><span class="tick on">✓</span></div>
+                <div class="erow"><span class="n">INCLINE BARBELL BENCH PRESS</span><span class="tick"></span></div>
+                <div class="erow"><span class="n">DUMBBELL BENCH PRESS</span><span class="tick"></span></div>
+              </div>
+              <div class="fade"></div>
+            </div>
+            <div class="pkfoot">
+              <div class="tray"><span class="tl">3 STAGED · IN TAP ORDER</span><span class="ta">ADD&nbsp;→</span></div>
+              <div class="subbtn">+&nbsp; NEW EXERCISE&nbsp;&nbsp;·&nbsp;&nbsp;SHOW HIDDEN</div>
+            </div>
+          </div></div>
+        </figure>
+      </div>
+
+      <div class="prose">
+        <div class="pick">
+          <h3>B + A, then D</h3>
+          <p>Two of these need no new data, no new screen and no taxonomy anyone has to agree on, and
+            between them they cover both halves of the complaint: <b>the list is long</b>, and
+            <b>you walk it once per exercise</b>.</p>
+          <ol>
+            <li><b>Ship B first.</b> A <code>USED BEFORE</code> block, ranked by recency, capped at
+              ten. It is the single highest-value change on this page because it makes the common pick
+              cost nothing, it helps both callers, and it is the only one that keeps getting better.
+              Design the empty state (B2) as part of it, not after it.</li>
+            <li><b>Ship A in the same header.</b> Half a day, and it is the only thing here that still
+              works if the catalog ever triples. It also quietly fixes the cross-group problem —
+              <code>ROW</code> and <code>BENCH</code> are cuts the six sections cannot make.</li>
+            <li><b>Then D, routine editor only.</b> Give <code>ExercisePickerView</code> a mode so the
+              logging screen keeps its single-tap-and-dismiss behaviour. Settle the duplicate question
+              before writing it: a stepper on the tray chip is the cheapest honest answer.</li>
+            <li><b>F's duplicate as its own small ticket.</b> It is cheap, it is unarguable, and it is
+              the only thing that helps a user with no history. The starter <i>shapes</i> are a
+              separate argument and probably want an ADR — the app does not currently tell anyone
+              which exercises to do.</li>
+          </ol>
+          <p style="margin-top:16px"><b>If you would rather the picker never raise a keyboard</b> —
+            a defensible position for a screen used mid-Session — swap A for <b>C</b>. You get
+            B's recents over six tiles, no typing anywhere in the app, and you accept that the long
+            tail is found by remembering which drawer it is in.</p>
+          <p><b>E is the best idea here and the wrong one to start with.</b> It needs two new fields,
+            a catalog <code>v2</code>, a real migration keyed on <code>catalogID</code>, an answer for
+            custom exercises and a taxonomy argument. Hold it until the catalog is big enough that
+            search stops being enough — which is the same trigger the picker's own doc comment names.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p><b>This file is a proposal, not a record of the app.</b> Unlike <code>current.html</code>, which
+      tracks what the SwiftUI in <code>Kaizen/</code> renders, nothing here is built. If one of these
+      options ships, <code>current.html</code> is what changes to match it, and this file stays as the
+      argument that was had — or gets deleted along with the options that lost.</p>
+    <p style="margin-top:12px">Drawn at 390 × 844 against <code>Kaizen/Features/Train/ExercisePickerView.swift</code>,
+      <code>RoutineEditorView.swift</code>, <code>Kaizen/Resources/exercise-catalog.json</code> (v1, 70
+      entries) and the rules in <code>CONTEXT.md</code>, <code>design/README.md</code> and
+      <code>docs/adr/0002</code>.</p>
+  </footer>
+
+</div>
+</body>
+</html>

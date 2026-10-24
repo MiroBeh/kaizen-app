@@ -2,12 +2,13 @@
 
 ```
 design/
-├── current.html     the app's design — four screens at 390 × 844
-├── branding.html    three branding directions and nine app icons
+├── current.html          the app's design — four screens at 390 × 844
+├── branding.html         three branding directions and nine app icons
+├── exercise-picker.html  six ways to pick an exercise, drawn against the one we have
 └── README.md
 ```
 
-Open either in a browser. Nothing here is compiled, imported or read by the app.
+Open any of them in a browser. Nothing here is compiled, imported or read by the app.
 
 ## What `current.html` is for
 
@@ -35,8 +36,8 @@ store name as **Kaizen — Gym Logbook**. That icon is now real, in
 the store copy and the name check — is
 [ADR 0004](../docs/adr/0004-the-brand-is-a-plate-and-a-logbook.md).
 
-**Unlike `current.html`, this file does not track the app**, and it is the only
-thing in here that doesn't. It is a record of a decision, dated by the commit
+**Unlike `current.html`, this file does not track the app.** It is a record of a
+decision, dated by the commit
 that made it: *Instrument* and *Increment* are kept in it as what was weighed
 against C, and the two retired Iron candidates are marked as retired rather
 than removed. Nothing in it will be brought back into line with a later
@@ -45,6 +46,20 @@ redesign — if the branding is reopened, it gets a new file and a new argument.
 The brand holds to this folder's rules rather than bending them: `AccentColor`
 is pure white because `HUD.accent` is, and the one direction that wanted a brand
 colour of its own lost partly for wanting it.
+
+## Picking an exercise
+
+`exercise-picker.html` is a **proposal, and the only unsettled thing in here**.
+Today's picker is a flat scroll of 70 entries in six Muscle Group sections with
+no search, and building a six-exercise Routine means walking it six times. The
+file draws six options at device size — a search field, a *used before* block, a
+Muscle Group grid, a multi-select tray, equipment and pattern chips, and
+duplicating a Routine so the list never opens — costs each one honestly, and
+argues for a combination at the end.
+
+Like `branding.html` and unlike `current.html`, **it does not track the app**.
+If one of these ships, `current.html` is what changes to match it, and this file
+stays as the argument that was had.
 
 ## The four screens (`current.html`)
 
