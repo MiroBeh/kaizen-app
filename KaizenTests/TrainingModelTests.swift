@@ -75,6 +75,21 @@ struct TrainingModelTests {
         #expect(session.routine?.isTombstoned == true)
     }
 
+    @Test("Tombstoning a Routine keeps its name on past Sessions and renumbers the rest")
+    func tombstoningKeepsHistoryAndRenumbers() throws {
+        let context = try makeInMemoryContext()
+        let routines = (0..<3).map { Fixture.routine("ROUTINE \($0)", position: $0, in: context) }
+        let session = Fixture.session(routine: routines[1], in: context)
+        try context.save()
+
+        routines[1].tombstone(in: context)
+
+        #expect(try context.fetchCount(FetchDescriptor<Routine>()) == 3)
+        #expect(session.routine?.name == "ROUTINE 1")
+        #expect(SessionCaption.note(for: session) == "ROUTINE DELETED")
+        #expect([routines[0], routines[2]].map(\.position) == [0, 1])
+    }
+
     @Test("Removing an exercise from a Routine renumbers the survivors and touches no Session")
     func removingARoutineExerciseRenumbers() throws {
         let context = try makeInMemoryContext()
