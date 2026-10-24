@@ -36,6 +36,16 @@ final class Routine {
     /// read at three in the morning.
     var isTombstoned: Bool { deletedAt != nil }
 
+    /// The only way a Routine leaves: a tombstone, never a delete, so every
+    /// Session trained under it still resolves its name. Renumbers the Routines
+    /// still live, so no gap is stored.
+    func tombstone(in context: ModelContext) {
+        deletedAt = .now
+        let live = FetchDescriptor<Routine>(predicate: #Predicate { $0.deletedAt == nil })
+        renumber(((try? context.fetch(live)) ?? []).inPositionOrder)
+        try? context.save()
+    }
+
     /// The Routine Exercises in the order the user arranged them.
     var orderedExercises: [RoutineExercise] { exercises.inPositionOrder }
 

@@ -112,13 +112,8 @@ struct TrainView: View {
                 titleVisibility: .visible
             ) {
                 Button("Delete", role: .destructive) {
-                    guard let deletingRoutine else { return }
-                    // A tombstone, not a delete: invisible and permanent, and
-                    // kept only so past Sessions still resolve the name.
-                    deletingRoutine.deletedAt = .now
-                    renumber(routines.filter { $0 !== deletingRoutine })
-                    try? context.save()
-                    self.deletingRoutine = nil
+                    deletingRoutine?.tombstone(in: context)
+                    deletingRoutine = nil
                 }
                 Button("Cancel", role: .cancel) { deletingRoutine = nil }
             } message: {

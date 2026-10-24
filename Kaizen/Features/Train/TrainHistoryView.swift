@@ -169,7 +169,7 @@ struct SessionDetailView: View {
 
     var body: some View {
         Group {
-            if hasGone {
+            if hasGone || isDetached {
                 HUD.background
             } else {
                 content
@@ -177,7 +177,13 @@ struct SessionDetailView: View {
         }
         .background(HUD.background)
         .navigationBarHidden(true)
+        // `EDIT SESSION` can delete this Session from the screen above — its
+        // last set or its last exercise — and pop back here to a model that
+        // is gone.
+        .onAppear { if isDetached { dismiss() } }
     }
+
+    private var isDetached: Bool { session.modelContext == nil }
 
     private var content: some View {
         ScrollView {

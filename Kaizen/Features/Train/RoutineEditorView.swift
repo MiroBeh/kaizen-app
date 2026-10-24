@@ -158,8 +158,9 @@ struct RoutineEditorView: View {
     }
 
     /// A Routine editor backed out of without a name or a single exercise
-    /// leaves nothing behind — the same instinct as a Session that finished
-    /// holding no sets.
+    /// leaves the list — the same instinct as a Session that finished holding
+    /// no sets. A tombstone rather than a delete: this may be an old Routine
+    /// emptied to be rebuilt, and its past Sessions still need its name.
     private func discardIfAbandoned() {
         guard routine.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
               routine.exercises.isEmpty
@@ -167,8 +168,7 @@ struct RoutineEditorView: View {
             try? context.save()
             return
         }
-        context.delete(routine)
-        try? context.save()
+        routine.tombstone(in: context)
     }
 }
 

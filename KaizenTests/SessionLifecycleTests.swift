@@ -185,6 +185,8 @@ struct SessionLifecycleTests {
         #expect(try context.fetchCount(FetchDescriptor<Session>()) == 0)
         #expect(try context.fetchCount(FetchDescriptor<SetEntry>()) == 0)
         #expect(try context.fetchCount(FetchDescriptor<Exercise>()) == 1)
+        // What `SessionDetailView` reads to know it is showing a deleted Session.
+        #expect(session.modelContext == nil)
     }
 
     @Test("Deleting a finished Session's last exercise removes the Session too")
