@@ -49,17 +49,24 @@ colour of its own lost partly for wanting it.
 
 ## Picking an exercise
 
-`exercise-picker.html` is a **proposal, and the only unsettled thing in here**.
-Today's picker is a flat scroll of 70 entries in six Muscle Group sections with
-no search, and building a six-exercise Routine means walking it six times. The
-file draws six options at device size — a search field, a *used before* block, a
-Muscle Group grid, a multi-select tray, equipment and pattern chips, and
-duplicating a Routine so the list never opens — costs each one honestly, and
-argues for a combination at the end.
+`exercise-picker.html` is the argument behind the picker. The old one was a flat
+scroll of 70 entries in six Muscle Group sections with no search, and building a
+six-exercise Routine meant walking it six times. The file draws six options at
+device size — a search field, a *used before* block, a Muscle Group grid, a
+multi-select tray, equipment and pattern chips, and duplicating a Routine so the
+list never opens — and costs each one honestly.
 
-Like `branding.html` and unlike `current.html`, **it does not track the app**.
-If one of these ships, `current.html` is what changes to match it, and this file
-stays as the argument that was had.
+**B + A + D won and are built**: a `USED BEFORE` block ranked by recency, a
+search field matching on word starts, and a tray that stages several exercises
+and adds them in one go. The tray is the Routine editor only — mid-Session the
+picker still takes one exercise and closes, because that is the screen used with
+a barbell waiting. *Used Before* is in `CONTEXT.md`, with the rule that keeps it
+a reading rather than a recommendation.
+
+Like `branding.html` and unlike `current.html`, **the file does not track the
+app**: C, E and F are kept in it as what the three that shipped were weighed
+against. The picker is not one of the four screens in `current.html`, so nothing
+there had to move.
 
 ## The four screens (`current.html`)
 

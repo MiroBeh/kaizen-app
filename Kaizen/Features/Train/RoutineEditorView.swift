@@ -90,16 +90,20 @@ struct RoutineEditorView: View {
         .safeAreaInset(edge: .top, spacing: 0) { header }
         .navigationBarHidden(true)
         .sheet(isPresented: $showingPicker) {
-            // The picker never filters or greys out an exercise already in the
-            // Routine: the same one may legitimately appear twice.
-            ExercisePickerView { exercise in
-                let row = routine.append(exercise, in: context)
+            // Building a Routine is picking several, so the picker stages them
+            // and hands the whole list over at once — one visit instead of one
+            // per exercise. It never filters or greys out an exercise already in
+            // the Routine: the same one may legitimately appear twice.
+            ExercisePickerView(mode: .many { picked in
+                let added = picked.map { routine.append($0, in: context) }
                 try? context.save()
-                // Adding an exercise opens its set-count editor immediately,
+                // One exercise still opens its set-count editor immediately,
                 // with the field empty, so the Routine never holds a number the
-                // user did not choose.
-                editingSets = row
-            }
+                // user did not choose. Several do not: six sheets in a row is
+                // not a flow, and they land reading NO SETS — a state the row
+                // already has, and a tap each to fill in.
+                if added.count == 1 { editingSets = added.first }
+            })
         }
         .sheet(isPresented: Binding(
             get: { editingSets != nil },

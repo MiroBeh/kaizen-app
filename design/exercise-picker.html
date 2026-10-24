@@ -189,8 +189,19 @@
       rules the app already holds to. They are not mutually exclusive — the last section picks a
       combination and says what to build first.</p>
 
+    <div class="box" style="border-color:var(--ink-hi)">
+      <h4 style="color:var(--ink-hi)">Settled — B + A + D are built</h4>
+      <ul>
+        <li><b>B · Used before</b>, <b>A · Search field</b> and <b>D · Multi-select tray</b> shipped
+          together as the combination this file argues for; the last section draws what they add up
+          to. The tray is the Routine editor only — the logging screen still picks one and closes.</li>
+        <li><b>C, E and F were not built.</b> They are kept below as what was weighed against the
+          three that were, with their costs as they stood on the day.</li>
+      </ul>
+    </div>
+
     <div class="box">
-      <h4>What the picker is today — the constraints any option inherits</h4>
+      <h4>What the picker was — the constraints every option inherited</h4>
       <ul>
         <li><b>70 exercises, six sections.</b> <code>Kaizen/Resources/exercise-catalog.json</code> at
           <code>catalogVersion 1</code>: legs 19, back 12, arms 12, shoulders 10, chest 9, core 8.</li>
@@ -235,6 +246,7 @@
       into one ranked list of matches, each row carrying its group as a right-hand caption so you never
       lose where it came from. An empty field is today's picker, unchanged.</p>
     <div class="tags">
+      <span class="tag hi">built</span>
       <span class="tag hi">no new data</span>
       <span class="tag">no schema change</span>
       <span class="tag">~half a day</span>
@@ -371,6 +383,7 @@
       opens with a pinned block of the exercises you have really trained, most recent first, and the
       six sections sit underneath it untouched. No typing, no scroll, no new taxonomy.</p>
     <div class="tags">
+      <span class="tag hi">built</span>
       <span class="tag hi">no new data</span>
       <span class="tag">no schema change</span>
       <span class="tag">~a day</span>
@@ -642,6 +655,7 @@
       afterwards, on the Routine page, where a row with no Prescription already reads
       <code>NO SETS</code>.</p>
     <div class="tags">
+      <span class="tag hi">built</span>
       <span class="tag hi">no new data</span>
       <span class="tag">~30 interactions → ~10</span>
       <span class="tag warn">routine editor only</span>
@@ -1099,10 +1113,10 @@
 
       <div class="prose">
         <div class="pick">
-          <h3>B + A, then D</h3>
+          <h3>B + A, then D — and that is what was built</h3>
           <p>Two of these need no new data, no new screen and no taxonomy anyone has to agree on, and
             between them they cover both halves of the complaint: <b>the list is long</b>, and
-            <b>you walk it once per exercise</b>.</p>
+            <b>you walk it once per exercise</b>. All three shipped, in this order.</p>
           <ol>
             <li><b>Ship B first.</b> A <code>USED BEFORE</code> block, ranked by recency, capped at
               ten. It is the single highest-value change on this page because it makes the common pick
@@ -1133,10 +1147,12 @@
   </section>
 
   <footer>
-    <p><b>This file is a proposal, not a record of the app.</b> Unlike <code>current.html</code>, which
-      tracks what the SwiftUI in <code>Kaizen/</code> renders, nothing here is built. If one of these
-      options ships, <code>current.html</code> is what changes to match it, and this file stays as the
-      argument that was had — or gets deleted along with the options that lost.</p>
+    <p><b>This file is the argument, not a record of the app.</b> Unlike <code>current.html</code>,
+      which tracks what the SwiftUI in <code>Kaizen/</code> renders, this one is dated by the commit
+      that made the decision: <b>B, A and D are built</b> and the screens above are what they look
+      like; C, E and F are kept as what they were weighed against. Nothing here will be brought back
+      into line with a later redesign — if the picker is reopened, it gets a new file and a new
+      argument.</p>
     <p style="margin-top:12px">Drawn at 390 × 844 against <code>Kaizen/Features/Train/ExercisePickerView.swift</code>,
       <code>RoutineEditorView.swift</code>, <code>Kaizen/Resources/exercise-catalog.json</code> (v1, 70
       entries) and the rules in <code>CONTEXT.md</code>, <code>design/README.md</code> and
