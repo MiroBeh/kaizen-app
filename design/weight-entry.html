@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kaizen — Weight Entry</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0C0C0D; --panel:#161618; --panel-2:#1D1E21; --rail:#111113;
+    --line:#2C2D30; --line-2:#26272A;
+    --dim:#909297; --faint:#5A5C61; --ink:#E6E6E8; --ink-hi:#FFFFFF;
+    --disp:'Space Grotesk','Helvetica Neue',sans-serif;
+    --body:'IBM Plex Sans','Helvetica Neue',sans-serif;
+    --mono:'IBM Plex Mono',ui-monospace,monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#070708;color:var(--ink);font-family:var(--body);padding:40px 16px 80px;-webkit-tap-highlight-color:transparent}
+  .sheet{max-width:1680px;margin:0 auto}
+  .sheet > header{max-width:800px;margin:0 auto 40px;text-align:center}
+  .kicker{font-family:var(--mono);font-size:11px;letter-spacing:.24em;color:var(--dim);text-transform:uppercase}
+  h1{font-family:var(--disp);font-size:40px;font-weight:700;letter-spacing:.04em;margin:8px 0 14px;color:var(--ink-hi)}
+  .sheet > header p{font-size:15px;line-height:1.6;color:#B9BABE}
+  .note{margin-top:18px;font-size:13px;line-height:1.65;color:var(--dim);border-top:1px solid var(--line);padding-top:16px;text-align:left}
+  .note b{color:var(--ink);font-weight:600}
+  .note code{font-family:var(--mono);font-size:12px;color:var(--ink)}
+  .note + .note{margin-top:14px;border-top:0;padding-top:0}
+
+  .rail{display:flex;gap:28px;overflow-x:auto;padding:8px 4px 28px;scroll-snap-type:x proximity;align-items:flex-start}
+  .slot{flex:0 0 auto;scroll-snap-align:center;width:390px}
+  .slot > figcaption{margin:0 0 12px}
+  .slot figcaption .tag{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--dim);text-transform:uppercase}
+  .slot figcaption b{display:block;font-family:var(--disp);font-size:18px;letter-spacing:.02em;color:var(--ink-hi);margin:5px 0 4px;font-weight:500}
+  .slot figcaption span.sub{display:block;font-size:13px;line-height:1.55;color:var(--dim)}
+
+  /* ---- phone ---- */
+  .phone{width:390px;height:844px;background:var(--bg);border:1px solid var(--line);border-radius:28px;
+         overflow:hidden;display:flex;flex-direction:column;position:relative}
+  .scanline{position:absolute;inset:0;pointer-events:none;z-index:5;
+            background:repeating-linear-gradient(to bottom,rgba(255,255,255,.012) 0 1px,transparent 1px 3px)}
+  .scr{flex:1;display:flex;flex-direction:column;min-height:0;position:relative;z-index:1}
+
+  /* sheet chrome: this is a modal over the WEIGHT tab */
+  .navbar{height:52px;flex-shrink:0;border-bottom:1px solid var(--line);background:var(--rail);
+          display:flex;align-items:center;justify-content:space-between;padding:0 16px}
+  .navbar .ttl{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--ink-hi)}
+  .navbar button{background:none;border:0;color:var(--dim);font-family:var(--mono);font-size:11px;
+                 letter-spacing:.14em;cursor:pointer;padding:6px 0}
+  .body{flex:1;min-height:0;padding:18px 20px 22px;display:flex;flex-direction:column;gap:14px}
+
+  .unit{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--dim)}
+  .sublabel{font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--dim)}
+  .hairline{display:flex;align-items:center;gap:8px}
+  .hairline > div{flex-grow:1;height:1px;background:var(--line)}
+
+  /* the readout — the number being built, never an input with a number in it */
+  .readout{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;
+           display:flex;flex-direction:column;gap:10px;position:relative}
+  .readout .brk{position:absolute;width:10px;height:10px;border-color:var(--line);border-style:solid;border-width:0}
+  .readout .brk.tl{top:-1px;left:-1px;border-top-width:1px;border-left-width:1px}
+  .readout .brk.br{bottom:-1px;right:-1px;border-bottom-width:1px;border-right-width:1px}
+  .readout.live{border-color:#4A4C51}
+  .val{display:flex;align-items:baseline;gap:9px;min-height:74px}
+  .val .n{font-family:var(--disp);font-size:68px;font-weight:700;color:var(--ink-hi);line-height:1;
+          letter-spacing:.01em;font-variant-numeric:tabular-nums}
+  .val .n.empty{color:#3A3B3F}
+  .val .u{font-family:var(--mono);font-size:13px;letter-spacing:.14em;color:var(--dim)}
+  .caret{display:inline-block;width:3px;height:52px;background:var(--ink-hi);margin-left:2px;
+         transform:translateY(4px);animation:blink 1.1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+
+  .stamp{display:flex;align-items:center;justify-content:space-between}
+  .stamp .when{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--dim)}
+  .stamp button{background:none;border:0;color:var(--faint);font-family:var(--mono);font-size:10px;
+                letter-spacing:.16em;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+
+  /* reference strip: last weigh-in, read-only, above the input and never in it */
+  .ref{display:flex;align-items:baseline;justify-content:space-between;padding:11px 14px;
+       border:1px solid var(--line-2);border-radius:12px;background:#121214}
+  .ref .rl{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--dim)}
+  .ref .rv{font-family:var(--disp);font-size:19px;font-weight:500;color:var(--ink)}
+
+  /* keys, shared by all three */
+  .grid{display:grid;gap:9px}
+  .key{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;color:var(--ink-hi);
+       font-family:var(--disp);font-size:27px;font-weight:500;cursor:pointer;display:flex;
+       align-items:center;justify-content:center;user-select:none;transition:background .06s,border-color .06s;
+       font-variant-numeric:tabular-nums}
+  .key:active,.key.hit{background:#34353A;border-color:#5A5C61}
+  .key.meta{font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--dim);font-weight:400}
+  .key.delta{font-family:var(--disp);font-size:21px;font-weight:500}
+  .key.sel{background:var(--ink-hi);border-color:var(--ink-hi);color:#0C0C0D}
+  .key[disabled]{opacity:.28;cursor:default}
+
+  .commit{background:var(--ink-hi);color:#0C0C0D;border:0;border-radius:12px;height:54px;
+          font-family:var(--mono);font-size:12px;letter-spacing:.2em;font-weight:600;cursor:pointer;
+          width:100%;display:flex;align-items:center;justify-content:center;gap:10px;flex-shrink:0}
+  .commit .pv{font-family:var(--disp);font-size:16px;font-weight:700;letter-spacing:0}
+  .commit:disabled{background:var(--panel-2);color:#4A4C51;cursor:default}
+
+  /* written confirmation state */
+  .done{position:absolute;inset:0;background:var(--bg);z-index:4;display:none;
+         flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:40px}
+  .done.show{display:flex}
+  .done .tick{width:62px;height:62px;border:1px solid var(--ink-hi);border-radius:50%;display:flex;
+              align-items:center;justify-content:center;font-size:27px;color:var(--ink-hi)}
+  .done .dv{font-family:var(--disp);font-size:46px;font-weight:700;color:var(--ink-hi)}
+  .done .dl{font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--dim);text-align:center;line-height:1.9}
+  .done .undo{margin-top:6px;background:transparent;border:1px solid var(--line);color:var(--ink);
+              border-radius:10px;padding:11px 20px;font-family:var(--mono);font-size:11px;
+              letter-spacing:.16em;cursor:pointer}
+
+  /* tap meter under each phone */
+  .meter{margin-top:14px;display:flex;align-items:center;gap:12px;font-family:var(--mono);
+         font-size:10px;letter-spacing:.16em;color:var(--dim)}
+  .meter .count{font-family:var(--disp);font-size:22px;font-weight:700;color:var(--ink-hi);
+                letter-spacing:0;font-variant-numeric:tabular-nums}
+  .meter .best{margin-left:auto;color:var(--faint)}
+  .meter button{background:none;border:1px solid var(--line);color:var(--dim);border-radius:8px;
+                padding:6px 10px;font-family:var(--mono);font-size:9px;letter-spacing:.16em;cursor:pointer}
+
+  /* comparison */
+  .verdict{max-width:900px;margin:34px auto 0}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line-2);vertical-align:top;line-height:1.5}
+  th{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase;font-weight:400}
+  td b{color:var(--ink-hi);font-weight:600}
+  td.num{font-family:var(--disp);font-weight:700;color:var(--ink-hi);font-size:16px}
+  h2{font-family:var(--disp);font-size:22px;font-weight:700;letter-spacing:.03em;color:var(--ink-hi);margin:0 0 14px}
+  h3{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--dim);margin:26px 0 10px;text-transform:uppercase}
+  .verdict p{font-size:14px;line-height:1.7;color:#B9BABE;margin-bottom:12px}
+  .verdict p b{color:var(--ink-hi)}
+  .verdict ul{margin:0 0 12px 18px;font-size:14px;line-height:1.7;color:#B9BABE}
+  .verdict li{margin-bottom:7px}
+  .verdict li b{color:var(--ink-hi)}
+
+  @media (max-width:860px){
+    body{padding:24px 0 60px}
+    .sheet > header{padding:0 16px}
+    .rail{gap:20px;padding-left:16px;padding-right:16px}
+    .verdict{padding:0 16px}
+    table{font-size:12px}
+    th,td{padding:9px 7px}
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header>
+    <div class="kicker">Kaizen · prototype · weight entry</div>
+    <h1>THREE WAYS TO TYPE 82.4</h1>
+    <p>Three replacements for the weigh-in sheet, drawn against one another. All three are
+      tappable — use them, don't just look at them, and watch the tap counter under each.</p>
+    <div class="note">
+      <b>The brief.</b> The weigh-in is the first thing that happens in the day: barefoot, half
+      awake, phone in one hand, having just stepped off the scale and read a number off it. The
+      user is not choosing a weight, they are <i>transcribing</i> one they can already see. So the
+      job is not precision-finding, it is getting four known digits into the app with the fewest
+      taps and no aiming.
+    </div>
+    <div class="note">
+      <b>Why the slider goes.</b> The built sheet seeds a slider from the last weigh-in and asks
+      for 0.1&nbsp;kg out of a 30–250&nbsp;kg track: one pixel is roughly 0.6&nbsp;kg, so every
+      entry ends in a nudge-and-squint on <code>−0.1</code> / <code>+0.1</code>. It also breaks
+      this folder's own rule — <b>no number is ever placed in an input</b>
+      (<code>design/README.md</code>, ADR&nbsp;0002): the slider arrives already holding
+      yesterday's weight, so a tap-to-dismiss writes a weigh-in nobody typed. Every prototype
+      here starts empty.
+    </div>
+    <div class="note">
+      <b>What is not wired.</b> <code>CHANGE</code> on the date stamp and the <code>⌨</code>
+      escape hatches in B and C only flash — prototype A <i>is</i> what the escape hatch opens
+      onto, and the date picker is the system one. Every prototype references the same previous
+      weigh-in, <b>82.1 kg, yesterday 06:52</b>, so the three are comparable; in C the kilo row
+      is drawn from a fixed 80–85 band rather than computed. Haptics, the thing that most decides
+      whether a keypad feels exact with your eyes shut, cannot be drawn here at all.
+    </div>
+  </header>
+
+  <div class="rail">
+
+    <!-- ============================= A: KEYPAD ============================= -->
+    <figure class="slot">
+      <figcaption>
+        <span class="tag">A / Keypad</span>
+        <b>Own the keyboard</b>
+        <span class="sub">Four fat keys wide, decimal fixed. Digits fill from the right, like a
+          till: <code>8 2 4</code> reads 82.4. Nothing to aim at, nothing to dismiss.</span>
+      </figcaption>
+      <div class="phone" id="A">
+        <div class="scanline"></div>
+        <div class="scr">
+          <div class="navbar">
+            <button data-act="reset">CANCEL</button>
+            <span class="ttl">WEIGH IN</span>
+            <button style="visibility:hidden">CANCEL</button>
+          </div>
+          <div class="body">
+            <section class="readout live">
+              <span class="brk tl"></span><span class="brk br"></span>
+              <div class="sublabel">BODY WEIGHT</div>
+              <div class="val"><span class="n empty" data-out>—</span><span class="u">KG</span></div>
+              <div class="stamp">
+                <span class="when">TODAY · 06:41</span>
+                <button>CHANGE</button>
+              </div>
+            </section>
+
+            <div class="ref">
+              <span class="rl">LAST · YESTERDAY 06:52</span>
+              <span class="rv">82.1</span>
+            </div>
+
+            <div style="flex:1"></div>
+
+            <div class="grid" style="grid-template-columns:repeat(3,1fr);grid-auto-rows:64px">
+              <button class="key" data-d="1">1</button>
+              <button class="key" data-d="2">2</button>
+              <button class="key" data-d="3">3</button>
+              <button class="key" data-d="4">4</button>
+              <button class="key" data-d="5">5</button>
+              <button class="key" data-d="6">6</button>
+              <button class="key" data-d="7">7</button>
+              <button class="key" data-d="8">8</button>
+              <button class="key" data-d="9">9</button>
+              <button class="key meta" data-act="clear">CLR</button>
+              <button class="key" data-d="0">0</button>
+              <button class="key meta" data-act="back">⌫</button>
+            </div>
+
+            <button class="commit" data-act="commit" disabled>
+              <span>LOG WEIGH-IN</span><span class="pv" data-pv></span>
+            </button>
+          </div>
+        </div>
+        <div class="done">
+          <div class="tick">✓</div>
+          <div class="dv" data-dv>82.4</div>
+          <div class="dl">LOGGED · TODAY 06:41<br><span style="color:var(--faint)">▼ 0.3 ON YESTERDAY</span></div>
+          <button class="undo" data-act="reset">RUN IT AGAIN</button>
+        </div>
+      </div>
+      <div class="meter">
+        <span class="count" data-taps>0</span><span>TAPS</span>
+        <span class="best">FLOOR · 4</span>
+        <button data-act="reset">RESET</button>
+      </div>
+    </figure>
+
+    <!-- ============================= B: NUDGE ============================= -->
+    <figure class="slot">
+      <figcaption>
+        <span class="tag">B / Deltas</span>
+        <b>Say what changed</b>
+        <span class="sub">Nobody wakes up 4&nbsp;kg heavier. The screen states yesterday
+          read-only and offers the eight steps a night can actually move you — one tap is the
+          usual morning.</span>
+      </figcaption>
+      <div class="phone" id="B">
+        <div class="scanline"></div>
+        <div class="scr">
+          <div class="navbar">
+            <button data-act="reset">CANCEL</button>
+            <span class="ttl">WEIGH IN</span>
+            <button style="visibility:hidden">CANCEL</button>
+          </div>
+          <div class="body">
+            <section class="readout">
+              <span class="brk tl"></span><span class="brk br"></span>
+              <div class="sublabel">BODY WEIGHT</div>
+              <div class="val"><span class="n empty" data-out>—</span><span class="u">KG</span></div>
+              <div class="stamp">
+                <span class="when">TODAY · 06:41</span>
+                <button>CHANGE</button>
+              </div>
+            </section>
+
+            <div class="ref">
+              <span class="rl">YESTERDAY 06:52</span>
+              <span class="rv">82.1</span>
+            </div>
+
+            <div style="flex:1"></div>
+
+            <div class="hairline"><span class="sublabel">FROM YESTERDAY</span><div></div></div>
+            <div class="grid" style="grid-template-columns:repeat(4,1fr);grid-auto-rows:62px">
+              <button class="key delta" data-n="-1">−1.0</button>
+              <button class="key delta" data-n="-0.5">−0.5</button>
+              <button class="key delta" data-n="-0.3">−0.3</button>
+              <button class="key delta" data-n="-0.1">−0.1</button>
+              <button class="key delta" data-n="0.1">+0.1</button>
+              <button class="key delta" data-n="0.3">+0.3</button>
+              <button class="key delta" data-n="0.5">+0.5</button>
+              <button class="key delta" data-n="1">+1.0</button>
+            </div>
+            <button class="key meta" data-n="0" style="height:50px">UNCHANGED · 82.1</button>
+            <button class="key meta" data-act="kbd" style="height:46px;font-size:11px">
+              ⌨ SOMETHING ELSE — TYPE IT
+            </button>
+
+            <button class="commit" data-act="commit" disabled>
+              <span>LOG WEIGH-IN</span><span class="pv" data-pv></span>
+            </button>
+          </div>
+        </div>
+        <div class="done">
+          <div class="tick">✓</div>
+          <div class="dv" data-dv>82.4</div>
+          <div class="dl">LOGGED · TODAY 06:41<br><span style="color:var(--faint)">▼ 0.3 ON YESTERDAY</span></div>
+          <button class="undo" data-act="reset">RUN IT AGAIN</button>
+        </div>
+      </div>
+      <div class="meter">
+        <span class="count" data-taps>0</span><span>TAPS</span>
+        <span class="best">FLOOR · 2</span>
+        <button data-act="reset">RESET</button>
+      </div>
+    </figure>
+
+    <!-- ============================= C: TWO TAPS ============================= -->
+    <figure class="slot">
+      <figcaption>
+        <span class="tag">C / Two taps</span>
+        <b>The whole, then the tenth</b>
+        <span class="sub">Body weight lives in a 5&nbsp;kg band for months. Pick the kilo, pick
+          the tenth, and the second tap is the save — no confirm, an undo instead.</span>
+      </figcaption>
+      <div class="phone" id="C">
+        <div class="scanline"></div>
+        <div class="scr">
+          <div class="navbar">
+            <button data-act="reset">CANCEL</button>
+            <span class="ttl">WEIGH IN</span>
+            <button style="visibility:hidden">CANCEL</button>
+          </div>
+          <div class="body">
+            <section class="readout">
+              <span class="brk tl"></span><span class="brk br"></span>
+              <div class="sublabel">BODY WEIGHT</div>
+              <div class="val"><span class="n empty" data-out>—</span><span class="u">KG</span></div>
+              <div class="stamp">
+                <span class="when">TODAY · 06:41</span>
+                <button>CHANGE</button>
+              </div>
+            </section>
+
+            <div style="flex:1"></div>
+
+            <div class="hairline"><span class="sublabel" data-step1>1 · KILOS</span><div></div>
+              <span class="sublabel" style="color:var(--faint)">LAST 90 DAYS: 80–85</span></div>
+            <div class="grid" style="grid-template-columns:repeat(3,1fr);grid-auto-rows:60px" data-kilos>
+              <button class="key" data-k="80">80</button>
+              <button class="key" data-k="81">81</button>
+              <button class="key" data-k="82">82</button>
+              <button class="key" data-k="83">83</button>
+              <button class="key" data-k="84">84</button>
+              <button class="key meta" data-act="kbd">⌨ OTHER</button>
+            </div>
+
+            <div class="hairline" style="margin-top:4px"><span class="sublabel" data-step2>2 · TENTHS</span><div></div></div>
+            <div class="grid" style="grid-template-columns:repeat(5,1fr);grid-auto-rows:60px" data-tenths>
+              <button class="key" data-t="0" disabled>.0</button>
+              <button class="key" data-t="1" disabled>.1</button>
+              <button class="key" data-t="2" disabled>.2</button>
+              <button class="key" data-t="3" disabled>.3</button>
+              <button class="key" data-t="4" disabled>.4</button>
+              <button class="key" data-t="5" disabled>.5</button>
+              <button class="key" data-t="6" disabled>.6</button>
+              <button class="key" data-t="7" disabled>.7</button>
+              <button class="key" data-t="8" disabled>.8</button>
+              <button class="key" data-t="9" disabled>.9</button>
+            </div>
+            <div class="sublabel" style="color:var(--faint);text-align:center;padding-top:2px">
+              THE TENTH SAVES IT · UNDO FOR 5 SECONDS
+            </div>
+          </div>
+        </div>
+        <div class="done">
+          <div class="tick">✓</div>
+          <div class="dv" data-dv>82.4</div>
+          <div class="dl">LOGGED · TODAY 06:41<br><span style="color:var(--faint)">▼ 0.3 ON YESTERDAY</span></div>
+          <button class="undo" data-act="reset">UNDO</button>
+        </div>
+      </div>
+      <div class="meter">
+        <span class="count" data-taps>0</span><span>TAPS</span>
+        <span class="best">FLOOR · 2</span>
+        <button data-act="reset">RESET</button>
+      </div>
+    </figure>
+
+  </div>
+
+  <div class="verdict">
+    <h2>What each one costs</h2>
+    <table>
+      <thead>
+        <tr><th style="width:15%">&nbsp;</th><th style="width:9%">Taps</th><th style="width:38%">What it gets right</th><th style="width:38%">What it gets wrong</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>A · Keypad</b></td>
+          <td class="num">4</td>
+          <td>One mental model, and it's the one every scale and phone already taught: read the
+            number, type the number. Works on day one with no history, works after a holiday,
+            works at 98.6 and at 61.2. Nothing is ever pre-chosen, so no entry is ever
+            accidental.</td>
+          <td>Four taps is the floor and it never gets better — the thousandth weigh-in costs
+            what the first did. It is also the least interesting screen of the three, which is
+            another way of saying it is the only one with nothing to be clever about.</td>
+        </tr>
+        <tr>
+          <td><b>B · Deltas</b></td>
+          <td class="num">2</td>
+          <td>Matches what the data actually does: an overnight move of more than a kilo is rare.
+            Arithmetic the half-awake user would otherwise do in their head is done by the
+            screen, and the whole thing is reachable by one thumb.</td>
+          <td><b>It needs yesterday to exist</b>, and silently degrades on a gap — after a week
+            away, ±1.0&nbsp;kg is useless and you fall through to the keyboard. It also quietly
+            re-introduces what the slider did wrong: the first tap writes a number derived
+            from the last weigh-in rather than one that was read off the scale, so a mis-tap
+            lands a plausible-looking lie in the only record there is.</td>
+        </tr>
+        <tr>
+          <td><b>C · Two taps</b></td>
+          <td class="num">2</td>
+          <td>Two taps, both of them a direct statement of the digits on the scale — nothing is
+            computed from history, the band only decides which six keys get drawn. Big targets,
+            no keyboard, no confirm step, and the fastest path is also the plainest.</td>
+          <td>Commit-on-tap means a fat thumb writes a weigh-in, so it leans hard on undo — and
+            undo has five seconds and then the entry is just a row to swipe away. The kilo band
+            also has to be right, which means it has to be derived, which means day one and a
+            6&nbsp;kg cut both land on <code>⌨ OTHER</code>.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>The recommendation</h3>
+    <p><b>Build C, and keep A inside it as the <code>⌨ OTHER</code> path.</b> C is the only one
+      that hits two taps without inferring anything about what you weigh — the history picks
+      which keys are drawn, never which number is entered, so the rule that no number is ever
+      placed in an input survives intact. A is the honest fallback it needs anyway: when there
+      is no 90-day band to draw a row of kilos from, C's first row <i>is</i> A.</p>
+    <p><b>B is the one to argue about.</b> It is the fewest taps on the most mornings and it
+      reads beautifully, but it answers a question the user wasn't asked — they are holding a
+      number, not a difference, and making them subtract 82.1 from 82.4 to find the key to press
+      is more work than typing 824. It is here because that trade is worth saying out loud and
+      rejecting, not because it is close.</p>
+
+    <h3>Open, either way</h3>
+    <ul>
+      <li><b>Commit-on-tap vs. a confirm bar.</b> C saves on the tenth; A and B have a
+        <code>LOG WEIGH-IN</code> bar. Swipe-to-delete on the entries list already makes a wrong
+        row recoverable (ADR&nbsp;0003 covers what a delete may not reach), which is the
+        argument for letting the tenth save — but it is a decision, not a detail.</li>
+      <li><b>The date.</b> All three stamp <code>TODAY · 06:41</code> and hide the picker behind
+        <code>CHANGE</code>. The morning path never touches it; backfilling costs a tap it
+        didn't before.</li>
+      <li><b>Where the band comes from.</b> C needs a kilo row. Min/max over 90 days is drawn
+        here; a 7-day average ±2 is tighter but strands you after a jump.</li>
+      <li><b>Haptics.</b> Not drawable. A light tick per key and a heavier one on the write is
+        most of what makes a keypad feel exact with your eyes half shut.</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+(() => {
+  const LAST = 82.1;             // the previous weigh-in every prototype references
+  const fmt = v => v.toFixed(1);
+
+  // Each phone is one little state machine. `value` is null until the user acts:
+  // no prototype starts holding a number.
+  document.querySelectorAll('.phone').forEach(phone => {
+    const out    = phone.querySelector('[data-out]');
+    const pv     = phone.querySelector('[data-pv]');
+    const commit = phone.querySelector('[data-act="commit"]');
+    const done   = phone.querySelector('.done');
+    const dv     = phone.querySelector('[data-dv]');
+    const readout= phone.querySelector('.readout');
+    const slot   = phone.closest('.slot');
+    const tapsEl = slot.querySelector('[data-taps]');
+
+    const st = { digits: '', value: null, kilos: null, taps: 0 };
+
+    function render() {
+      const txt = phone.id === 'A' ? digitsText() : (st.value === null ? '—' : fmt(st.value));
+      const empty = txt === '—';
+      out.textContent = txt;
+      out.classList.toggle('empty', empty);
+      readout.classList.toggle('live', !empty || phone.id === 'A');
+      if (commit) {
+        const ready = current() !== null;
+        commit.disabled = !ready;
+        pv.textContent = ready ? fmt(current()) : '';
+      }
+      tapsEl.textContent = st.taps;
+    }
+
+    // A types into a fixed one-decimal field: digits shift in from the right.
+    function digitsText() {
+      if (!st.digits) return '—';
+      const padded = st.digits.padStart(2, '0');
+      return padded.slice(0, -1) + '.' + padded.slice(-1);
+    }
+    function current() {
+      if (phone.id === 'A') {
+        if (!st.digits) return null;
+        const v = parseInt(st.digits, 10) / 10;
+        return v >= 20 && v <= 300 ? v : null;   // 824 → 82.4; 8 → 0.8, not a body weight
+      }
+      return st.value;
+    }
+
+    function write() {
+      const v = current();
+      if (v === null) return;
+      dv.textContent = fmt(v);
+      done.querySelector('.dl').innerHTML =
+        'LOGGED · TODAY 06:41<br><span style="color:var(--faint)">' +
+        (v === LAST ? '— LEVEL WITH YESTERDAY'
+                    : (v < LAST ? '▼ ' : '▲ ') + fmt(Math.abs(v - LAST)) + ' ON YESTERDAY') +
+        '</span>';
+      done.classList.add('show');
+    }
+
+    function reset() {
+      st.digits = ''; st.value = null; st.kilos = null; st.taps = 0;
+      done.classList.remove('show');
+      phone.querySelectorAll('.key.sel').forEach(k => k.classList.remove('sel'));
+      phone.querySelectorAll('[data-tenths] .key').forEach(k => k.disabled = true);
+      const s1 = phone.querySelector('[data-step1]'), s2 = phone.querySelector('[data-step2]');
+      if (s1) { s1.style.color = 'var(--ink-hi)'; s2.style.color = 'var(--dim)'; }
+      render();
+    }
+
+    phone.addEventListener('click', e => {
+      const el = e.target.closest('button');
+      if (!el) return;
+      const act = el.dataset.act;
+
+      if (act === 'reset') { reset(); return; }
+      st.taps++;
+
+      if (el.dataset.d !== undefined) {                 // A: a digit
+        if (st.digits.length < 4) st.digits += el.dataset.d;
+      } else if (act === 'back') {
+        st.digits = st.digits.slice(0, -1);
+      } else if (act === 'clear') {
+        st.digits = '';
+      } else if (el.dataset.n !== undefined) {          // B: a delta from yesterday
+        st.value = Math.round((LAST + parseFloat(el.dataset.n)) * 10) / 10;
+        phone.querySelectorAll('.key.sel').forEach(k => k.classList.remove('sel'));
+        el.classList.add('sel');
+      } else if (el.dataset.k !== undefined) {          // C: the kilo
+        st.kilos = parseInt(el.dataset.k, 10);
+        st.value = null;
+        phone.querySelectorAll('[data-kilos] .key').forEach(k => k.classList.remove('sel'));
+        el.classList.add('sel');
+        phone.querySelectorAll('[data-tenths] .key').forEach(k => { k.disabled = false; k.classList.remove('sel'); });
+        phone.querySelector('[data-step1]').style.color = 'var(--dim)';
+        phone.querySelector('[data-step2]').style.color = 'var(--ink-hi)';
+      } else if (el.dataset.t !== undefined) {          // C: the tenth — and the save
+        if (st.kilos === null) { st.taps--; return; }
+        st.value = st.kilos + parseInt(el.dataset.t, 10) / 10;
+        el.classList.add('sel');
+        render();
+        setTimeout(write, 140);
+        return;
+      } else if (act === 'commit') {
+        render(); write(); return;
+      } else if (act === 'kbd') {
+        // The escape hatch. Prototype A is what it opens onto; this just says so.
+        el.classList.add('hit');
+        setTimeout(() => el.classList.remove('hit'), 160);
+      }
+      render();
+    });
+
+    slot.querySelector('.meter [data-act="reset"]').addEventListener('click', reset);
+    reset();
+  });
+})();
+</script>
+</body>
+</html>
