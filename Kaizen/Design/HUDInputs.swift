@@ -13,10 +13,8 @@ import SwiftUI
 
 /// One field, with one job: the keyboard and the typing rule.
 ///
-/// It starts empty and stays empty until the user types. Nothing is ever placed
-/// in it for them — not the plan, which holds no weight and no rep count, and
-/// not last time, which is shown whole above the input and never written into
-/// it. A number in this field is always one somebody chose.
+/// The logging screen fills it from the set it lines up with last time; the
+/// plan holds no weight and no rep count to put there.
 struct HUDNumberField<Focus: Hashable>: View {
     enum Kind {
         case reps, weight
@@ -238,9 +236,8 @@ struct HUDSmallAction: View {
 /// The picker's query field, and the only text input in the app.
 ///
 /// Every other field here is a number that gets stored. What is typed into this
-/// one filters a list and is then thrown away, so the rule the rest hold to —
-/// nothing is ever placed in a field for you — has nothing to bite on: there is
-/// no value the app could put here on the user's behalf.
+/// one filters a list and is then thrown away: there is no value the app could
+/// put here on the user's behalf.
 ///
 /// Typing is capitalised because the list it filters is, so what you type and
 /// what you are reading are the same shape.

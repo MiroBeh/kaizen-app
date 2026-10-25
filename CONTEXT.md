@@ -76,9 +76,9 @@ _Avoid_: Exercise log, slot, block
 
 **Set Entry**:
 One logged set within a Session Exercise: the reps performed and the weight used,
-both typed by the user — nothing else can write a set, except the lock screen's
-tick, which logs a stepped suggestion (see
-[ADR 0005](docs/adr/0005-the-lock-screen-logs-from-a-suggestion.md)).
+either typed by the user or started from Last Time and ticked as shown (see
+[ADR 0005](docs/adr/0005-the-lock-screen-logs-from-a-suggestion.md) and
+[ADR 0006](docs/adr/0006-the-open-row-starts-from-last-time.md)).
 Always a working set — warm-ups are not logged. A Set Entry only exists once
 performed; there is no blank set waiting to be filled in. The rows the logging
 screen lays out ahead of you are drafts, not Set Entries: they hold no position,
@@ -92,17 +92,14 @@ _Avoid_: Set (bare, ambiguous with the collection), rep, log line
 
 **Last Time**:
 The most recent Session containing an Exercise, and every set performed against
-it there — the reference shown when that Exercise comes up again. Read across
-Routines, not within one: the last time you benched is the last time you
-benched, whatever Routine that Session came from, which is also the only reading
-that still answers inside an ad-hoc Session. Shown whole, verbatim and read
-only; **the app never writes it into an input**, because a weight's meaning is the
-user's own convention and a number they did not type is not their claim. Nothing
-else is written into an input either — a Prescription holds no weight and no rep
-count to put there — so this is the only reference on the logging screen, and
-every number in a field was typed into it. An Exercise appearing twice in one
-Session has two nodes, and Last Time is both.
-_Avoid_: Previous, last set, suggested weight, prefill
+it there — the reference shown when that Exercise comes up again. Read within
+the Session's Routine first, so arm-day curls are not pull-day curls; when this
+Routine has never performed it, or the Session has no Routine, it is the last
+time the Exercise was done anywhere. Shown whole and verbatim above the open
+row, whose fields start from the set the row lines up with (see
+[ADR 0006](docs/adr/0006-the-open-row-starts-from-last-time.md)). An Exercise
+appearing twice in one Session has two nodes, and Last Time is both.
+_Avoid_: Previous, last set, suggested weight
 
 **Open Row**:
 The one row on the logging screen that is open for input: the set you are doing.

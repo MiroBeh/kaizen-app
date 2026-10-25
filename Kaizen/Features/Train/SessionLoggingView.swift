@@ -5,8 +5,9 @@ import SwiftUI
 /// editing a finished one.
 ///
 /// Three kinds of row, and only one of them is big. Done rows collapse to a
-/// dense line with a filled tick and a `−`. The open row is a block: two empty
-/// fields and a **full-width tick directly under them**, so the commit is in the
+/// dense line with a filled tick and a `−`. The open row is a block: two fields
+/// holding the set it lines up with last time and a **full-width tick directly
+/// under them**, so the commit is in the
 /// same block as the input and cannot end up behind the keyboard. Planned rows
 /// below it are dim one-liners holding no numbers — a Routine prescribes how
 /// many sets and nothing else — and tapping one makes it the open row.
@@ -49,8 +50,9 @@ struct SessionLoggingView: View {
     /// Rows added with `+ SET n`. Not stored: a row that was never ticked
     /// carries nothing, so losing it costs one tap.
     @State private var extraRows: [PersistentIdentifier: Int] = [:]
-    /// Last Time per exercise, read once — it reads finished Sessions only, so
-    /// it cannot change while this screen is open.
+    /// Last Time per exercise, within this Session's Routine first, read once —
+    /// it reads finished Sessions only, so it cannot change while this screen
+    /// is open.
     @State private var lastTimes: [PersistentIdentifier: TrainingHistory.LastTime] = [:]
     @FocusState private var focus: FieldKey?
 
@@ -384,8 +386,7 @@ struct SessionLoggingView: View {
 
             HStack(spacing: 8) {
                 // Weight left, reps right, as on the Live Activity. No `BW`
-                // control: nothing is ever put in this field, so an empty one
-                // already says no external load.
+                // control beside it: an empty field already says no external load.
                 HUDNumberField(
                     kind: .weight,
                     text: binding(key, written: written, \.weight),
@@ -594,9 +595,17 @@ struct SessionLoggingView: View {
 
     /// The draft a row is working on. For a row that holds a written set that is
     /// the set loaded back for correction — never an empty draft, which would
-    /// write a second set rather than save this one.
+    /// write a second set rather than save this one. An unwritten row starts
+    /// from a set already lifted, as the lock screen does.
     private func draft(for key: RowKey, written: SetEntry?) -> SetDraft {
-        drafts[key] ?? written.map { SetDraft(correcting: $0) } ?? SetDraft()
+        drafts[key] ?? (written ?? startingSet(for: key)).map { SetDraft(correcting: $0) } ?? SetDraft()
+    }
+
+    /// The same start `WorkoutActivity` gives the lock screen.
+    private func startingSet(for key: RowKey) -> SetEntry? {
+        guard let node = session.orderedExercises.first(where: { $0.persistentModelID == key.node }) else { return nil }
+        let lastTime = node.exercise.flatMap { lastTimes[$0.persistentModelID] }
+        return TrainingHistory.LastTime.start(row: key.row, lastTime: lastTime, done: node.orderedSets)
     }
 
     private func mutate(_ key: RowKey, written: SetEntry?, _ change: (inout SetDraft) -> Void) {
@@ -629,7 +638,7 @@ struct SessionLoggingView: View {
         var found: [PersistentIdentifier: TrainingHistory.LastTime] = [:]
         for node in session.orderedExercises {
             guard let exercise = node.exercise, found[exercise.persistentModelID] == nil else { continue }
-            if let lastTime = history.lastTime(for: exercise) {
+            if let lastTime = history.lastTime(for: exercise, in: session.routine) {
                 found[exercise.persistentModelID] = lastTime
             }
         }

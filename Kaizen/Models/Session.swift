@@ -133,8 +133,8 @@ final class SetEntry {
 /// What a Set Entry is written from: the reps performed and the weight used,
 /// travelling together because they are decided together.
 ///
-/// Every number in it was typed by the user. Nothing else can write a set — the
-/// plan holds no weight and no rep count to fall back on — so there is no
+/// Every number in it was typed by the user or started from Last Time and
+/// ticked as shown; either way the user chose to log it, so there is no
 /// provenance to record alongside them.
 ///
 /// It is what the logging screen's draft resolves to and what `SessionLifecycle`

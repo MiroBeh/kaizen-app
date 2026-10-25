@@ -47,8 +47,8 @@ Logs **what was actually lifted** — the one place the app records actuals.
   set by set as reps and weight in kilograms
 - **History**: a journal of days, with a per-exercise history carrying a
   personal best and a top-set sparkline
-- **Last time**: what you lifted on this exercise last time, shown read-only at
-  the moment of entry — and the only reference on the logging screen
+- **Last time**: what you lifted on this exercise last time in this Routine (or
+  anywhere, the first time in it), shown above the input and filled into it
 - A bundled catalog of exercises, plus any the user creates
 
 The build-ready spec is [`docs/workout-tracker-spec.md`](docs/workout-tracker-spec.md):

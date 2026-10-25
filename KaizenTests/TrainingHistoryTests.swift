@@ -53,7 +53,7 @@ struct TrainingHistoryTests {
         #expect(lastTime.setCount == 4)
     }
 
-    @Test("Last Time answers inside an ad-hoc Session, and across Routines")
+    @Test("Last Time answers inside an ad-hoc Session, across Routines")
     func lastTimeIgnoresRoutines() throws {
         let context = try makeInMemoryContext()
         let bench = Fixture.exercise(in: context)
@@ -68,6 +68,45 @@ struct TrainingHistoryTests {
         let lastTime = try #require(TrainingHistory(context: context).lastTime(for: bench))
 
         #expect(lastTime.nodes[0].map(\.summary) == ["82.5 × 8"])
+    }
+
+    @Test("Last Time reads within the Routine first, and falls back to anywhere")
+    func lastTimePrefersTheRoutine() throws {
+        let context = try makeInMemoryContext()
+        let curl = Fixture.exercise("Preacher Curl", catalogID: "preacher-curl", in: context)
+        let arms = Fixture.routine("ARMS", in: context)
+        let pull = Fixture.routine("PULL", position: 1, in: context)
+        let legs = Fixture.routine("LEGS", position: 2, in: context)
+        _ = Fixture.session(daysAgo: 8, routine: arms, performed: [(curl, [(10, 30)])], in: context)
+        _ = Fixture.session(daysAgo: 4, routine: pull, performed: [(curl, [(12, 20)])], in: context)
+        try context.save()
+
+        let history = TrainingHistory(context: context)
+
+        #expect(history.lastTime(for: curl, in: arms)?.nodes[0].map(\.summary) == ["30 × 10"])
+        // A Routine that has never done it reads the last time it was done at all.
+        #expect(history.lastTime(for: curl, in: legs)?.nodes[0].map(\.summary) == ["20 × 12"])
+        #expect(history.lastTime(for: curl)?.set(lining: 3)?.summary == "20 × 12")
+    }
+
+    @Test("Each row starts from the set it lines up with last time")
+    func eachRowStartsFromItsOwnSet() throws {
+        let context = try makeInMemoryContext()
+        let curl = Fixture.exercise("Preacher Curl", catalogID: "preacher-curl", in: context)
+        _ = Fixture.session(daysAgo: 4, performed: [(curl, [(10, 30), (8, 30)])], in: context)
+        let today = Fixture.session(daysAgo: 0, finished: false, performed: [(curl, [(11, 30)])], in: context)
+        try context.save()
+
+        let lastTime = TrainingHistory(context: context).lastTime(for: curl)
+        let done = try #require(today.orderedExercises.first).orderedSets
+        let start = { (row: Int) in TrainingHistory.LastTime.start(row: row, lastTime: lastTime, done: done)?.summary }
+
+        #expect(start(1) == "30 × 10")
+        // Set 2 is last time's set 2, not the set just done.
+        #expect(start(2) == "30 × 8")
+        // Past the end of last time, the set just done carries on.
+        #expect(start(3) == "30 × 11")
+        #expect(TrainingHistory.LastTime.start(row: 1, lastTime: nil, done: []) == nil)
     }
 
     @Test("An exercise with no history reports nothing rather than zero")

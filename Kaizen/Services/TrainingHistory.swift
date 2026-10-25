@@ -40,6 +40,20 @@ struct TrainingHistory {
         let nodes: [[SetEntry]]
 
         var setCount: Int { nodes.reduce(0) { $0 + $1.count } }
+
+        /// The set a row lines up with — row 2 gets what set 2 was — else the
+        /// final set, for a row past the end of last time.
+        func set(lining row: Int) -> SetEntry? {
+            let sets = nodes.flatMap { $0 }
+            return sets.indices.contains(row - 1) ? sets[row - 1] : sets.last
+        }
+
+        /// Where an unwritten row starts: the set it lines up with last time,
+        /// else the set just done here, else last time's final set.
+        static func start(row: Int, lastTime: LastTime?, done: [SetEntry]) -> SetEntry? {
+            let sets = lastTime?.nodes.flatMap { $0 } ?? []
+            return sets.indices.contains(row - 1) ? sets[row - 1] : done.last ?? sets.last
+        }
     }
 
     /// One Session's top set, for the sparkline.
@@ -50,16 +64,20 @@ struct TrainingHistory {
 
     // MARK: - Last Time
 
-    /// Read across Routines: the last time you benched is the last time you
-    /// benched, whatever Routine that Session came from — which is also the only
-    /// reading that still answers inside an ad-hoc Session. No Routine join.
+    /// Read within the Routine first: preacher curls on arm day are not the
+    /// preacher curls you did on pull day. An exercise this Routine has never
+    /// performed — or a Session with no Routine — falls back to the last time
+    /// it was done anywhere.
     ///
     /// `nil` for an exercise never performed, rather than an empty reading that
     /// would render as a row of dashes.
-    func lastTime(for exercise: Exercise) -> LastTime? {
-        let bySession = Dictionary(grouping: performedNodes(of: exercise)) { $0.session?.persistentModelID }
+    func lastTime(for exercise: Exercise, in routine: Routine? = nil) -> LastTime? {
+        let sessions = Array(Dictionary(grouping: performedNodes(of: exercise)) { $0.session?.persistentModelID }.values)
+        let sameRoutine = routine.map { routine in
+            sessions.filter { $0.first?.session?.routine?.persistentModelID == routine.persistentModelID }
+        } ?? []
         guard
-            let latest = bySession.values.max(by: { lhs, rhs in
+            let latest = (sameRoutine.isEmpty ? sessions : sameRoutine).max(by: { lhs, rhs in
                 (lhs.first?.session?.date ?? .distantPast) < (rhs.first?.session?.date ?? .distantPast)
             }),
             let date = latest.first?.session?.date

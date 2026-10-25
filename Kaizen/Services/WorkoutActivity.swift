@@ -44,15 +44,15 @@ enum WorkoutActivity {
         }
     }
 
-    /// The activity's state for a Session: its Open Row, starting from the set
-    /// just done in this Session, else the Last Time set the row lines up with.
+    /// The activity's state for a Session: its Open Row, starting where
+    /// `LastTime.start` says, as the logging screen does.
     static func state(for session: Session, history: TrainingHistory, keeping old: State?) -> State {
         guard let node = session.orderedExercises.first(where: { $0.sets.count < SessionRows.count(for: $0) }) else {
             return State(row: nil, exerciseName: "ALL SETS LOGGED", setLabel: "DONE", logged: old?.row == nil ? old?.logged : nil)
         }
         let row = WorkoutActivityAttributes.Row(exercise: node.position, set: node.sets.count + 1)
-        let lastTime = node.exercise.flatMap(history.lastTime(for:))?.nodes.flatMap { $0 }
-        let lined = lastTime.flatMap { $0.indices.contains(row.set - 1) ? $0[row.set - 1] : $0.last }
+        let lastTime = node.exercise.flatMap { history.lastTime(for: $0, in: session.routine) }
+        let lined = lastTime?.set(lining: row.set)
 
         var state = State(
             row: row,
@@ -67,7 +67,7 @@ enum WorkoutActivity {
             state.reps = old.reps
             state.weightTouched = old.weightTouched
             state.repsTouched = old.repsTouched
-        } else if let start = node.orderedSets.last ?? lined {
+        } else if let start = TrainingHistory.LastTime.start(row: row.set, lastTime: lastTime, done: node.orderedSets) {
             state.weightKilograms = start.weightKilograms
             state.reps = start.reps
         }
