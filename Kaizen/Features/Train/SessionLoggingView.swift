@@ -383,19 +383,20 @@ struct SessionLoggingView: View {
             }
 
             HStack(spacing: 8) {
-                HUDNumberField(
-                    kind: .reps,
-                    text: binding(key, written: written, \.reps),
-                    focus: $focus,
-                    equals: .reps(key)
-                )
-                // No `BW` control beside it: nothing is ever put in this field,
-                // so an empty one already says no external load.
+                // Weight left, reps right, as on the Live Activity. No `BW`
+                // control: nothing is ever put in this field, so an empty one
+                // already says no external load.
                 HUDNumberField(
                     kind: .weight,
                     text: binding(key, written: written, \.weight),
                     focus: $focus,
                     equals: .weight(key)
+                )
+                HUDNumberField(
+                    kind: .reps,
+                    text: binding(key, written: written, \.reps),
+                    focus: $focus,
+                    equals: .reps(key)
                 )
             }
 
@@ -500,7 +501,7 @@ struct SessionLoggingView: View {
 
         guard focus != nil else { return }
         // The keyboard was already up, so stay in it and move down the plan.
-        focus = currentOpenRow.map { FieldKey.reps($0) }
+        focus = currentOpenRow.map { FieldKey.weight($0) }
     }
 
     /// Un-ticking deletes the set, renumbers the survivors, and hands its

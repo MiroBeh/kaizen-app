@@ -132,8 +132,11 @@ private struct SetControls: View {
 }
 
 private extension WorkoutActivityAttributes.ContentState {
+    /// `BW` only for a real bodyweight set: one stepped down to zero, or a
+    /// start taken from a logged set. With nothing to start from it is empty.
     var weightText: String {
-        weightKilograms?.formatted(.number.precision(.fractionLength(0...2)).locale(Locale(identifier: "en_US_POSIX"))) ?? "BW"
+        weightKilograms?.formatted(.number.precision(.fractionLength(0...2)).locale(Locale(identifier: "en_US_POSIX")))
+            ?? (weightTouched || reps != nil ? "BW" : "—")
     }
 
     /// `80 × 8`, in the words a written set uses.
