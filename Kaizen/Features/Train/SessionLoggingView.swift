@@ -563,7 +563,6 @@ struct SessionLoggingView: View {
         hasEnded = true
         focus = nil
         mutation()
-        Task { await WorkoutActivity.sync(in: context) }
         dismiss()
     }
 
