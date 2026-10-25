@@ -47,6 +47,13 @@ struct TrainingHistory {
             let sets = nodes.flatMap { $0 }
             return sets.indices.contains(row - 1) ? sets[row - 1] : sets.last
         }
+
+        /// Where an unwritten row starts: the set it lines up with last time,
+        /// else the set just done here, else last time's final set.
+        static func start(row: Int, lastTime: LastTime?, done: [SetEntry]) -> SetEntry? {
+            let sets = lastTime?.nodes.flatMap { $0 } ?? []
+            return sets.indices.contains(row - 1) ? sets[row - 1] : done.last ?? sets.last
+        }
     }
 
     /// One Session's top set, for the sparkline.

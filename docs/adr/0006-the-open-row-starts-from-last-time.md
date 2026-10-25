@@ -17,8 +17,9 @@ showed the lighter curls done as a finisher on pull day.
 ## Decision
 
 **The open row's fields start filled**, with the same start the lock screen
-uses: the set just done on this exercise in this Session, else the Last Time set
-the row lines up with, else Last Time's final set. An exercise never done starts
+uses: the Last Time set the row lines up with (set 2 starts from last time's
+set 2), else — for a row past the end of last time — the set just done on this
+exercise in this Session, else Last Time's final set. An exercise never done starts
 empty. The tick logs what is in the fields.
 
 **Last Time reads within the Session's Routine first**, and falls back to the

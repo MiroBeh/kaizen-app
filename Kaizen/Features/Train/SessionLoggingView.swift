@@ -601,11 +601,11 @@ struct SessionLoggingView: View {
         drafts[key] ?? (written ?? startingSet(for: key)).map { SetDraft(correcting: $0) } ?? SetDraft()
     }
 
-    /// The set just done on this exercise, else the Last Time set the row lines
-    /// up with — the same start `WorkoutActivity` gives the lock screen.
+    /// The same start `WorkoutActivity` gives the lock screen.
     private func startingSet(for key: RowKey) -> SetEntry? {
         guard let node = session.orderedExercises.first(where: { $0.persistentModelID == key.node }) else { return nil }
-        return node.orderedSets.last ?? node.exercise.flatMap { lastTimes[$0.persistentModelID] }?.set(lining: key.row)
+        let lastTime = node.exercise.flatMap { lastTimes[$0.persistentModelID] }
+        return TrainingHistory.LastTime.start(row: key.row, lastTime: lastTime, done: node.orderedSets)
     }
 
     private func mutate(_ key: RowKey, written: SetEntry?, _ change: (inout SetDraft) -> Void) {

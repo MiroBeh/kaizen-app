@@ -89,6 +89,26 @@ struct TrainingHistoryTests {
         #expect(history.lastTime(for: curl)?.set(lining: 3)?.summary == "20 × 12")
     }
 
+    @Test("Each row starts from the set it lines up with last time")
+    func eachRowStartsFromItsOwnSet() throws {
+        let context = try makeInMemoryContext()
+        let curl = Fixture.exercise("Preacher Curl", catalogID: "preacher-curl", in: context)
+        _ = Fixture.session(daysAgo: 4, performed: [(curl, [(10, 30), (8, 30)])], in: context)
+        let today = Fixture.session(daysAgo: 0, finished: false, performed: [(curl, [(11, 30)])], in: context)
+        try context.save()
+
+        let lastTime = TrainingHistory(context: context).lastTime(for: curl)
+        let done = try #require(today.orderedExercises.first).orderedSets
+        let start = { (row: Int) in TrainingHistory.LastTime.start(row: row, lastTime: lastTime, done: done)?.summary }
+
+        #expect(start(1) == "30 × 10")
+        // Set 2 is last time's set 2, not the set just done.
+        #expect(start(2) == "30 × 8")
+        // Past the end of last time, the set just done carries on.
+        #expect(start(3) == "30 × 11")
+        #expect(TrainingHistory.LastTime.start(row: 1, lastTime: nil, done: []) == nil)
+    }
+
     @Test("An exercise with no history reports nothing rather than zero")
     func emptyHistory() throws {
         let context = try makeInMemoryContext()

@@ -19,9 +19,9 @@ wrong weight goes in unnoticed.
 ## Decision
 
 **On the lock screen only, the steppers start from a set already lifted, and
-the tick logs them as shown.** The starting set is the one just done in this
-Session, else the Last Time set the row lines up with, else Last Time's final
-set. With none of those there is no rep count and the tick is off.
+the tick logs them as shown.** The starting set is the Last Time set the row
+lines up with, else the one just done in this Session, else Last Time's final
+set (order changed by [ADR 0006](0006-the-open-row-starts-from-last-time.md)). With none of those there is no rep count and the tick is off.
 
 Three things keep the cost of that down:
 
