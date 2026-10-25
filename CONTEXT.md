@@ -76,7 +76,9 @@ _Avoid_: Exercise log, slot, block
 
 **Set Entry**:
 One logged set within a Session Exercise: the reps performed and the weight used,
-both typed by the user — nothing else can write a set.
+both typed by the user — nothing else can write a set, except the lock screen's
+tick, which logs a stepped suggestion (see
+[ADR 0005](docs/adr/0005-the-lock-screen-logs-from-a-suggestion.md)).
 Always a working set — warm-ups are not logged. A Set Entry only exists once
 performed; there is no blank set waiting to be filled in. The rows the logging
 screen lays out ahead of you are drafts, not Set Entries: they hold no position,

@@ -91,6 +91,9 @@ struct TrainView: View {
                     ExerciseHistoryView(exercise: exercise)
                 }
             }
+            // Ends the lock-screen activity however a Session ends — finished or
+            // discarded, from here or from the logging screen above.
+            .onChange(of: resumable == nil) { Task { await WorkoutActivity.sync(in: context) } }
             .confirmationDialog(
                 "Discard this session?",
                 isPresented: $confirmingDiscard,
