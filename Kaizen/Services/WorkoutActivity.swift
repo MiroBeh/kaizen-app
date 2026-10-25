@@ -51,8 +51,7 @@ enum WorkoutActivity {
             return State(row: nil, exerciseName: "ALL SETS LOGGED", setLabel: "DONE", logged: old?.row == nil ? old?.logged : nil)
         }
         let row = WorkoutActivityAttributes.Row(exercise: node.position, set: node.sets.count + 1)
-        let lastTime = node.exercise.flatMap(history.lastTime(for:))?.nodes.flatMap { $0 }
-        let lined = lastTime.flatMap { $0.indices.contains(row.set - 1) ? $0[row.set - 1] : $0.last }
+        let lined = node.exercise.flatMap { history.lastTime(for: $0, in: session.routine) }?.set(lining: row.set)
 
         var state = State(
             row: row,

@@ -1,6 +1,6 @@
 # 2. Logging is ticking off the sets you planned
 
-Status: Accepted, 2026-10-05
+Status: Accepted, 2026-10-05; partly superseded by [ADR 0006](0006-the-open-row-starts-from-last-time.md)
 Spec: [the TRAIN tab](../workout-tracker-spec.md)
 Issues: [#2](https://github.com/MiroBeh/kaizen-app/issues/2),
 [#6](https://github.com/MiroBeh/kaizen-app/issues/6),

@@ -2,6 +2,7 @@
 
 Status: Accepted, 2026-10-25
 Amends: [ADR 0002](0002-logging-is-ticking-off-the-sets-you-planned.md), on the lock screen only
+Extended to the logging screen by [ADR 0006](0006-the-open-row-starts-from-last-time.md)
 
 ## Context
 

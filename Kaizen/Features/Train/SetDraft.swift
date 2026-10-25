@@ -4,8 +4,8 @@ import Foundation
 ///
 /// Two strings rather than two numbers, for the reason `SetWeightInput` reads
 /// text: a field mid-type holds `8.` and `.5`, and neither is a number yet.
-/// Empty is a first-class state, because every field starts there and stays
-/// there until the user types — nothing is ever put in a field for them.
+/// Empty is a first-class state: an exercise never done before starts there,
+/// and an empty weight is a set with no external load.
 ///
 /// Nothing here is stored. A draft that is never ticked does not survive a
 /// relaunch, which costs one tap and keeps the store free of unfilled rows.
@@ -15,7 +15,8 @@ struct SetDraft: Equatable {
 
     init() {}
 
-    /// Loads a written set back into the fields to correct it. Re-ticking it
+    /// Loads a set into the fields — a written one to correct it, or a past one
+    /// to start the open row from. Re-ticking it
     /// unchanged writes exactly what was there, bodyweight included: an empty
     /// weight field means no external load, here as everywhere.
     init(correcting entry: SetEntry) {
