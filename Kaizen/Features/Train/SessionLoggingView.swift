@@ -76,7 +76,13 @@ struct SessionLoggingView: View {
         }
         .background(HUD.background)
         .navigationBarHidden(true)
-        .task { readLastTimes() }
+        .task {
+            readLastTimes()
+            await WorkoutActivity.sync(in: context)
+        }
+        // Keeps the lock screen on the Open Row as sets and exercises change here.
+        .onChange(of: session.setCount) { Task { await WorkoutActivity.sync(in: context) } }
+        .onChange(of: session.orderedExercises.map(\.persistentModelID)) { Task { await WorkoutActivity.sync(in: context) } }
         .onDisappear {
             // Leaving the edit surface prunes and renumbers exactly as
             // finishing does — the invariant is over finished Sessions, not over
@@ -557,6 +563,7 @@ struct SessionLoggingView: View {
         hasEnded = true
         focus = nil
         mutation()
+        Task { await WorkoutActivity.sync(in: context) }
         dismiss()
     }
 

@@ -6,7 +6,7 @@ struct KaizenApp: App {
 
     /// Opened once, up front: see `ModelStore` for why this cannot be a
     /// `fatalError` on failure.
-    private let store = ModelStore.open()
+    private let store = ModelStore.shared
 
     var body: some Scene {
         WindowGroup {

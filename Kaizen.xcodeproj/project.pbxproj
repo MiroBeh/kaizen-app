@@ -6,12 +6,43 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		A1000000000000000000AA0A /* KaizenWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A1000000000000000000AA01 /* KaizenWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		A1000000000000000000AA09 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				A1000000000000000000AA0A /* KaizenWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
+		A1000000000000000000AA01 /* KaizenWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = KaizenWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		BAC7493C5DCB402D9901A256 /* Kaizen.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Kaizen.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		E54390D97A1C41BF8BAAC6AC /* KaizenTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = KaizenTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		A1000000000000000000AA04 /* Exceptions for "KaizenWidget" folder in "KaizenWidget" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = A1000000000000000000AA08 /* KaizenWidget */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		A1000000000000000000AA03 /* Shared */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Shared; sourceTree = "<group>"; };
+		A1000000000000000000AA02 /* KaizenWidget */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (A1000000000000000000AA04 /* Exceptions for "KaizenWidget" folder in "KaizenWidget" target */, ); explicitFileTypes = {}; explicitFolders = (); path = KaizenWidget; sourceTree = "<group>"; };
 		5AFDC5D12135460F9C77F612 /* Kaizen */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Kaizen; sourceTree = "<group>"; };
 		8B24160149D2432184438AD8 /* KaizenTests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = KaizenTests; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -19,6 +50,7 @@
 /* Begin PBXFrameworksBuildPhase section */
 		488EC534A6E84CBA81B87EE8 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 		87E744F95D584AFC8D93C3A4 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A1000000000000000000AA06 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -26,6 +58,8 @@
 			isa = PBXGroup;
 			children = (
 				5AFDC5D12135460F9C77F612 /* Kaizen */,
+				A1000000000000000000AA03 /* Shared */,
+				A1000000000000000000AA02 /* KaizenWidget */,
 				8B24160149D2432184438AD8 /* KaizenTests */,
 				179841F0B73F4E97A6C308C1 /* Products */,
 			);
@@ -36,6 +70,7 @@
 			children = (
 				BAC7493C5DCB402D9901A256 /* Kaizen.app */,
 				E54390D97A1C41BF8BAAC6AC /* KaizenTests.xctest */,
+				A1000000000000000000AA01 /* KaizenWidget.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -50,11 +85,15 @@
 				8B0CB285EFF2457994B0EDAF,
 				488EC534A6E84CBA81B87EE8,
 				71E674F0B9BF474CAD0A01B3,
+				A1000000000000000000AA09 /* Embed Foundation Extensions */,
 			);
 			buildRules = ();
-			dependencies = ();
+			dependencies = (
+				A1000000000000000000AA0C /* PBXTargetDependency */,
+			);
 			fileSystemSynchronizedGroups = (
 				5AFDC5D12135460F9C77F612 /* Kaizen */,
+				A1000000000000000000AA03 /* Shared */,
 			);
 			name = Kaizen;
 			productName = Kaizen;
@@ -81,6 +120,25 @@
 			productReference = E54390D97A1C41BF8BAAC6AC /* KaizenTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		A1000000000000000000AA08 /* KaizenWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A1000000000000000000AA0F;
+			buildPhases = (
+				A1000000000000000000AA05,
+				A1000000000000000000AA06,
+				A1000000000000000000AA07,
+			);
+			buildRules = ();
+			dependencies = ();
+			fileSystemSynchronizedGroups = (
+				A1000000000000000000AA02 /* KaizenWidget */,
+				A1000000000000000000AA03 /* Shared */,
+			);
+			name = KaizenWidget;
+			productName = KaizenWidget;
+			productReference = A1000000000000000000AA01 /* KaizenWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXContainerItemProxy section */
@@ -90,6 +148,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = D7892AF1310F42599B225881;
 			remoteInfo = Kaizen;
+		};
+		A1000000000000000000AA0B /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A854B95AAC3A459FA3F5A602 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A1000000000000000000AA08;
+			remoteInfo = KaizenWidget;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -107,6 +172,9 @@
 					56EA1B6B49C74BAD90DBD7A2 = {
 						CreatedOnToolsVersion = 26.6;
 						TestTargetID = D7892AF1310F42599B225881;
+					};
+					A1000000000000000000AA08 = {
+						CreatedOnToolsVersion = 26.6;
 					};
 				};
 			};
@@ -126,6 +194,7 @@
 			targets = (
 				D7892AF1310F42599B225881 /* Kaizen */,
 				56EA1B6B49C74BAD90DBD7A2 /* KaizenTests */,
+				A1000000000000000000AA08 /* KaizenWidget */,
 			);
 		};
 /* End PBXProject section */
@@ -136,16 +205,23 @@
 			target = D7892AF1310F42599B225881 /* Kaizen */;
 			targetProxy = 8568ABFE85D043ED98BEF0E5 /* PBXContainerItemProxy */;
 		};
+		A1000000000000000000AA0C /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A1000000000000000000AA08 /* KaizenWidget */;
+			targetProxy = A1000000000000000000AA0B /* PBXContainerItemProxy */;
+		};
 /* End PBXTargetDependency section */
 
 /* Begin PBXResourcesBuildPhase section */
 		71E674F0B9BF474CAD0A01B3 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 		C602494938BB4CB8B147F6FA = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A1000000000000000000AA07 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		8B0CB285EFF2457994B0EDAF = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 		F85BFFA52B4344DEBCDCF607 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A1000000000000000000AA05 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXSourcesBuildPhase section */
 
 /* Begin XCBuildConfiguration section */
@@ -220,6 +296,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = Kaizen;
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UIStatusBarStyle = UIStatusBarStyleLightContent;
@@ -247,6 +324,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = Kaizen;
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UIStatusBarStyle = UIStatusBarStyleLightContent;
@@ -298,6 +376,52 @@
 			};
 			name = Release;
 		};
+		A1000000000000000000AA0D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = KaizenWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Kaizen;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.miro.kaizen.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		A1000000000000000000AA0E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = KaizenWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Kaizen;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.miro.kaizen.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -324,6 +448,15 @@
 			buildConfigurations = (
 				D70AC8F975E049AC841DB36B /* Debug */,
 				51534ED1CD8C4316BCE66441 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A1000000000000000000AA0F = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A1000000000000000000AA0D /* Debug */,
+				A1000000000000000000AA0E /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

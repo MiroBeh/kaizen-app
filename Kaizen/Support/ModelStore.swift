@@ -27,6 +27,10 @@ enum ModelStore {
         let reason: String
     }
 
+    /// The app's one store. Shared because the lock screen's buttons write from
+    /// the app's process too, and two containers on one file would race.
+    static let shared = open()
+
     /// `default.store` is what SwiftData itself picks when given no URL. Naming
     /// it explicitly means the path is a fact of this file rather than an
     /// implementation detail that could move under an existing install.

@@ -30,7 +30,12 @@ struct RootView: View {
 
             HUDScanlines()
         }
-        .task { bootstrap() }
+        .task {
+            bootstrap()
+            // Ends an activity left behind by a Session finished elsewhere, and
+            // starts one for a Session resumed after a cold launch.
+            await WorkoutActivity.sync(in: context)
+        }
     }
 
     @ViewBuilder
