@@ -53,16 +53,20 @@ enum WorkoutActivity {
         let row = WorkoutActivityAttributes.Row(exercise: node.position, set: node.sets.count + 1)
         let lastTime = node.exercise.flatMap { history.lastTime(for: $0, in: session.routine) }
         let lined = lastTime?.set(lining: row.set)
+        let exerciseName = node.exerciseName.uppercased()
+        // Positions renumber when an exercise is removed, so the same row can
+        // now be a different exercise: then nothing on screen carries over.
+        let sameRow = old.map { $0.row == row && $0.exerciseName == exerciseName } ?? false
 
         var state = State(
             row: row,
-            exerciseName: node.exerciseName.uppercased(),
+            exerciseName: exerciseName,
             setLabel: node.prescribedSets.map { "SET \(row.set)/\($0)" } ?? "SET \(row.set)",
             lastTime: lined?.summary,
             // A row the app moved on to was not logged here: nothing to undo.
-            logged: old?.row == row ? old?.logged : nil
+            logged: sameRow ? old?.logged : nil
         )
-        if let old, old.row == row {
+        if let old, sameRow {
             state.weightKilograms = old.weightKilograms
             state.reps = old.reps
             state.weightTouched = old.weightTouched
