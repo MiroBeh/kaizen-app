@@ -66,6 +66,26 @@ struct WorkoutActivityTests {
         #expect(!moved.repsTouched)
     }
 
+    @Test("Removing the exercise on screen starts the next one fresh, though it takes the same position")
+    func removedExerciseDropsItsValues() throws {
+        let context = try makeInMemoryContext()
+        let squat = Fixture.exercise("Squat", catalogID: nil, in: context)
+        let bench = Fixture.exercise("Bench", catalogID: nil, in: context)
+        Fixture.session(daysAgo: 3, performed: [(bench, [(8, 80)])], in: context)
+        let routine = Fixture.routine(exercises: [(squat, 3), (bench, 3)], in: context)
+        let session = try #require(SessionLifecycle.start(from: routine, in: context))
+        let history = TrainingHistory(context: context)
+
+        let empty = WorkoutActivity.state(for: session, history: history, keeping: nil)
+        #expect(empty.reps == nil, "squat has no history")
+        SessionLifecycle.remove(session.orderedExercises[0], in: context)
+
+        let next = WorkoutActivity.state(for: session, history: history, keeping: empty)
+        #expect(next.row == empty.row, "bench moved up to the same position")
+        #expect(next.weightKilograms == 80)
+        #expect(next.reps == 8)
+    }
+
     @Test("Every planned set written leaves no row")
     func completeHasNoRow() throws {
         let context = try makeInMemoryContext()
