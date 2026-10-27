@@ -136,18 +136,26 @@ enum SessionLifecycle {
     static func delete(_ entry: SetEntry, in context: ModelContext) {
         let node = entry.sessionExercise
         let session = node?.session
-        let emptiesSession = (session?.setCount ?? 0) <= 1
+        let endsSession = deleteEndsSession(entry)
 
         context.delete(entry)
         if let node {
             renumber(node.orderedSets.filter { $0 !== entry })
         }
 
-        if let session, session.isFinished, emptiesSession {
+        if let session, endsSession {
             delete(session, in: context)
             return
         }
         try? context.save()
+    }
+
+    /// Whether deleting this set also deletes its Session: it is the last set
+    /// of a finished one. The screen asks this before it confirms, so the
+    /// dialog and the delete cannot disagree.
+    static func deleteEndsSession(_ entry: SetEntry) -> Bool {
+        guard let session = entry.sessionExercise?.session, session.isFinished else { return false }
+        return session.setCount <= 1
     }
 
     /// Removes a Session Exercise and the sets logged against it, and renumbers
@@ -157,18 +165,25 @@ enum SessionLifecycle {
     /// Exercise off a finished Session removes the Session.
     static func remove(_ node: SessionExercise, in context: ModelContext) {
         let session = node.session
-        let emptiesSession = (session?.setCount ?? 0) <= node.sets.count
+        let endsSession = removeEndsSession(node)
 
         context.delete(node)
         if let session {
             renumber(session.orderedExercises.filter { $0 !== node })
 
-            if session.isFinished, emptiesSession {
+            if endsSession {
                 delete(session, in: context)
                 return
             }
         }
         try? context.save()
+    }
+
+    /// Whether removing this Session Exercise also deletes its Session: it
+    /// holds every set of a finished one.
+    static func removeEndsSession(_ node: SessionExercise) -> Bool {
+        guard let session = node.session, session.isFinished else { return false }
+        return session.setCount <= node.sets.count
     }
 
     // MARK: - Ending

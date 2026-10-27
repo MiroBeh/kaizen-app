@@ -71,8 +71,14 @@ struct TrainingHistory {
     ///
     /// `nil` for an exercise never performed, rather than an empty reading that
     /// would render as a row of dashes.
-    func lastTime(for exercise: Exercise, in routine: Routine? = nil) -> LastTime? {
-        let sessions = Array(Dictionary(grouping: performedNodes(of: exercise)) { $0.session?.persistentModelID }.values)
+    ///
+    /// `before` is for editing a finished Session: last time is then the one
+    /// before it, never the Session itself or one trained after it.
+    func lastTime(for exercise: Exercise, in routine: Routine? = nil, before: Date? = nil) -> LastTime? {
+        let nodes = performedNodes(of: exercise).filter { node in
+            before.map { (node.session?.date ?? .distantFuture) < $0 } ?? true
+        }
+        let sessions = Array(Dictionary(grouping: nodes) { $0.session?.persistentModelID }.values)
         let sameRoutine = routine.map { routine in
             sessions.filter { $0.first?.session?.routine?.persistentModelID == routine.persistentModelID }
         } ?? []

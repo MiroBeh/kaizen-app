@@ -51,8 +51,8 @@ struct SessionLoggingView: View {
     /// carries nothing, so losing it costs one tap.
     @State private var extraRows: [PersistentIdentifier: Int] = [:]
     /// Last Time per exercise, within this Session's Routine first, read once —
-    /// it reads finished Sessions only, so it cannot change while this screen
-    /// is open.
+    /// it reads finished Sessions other than this one, so it cannot change
+    /// while this screen is open.
     @State private var lastTimes: [PersistentIdentifier: TrainingHistory.LastTime] = [:]
     @FocusState private var focus: FieldKey?
 
@@ -84,9 +84,6 @@ struct SessionLoggingView: View {
             readLastTimes()
             await WorkoutActivity.sync(in: context)
         }
-        // Keeps the lock screen on the Open Row as sets and exercises change here.
-        .onChange(of: session.setCount) { Task { await WorkoutActivity.sync(in: context) } }
-        .onChange(of: session.orderedExercises.map(\.persistentModelID)) { Task { await WorkoutActivity.sync(in: context) } }
         .onDisappear {
             // Leaving the edit surface prunes and renumbers exactly as
             // finishing does — the invariant is over finished Sessions, not over
@@ -121,6 +118,11 @@ struct SessionLoggingView: View {
                 .padding(HUD.screenPadding)
             }
             .scrollIndicators(.hidden)
+            // Keeps the lock screen on the Open Row as sets and exercises change
+            // here. On `content` rather than `body`, so they stop reading the
+            // Session once `hasEnded` says it is gone.
+            .onChange(of: session.setCount) { Task { await WorkoutActivity.sync(in: context) } }
+            .onChange(of: session.orderedExercises.map(\.persistentModelID)) { Task { await WorkoutActivity.sync(in: context) } }
             // The keyboard is dismissed by the scroll and by a tap, and no
             // toolbar comes back: `decimalPad` has no return key, and ticking
             // already clears focus, so the common path needs neither.
@@ -184,8 +186,7 @@ struct SessionLoggingView: View {
                 Button(removalConfirmsSessionDeletion ? "Delete it and the session" : "Delete it", role: .destructive) {
                     guard let node = pendingExerciseRemoval else { return }
                     pendingExerciseRemoval = nil
-                    let endsSession = session.isFinished && node.sets.count >= session.setCount
-                    if endsSession {
+                    if SessionLifecycle.removeEndsSession(node) {
                         end { SessionLifecycle.remove(node, in: context) }
                     } else {
                         SessionLifecycle.remove(node, in: context)
@@ -522,7 +523,7 @@ struct SessionLoggingView: View {
     private func untick(node: SessionExercise, entry: SetEntry) {
         // On a finished Session the last set takes the Session with it, and the
         // user tapped "delete this set" rather than "delete this session".
-        if session.isFinished, session.setCount <= 1 {
+        if SessionLifecycle.deleteEndsSession(entry) {
             pendingSetDeletion = entry
             return
         }
@@ -648,7 +649,10 @@ struct SessionLoggingView: View {
         var found: [PersistentIdentifier: TrainingHistory.LastTime] = [:]
         for node in session.orderedExercises {
             guard let exercise = node.exercise, found[exercise.persistentModelID] == nil else { continue }
-            if let lastTime = history.lastTime(for: exercise, in: session.routine) {
+            // A finished Session being edited is itself finished: without the
+            // cut-off it would read as its own Last Time.
+            let before = isEditingHistory ? session.date : nil
+            if let lastTime = history.lastTime(for: exercise, in: session.routine, before: before) {
                 found[exercise.persistentModelID] = lastTime
             }
         }
@@ -656,8 +660,7 @@ struct SessionLoggingView: View {
     }
 
     private var removalConfirmsSessionDeletion: Bool {
-        guard let node = pendingExerciseRemoval, session.isFinished else { return false }
-        return node.sets.count >= session.setCount
+        pendingExerciseRemoval.map(SessionLifecycle.removeEndsSession) ?? false
     }
 
     private var removalMessage: String {

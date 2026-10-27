@@ -28,6 +28,22 @@ struct TrainingHistoryTests {
         #expect(lastTime.nodes[0].map(\.summary) == ["80 × 8", "80 × 7"])
     }
 
+    @Test("Editing a finished Session reads the Session before it, never itself or a later one")
+    func lastTimeBeforeASessionBeingEdited() throws {
+        let context = try makeInMemoryContext()
+        let bench = Fixture.exercise(in: context)
+        _ = Fixture.session(daysAgo: 9, performed: [(bench, [(8, 70)])], in: context)
+        let edited = Fixture.session(daysAgo: 5, performed: [(bench, [(8, 75)])], in: context)
+        _ = Fixture.session(daysAgo: 1, performed: [(bench, [(8, 80)])], in: context)
+        try context.save()
+
+        let history = TrainingHistory(context: context)
+        #expect(history.lastTime(for: bench)?.nodes[0].map(\.summary) == ["80 × 8"])
+        #expect(history.lastTime(for: bench, before: edited.date)?.nodes[0].map(\.summary) == ["70 × 8"])
+        // The first time it was ever done has nothing before it.
+        #expect(history.lastTime(for: bench, before: Fixture.date(daysAgo: 9, hour: 18, minute: 0)) == nil)
+    }
+
     @Test("Last Time returns both nodes when the exercise appeared twice, in order")
     func lastTimeReadsBothNodes() throws {
         let context = try makeInMemoryContext()

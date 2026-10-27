@@ -191,11 +191,14 @@ struct SessionLifecycleTests {
         try context.save()
         let node = try #require(session.orderedExercises.first)
 
+        // What the screen asks before it confirms, and it has to agree.
+        #expect(!SessionLifecycle.deleteEndsSession(node.orderedSets[0]))
         SessionLifecycle.delete(node.orderedSets[0], in: context)
         try context.save()
         #expect(try context.fetchCount(FetchDescriptor<Session>()) == 1)
         #expect(node.orderedSets.map(\.position) == [0])
 
+        #expect(SessionLifecycle.deleteEndsSession(node.orderedSets[0]))
         SessionLifecycle.delete(node.orderedSets[0], in: context)
         try context.save()
         #expect(try context.fetchCount(FetchDescriptor<Session>()) == 0)
@@ -216,11 +219,13 @@ struct SessionLifecycleTests {
         )
         try context.save()
 
+        #expect(!SessionLifecycle.removeEndsSession(session.orderedExercises[0]))
         SessionLifecycle.remove(session.orderedExercises[0], in: context)
         try context.save()
         #expect(try context.fetchCount(FetchDescriptor<Session>()) == 1)
         #expect(session.orderedExercises.map(\.position) == [0])
 
+        #expect(SessionLifecycle.removeEndsSession(session.orderedExercises[0]))
         SessionLifecycle.remove(session.orderedExercises[0], in: context)
         try context.save()
         #expect(try context.fetchCount(FetchDescriptor<Session>()) == 0)
@@ -234,6 +239,7 @@ struct SessionLifecycleTests {
         let node = SessionLifecycle.add(bench, to: session, in: context)
         let logged = SessionLifecycle.log(SetValues(reps: 8, weightKilograms: 80), to: node, in: context)
 
+        #expect(!SessionLifecycle.deleteEndsSession(logged))
         SessionLifecycle.delete(logged, in: context)
         try context.save()
 
