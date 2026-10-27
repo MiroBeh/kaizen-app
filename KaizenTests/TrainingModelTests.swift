@@ -90,6 +90,23 @@ struct TrainingModelTests {
         #expect([routines[0], routines[2]].map(\.position) == [0, 1])
     }
 
+    @Test("Discarding a Routine deletes it when nothing was trained under it, and tombstones it otherwise")
+    func discardDeletesOnlyAnUntrainedRoutine() throws {
+        let context = try makeInMemoryContext()
+        let routines = (0..<3).map { Fixture.routine("ROUTINE \($0)", position: $0, in: context) }
+        let session = Fixture.session(routine: routines[2], in: context)
+        try context.save()
+
+        routines[1].discard(in: context)
+        #expect(try context.fetchCount(FetchDescriptor<Routine>()) == 2)
+        #expect([routines[0], routines[2]].map(\.position) == [0, 1])
+
+        routines[2].discard(in: context)
+        #expect(try context.fetchCount(FetchDescriptor<Routine>()) == 2)
+        #expect(session.routine?.isTombstoned == true)
+        #expect(routines[0].position == 0)
+    }
+
     @Test("Removing an exercise from a Routine renumbers the survivors and touches no Session")
     func removingARoutineExerciseRenumbers() throws {
         let context = try makeInMemoryContext()

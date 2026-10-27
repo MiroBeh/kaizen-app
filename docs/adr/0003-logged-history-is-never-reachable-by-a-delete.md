@@ -49,7 +49,9 @@ way back.
 
 **Deleting a Routine writes a tombstone, not a delete** — `Routine.deletedAt`,
 invisible and permanent, with no unhide and no `SHOW HIDDEN`. It exists so that
-a Session from six months ago still resolves the name `PUSH DAY`. **No delete
+a Session from six months ago still resolves the name `PUSH DAY`. The one hard
+delete is a Routine no Session was ever trained under, backed out of empty in
+the editor: there is no name to keep. **No delete
 rule from `Routine` into `Session`, ever**, and `Routine` carries no `sessions`
 array at all, so there is no relationship for a cascade to be inferred on.
 

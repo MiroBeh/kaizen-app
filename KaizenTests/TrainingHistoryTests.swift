@@ -137,9 +137,10 @@ struct TrainingHistoryTests {
         let history = TrainingHistory(context: context)
 
         #expect(history.lastTime(for: bench) == nil)
-        #expect(history.personalBest(for: bench) == nil)
-        #expect(history.topSets(for: bench).isEmpty)
-        #expect(history.sessions(containing: bench).isEmpty)
+        let record = history.record(for: bench)
+        #expect(record.personalBest == nil)
+        #expect(record.topSets.isEmpty)
+        #expect(record.sessions.isEmpty)
     }
 
     @Test("Personal Best is the heaviest set ever, with reps breaking a tie")
@@ -151,7 +152,7 @@ struct TrainingHistoryTests {
         _ = Fixture.session(daysAgo: 0, finished: false, performed: [(bench, [(10, 100)])], in: context)
         try context.save()
 
-        let best = try #require(TrainingHistory(context: context).personalBest(for: bench))
+        let best = try #require(TrainingHistory(context: context).record(for: bench).personalBest)
 
         // 85 × 6 beats 85 × 5 on reps, and the 100 in the Session still in
         // progress is not a Personal Best until that Session is finished.
@@ -166,13 +167,13 @@ struct TrainingHistoryTests {
         _ = Fixture.session(daysAgo: 2, performed: [(pullUp, [(11, nil), (9, nil)])], in: context)
         try context.save()
 
-        let best = try #require(TrainingHistory(context: context).personalBest(for: pullUp))
+        let best = try #require(TrainingHistory(context: context).record(for: pullUp).personalBest)
         #expect(best.summary == "BW × 11")
 
         // And a loaded set beats every bodyweight one, whatever the reps.
         _ = Fixture.session(daysAgo: 1, performed: [(pullUp, [(3, 10)])], in: context)
         try context.save()
-        #expect(TrainingHistory(context: context).personalBest(for: pullUp)?.summary == "10 × 3")
+        #expect(TrainingHistory(context: context).record(for: pullUp).personalBest?.summary == "10 × 3")
     }
 
     @Test("The sparkline series is one point per Session, oldest first")
@@ -186,7 +187,7 @@ struct TrainingHistoryTests {
         _ = Fixture.session(daysAgo: 0, finished: false, performed: [(bench, [(1, 120)])], in: context)
         try context.save()
 
-        let series = TrainingHistory(context: context).topSets(for: bench)
+        let series = TrainingHistory(context: context).record(for: bench).topSets
 
         #expect(series.map { $0.entry.weightKilograms } == [72.5, 77.5, 80])
         #expect(series.map(\.date) == [
@@ -207,7 +208,7 @@ struct TrainingHistoryTests {
         _ = Fixture.session(daysAgo: 0, finished: false, performed: [(bench, [(8, 85)])], in: context)
         try context.save()
 
-        let rows = TrainingHistory(context: context).sessions(containing: bench)
+        let rows = TrainingHistory(context: context).record(for: bench).sessions
 
         #expect(rows.count == 2)
         #expect(rows[0].session.date == Fixture.date(daysAgo: 2, hour: 18, minute: 0))

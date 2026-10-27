@@ -41,6 +41,22 @@ final class Routine {
     /// still live, so no gap is stored.
     func tombstone(in context: ModelContext) {
         deletedAt = .now
+        Self.renumberLive(in: context)
+    }
+
+    /// Removes a Routine backed out of empty. One nothing was ever trained under
+    /// is deleted outright: no Session needs its name, so a tombstone would be
+    /// a dead row kept forever. One that was trained is tombstoned as usual.
+    func discard(in context: ModelContext) {
+        let id = persistentModelID
+        let trained = FetchDescriptor<Session>(predicate: #Predicate { $0.routine?.persistentModelID == id })
+        guard (try? context.fetchCount(trained)) == 0 else { return tombstone(in: context) }
+        context.delete(self)
+        try? context.save()
+        Self.renumberLive(in: context)
+    }
+
+    private static func renumberLive(in context: ModelContext) {
         let live = FetchDescriptor<Routine>(predicate: #Predicate { $0.deletedAt == nil })
         renumber(((try? context.fetch(live)) ?? []).inPositionOrder)
         try? context.save()
