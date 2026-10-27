@@ -77,9 +77,8 @@ struct SetDraft: Equatable {
 /// empty row and grows by `+ SET` from there, exactly as it would under a plan.
 enum SessionRows {
     static func count(for node: SessionExercise, extra: Int = 0) -> Int {
-        guard let prescribedSets = node.prescribedSets else {
-            return max(node.sets.count + extra, 1)
-        }
-        return max(node.rowCount, prescribedSets + extra)
+        // No plan counts as a plan of one, so `+ SET` rows sit on a fixed base
+        // either way rather than riding on the sets already written.
+        max(node.sets.count, (node.prescribedSets ?? 1) + extra)
     }
 }

@@ -166,6 +166,11 @@ struct SetDraftTests {
         // And no spare row waiting afterwards — the next one is a `+ SET` away.
         #expect(SessionRows.count(for: node) == 1)
         #expect(SessionRows.count(for: node, extra: 1) == 2)
+
+        // Writing the added row leaves no new one behind it: like a plan,
+        // the extra rows sit on a fixed base, not on the sets written.
+        SessionLifecycle.log(SetValues(reps: 10, weightKilograms: nil), to: node, in: context)
+        #expect(SessionRows.count(for: node, extra: 1) == 2)
     }
 
     @Test("The reps rule reads a count, an empty field and a refusal apart")
