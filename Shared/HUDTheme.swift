@@ -41,7 +41,7 @@ enum HUD {
     static let screenPadding: CGFloat = 20
     /// Minimum hit target, per Apple's HIG.
     static let tapTarget: CGFloat = 44
-    static let tabBarHeight: CGFloat = 72
+    static let tabBarHeight: CGFloat = 60
 }
 
 // MARK: - Typography

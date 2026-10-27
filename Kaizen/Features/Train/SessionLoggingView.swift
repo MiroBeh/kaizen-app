@@ -206,19 +206,14 @@ struct SessionLoggingView: View {
         VStack(spacing: 6) {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 Button("‹") { dismiss() }
-                    .font(.hudDisplay(18))
+                    .font(.hudDisplay(22))
                     .foregroundStyle(HUD.secondary)
                     .frame(width: 24, height: HUD.tapTarget)
 
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(SessionCaption.title(for: session))
-                        .font(.hudDisplay(17))
-                        .foregroundStyle(HUD.accent)
-                        .lineLimit(1)
-                    Text("\(session.date.hudDayLabel()) · \(session.date.hudTime)")
-                        .font(.hudLabel(9))
-                        .foregroundStyle(HUD.secondary)
-                }
+                Text(SessionCaption.title(for: session))
+                    .font(.hudDisplay(22))
+                    .foregroundStyle(HUD.accent)
+                    .lineLimit(1)
 
                 Spacer(minLength: 0)
 

@@ -32,7 +32,7 @@ struct TrainView: View {
         NavigationStack(path: $path) {
             List {
                 if let resumable {
-                    Section { resumeCard(resumable).hudRow() }
+                    Section { resumeCard(resumable).hudRow().padding(.top, 14) }
                 }
 
                 Section {

@@ -51,6 +51,7 @@ struct TrainHistoryView: View {
                 }
             }
             .padding(.horizontal, HUD.screenPadding)
+            .padding(.top, 16)
             .padding(.bottom, 24)
         }
         .scrollIndicators(.hidden)
@@ -76,7 +77,9 @@ struct TrainHistoryView: View {
                 .foregroundStyle(HUD.secondary)
                 .frame(minHeight: HUD.tapTarget)
             Spacer(minLength: 0)
-            Text("HISTORY").hudSectionLabel()
+            Text("HISTORY")
+                .font(.hudDisplay(22))
+                .foregroundStyle(HUD.accent)
         }
         .padding(.horizontal, HUD.screenPadding)
         .background(HUD.background)
