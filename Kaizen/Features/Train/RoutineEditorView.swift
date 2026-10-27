@@ -150,7 +150,9 @@ struct RoutineEditorView: View {
                 .foregroundStyle(HUD.secondary)
                 .frame(minHeight: HUD.tapTarget)
             Spacer(minLength: 0)
-            Text("ROUTINE").hudSectionLabel()
+            Text("ROUTINE")
+                .font(.hudDisplay(22))
+                .foregroundStyle(HUD.accent)
         }
         .padding(.horizontal, HUD.screenPadding)
         .background(HUD.background)
