@@ -20,8 +20,8 @@ import SwiftData
 ///   per exercise per Session or treat the first hit as the whole story.
 ///
 /// The fetch is always of `SessionExercise`, never of `Session` — one fetch
-/// rather than a walk over every Session the user has ever trained. Four of the
-/// five predicate it by exercise; `recentlyTrained()` drops the predicate
+/// rather than a walk over every Session the user has ever trained. Two of the
+/// three predicate it by exercise; `recentlyTrained()` drops the predicate
 /// because its question is about all of them, and keeps the shape.
 @MainActor
 struct TrainingHistory {
@@ -41,18 +41,22 @@ struct TrainingHistory {
 
         var setCount: Int { nodes.reduce(0) { $0 + $1.count } }
 
-        /// The set a row lines up with — row 2 gets what set 2 was — else the
-        /// final set, for a row past the end of last time.
-        func set(lining row: Int) -> SetEntry? {
-            let sets = nodes.flatMap { $0 }
-            return sets.indices.contains(row - 1) ? sets[row - 1] : sets.last
+        private var sets: [SetEntry] { nodes.flatMap { $0 } }
+
+        /// The set in the same place last time — row 2 gets what set 2 was —
+        /// or `nil` when last time never got that far.
+        private func set(at row: Int) -> SetEntry? {
+            sets.indices.contains(row - 1) ? sets[row - 1] : nil
         }
+
+        /// The set a row lines up with, else the final set, for a row past the
+        /// end of last time.
+        func set(lining row: Int) -> SetEntry? { set(at: row) ?? sets.last }
 
         /// Where an unwritten row starts: the set it lines up with last time,
         /// else the set just done here, else last time's final set.
         static func start(row: Int, lastTime: LastTime?, done: [SetEntry]) -> SetEntry? {
-            let sets = lastTime?.nodes.flatMap { $0 } ?? []
-            return sets.indices.contains(row - 1) ? sets[row - 1] : done.last ?? sets.last
+            lastTime?.set(at: row) ?? done.last ?? lastTime?.sets.last
         }
     }
 
@@ -95,49 +99,38 @@ struct TrainingHistory {
         )
     }
 
-    // MARK: - Personal Best
+    // MARK: - The per-exercise history screen
 
-    /// The heaviest Set Entry ever recorded against an Exercise, ties broken by
-    /// reps.
-    ///
-    /// A set carrying no external load sorts below every loaded one, so an
-    /// exercise trained only at bodyweight reports its best *rep* count — which
-    /// is the only honest reading of "heaviest" there.
-    func personalBest(for exercise: Exercise) -> SetEntry? {
-        performedNodes(of: exercise)
-            .flatMap(\.sets)
-            .max(by: isLighter)
+    /// Everything the per-exercise history screen shows, read off one fetch.
+    struct Record {
+        /// Every finished Session containing the Exercise, newest first, each
+        /// with the Session Exercises it was performed under.
+        let sessions: [(session: Session, nodes: [SessionExercise])]
+        /// The top set of each of those Sessions, oldest first — one point per
+        /// Session, never one per set. The sparkline's series.
+        let topSets: [TopSet]
+
+        /// The heaviest Set Entry ever recorded against the Exercise, ties
+        /// broken by reps.
+        ///
+        /// A set carrying no external load sorts below every loaded one, so an
+        /// exercise trained only at bodyweight reports its best *rep* count —
+        /// which is the only honest reading of "heaviest" there.
+        var personalBest: SetEntry? { topSets.map(\.entry).max(by: TrainingHistory.isLighter) }
     }
 
-    // MARK: - The sparkline series
-
-    /// The top set of each finished Session, oldest first — one point per
-    /// Session, never one per set.
-    func topSets(for exercise: Exercise) -> [TopSet] {
-        Dictionary(grouping: performedNodes(of: exercise)) { $0.session?.persistentModelID }
-            .values
-            .compactMap { nodes -> TopSet? in
-                guard
-                    let date = nodes.first?.session?.date,
-                    let best = nodes.flatMap(\.sets).max(by: isLighter)
-                else { return nil }
-                return TopSet(date: date, entry: best)
-            }
-            .sorted { $0.date < $1.date }
-    }
-
-    // MARK: - The per-exercise history list
-
-    /// Every finished Session containing the Exercise, newest first, each with
-    /// the Session Exercises it was performed under.
-    func sessions(containing exercise: Exercise) -> [(session: Session, nodes: [SessionExercise])] {
-        Dictionary(grouping: performedNodes(of: exercise)) { $0.session?.persistentModelID }
+    func record(for exercise: Exercise) -> Record {
+        let sessions = Dictionary(grouping: performedNodes(of: exercise)) { $0.session?.persistentModelID }
             .values
             .compactMap { nodes -> (session: Session, nodes: [SessionExercise])? in
                 guard let session = nodes.first?.session else { return nil }
                 return (session, nodes.inPositionOrder)
             }
             .sorted { $0.session.date > $1.session.date }
+        let topSets = sessions.reversed().compactMap { row in
+            row.nodes.flatMap(\.sets).max(by: Self.isLighter).map { TopSet(date: row.session.date, entry: $0) }
+        }
+        return Record(sessions: sessions, topSets: topSets)
     }
 
     // MARK: - What has actually been trained
@@ -215,7 +208,7 @@ struct TrainingHistory {
 
     /// Heaviest wins, and reps break a tie. A set with no external load is
     /// lighter than any loaded set.
-    private func isLighter(_ lhs: SetEntry, _ rhs: SetEntry) -> Bool {
+    private nonisolated static func isLighter(_ lhs: SetEntry, _ rhs: SetEntry) -> Bool {
         let left = lhs.weightKilograms ?? -1
         let right = rhs.weightKilograms ?? -1
         if left != right { return left < right }

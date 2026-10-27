@@ -21,7 +21,7 @@ struct WeightTrend: Sendable {
     /// Weight at the far end of the series — the number the sparkline's left
     /// edge sits at, which is what makes the line readable as a distance
     /// travelled rather than a shape.
-    let seriesStart: Double?
+    var seriesStart: Double? { series.first }
 
     static let empty = WeightTrend()
 
@@ -31,15 +31,13 @@ struct WeightTrend: Sendable {
         weekBefore: Double? = nil,
         lastMonth: Double? = nil,
         currentAverage: Double? = nil,
-        series: [Double] = [],
-        seriesStart: Double? = nil
+        series: [Double] = []
     ) {
         self.lastWeek = lastWeek
         self.weekBefore = weekBefore
         self.lastMonth = lastMonth
         self.currentAverage = currentAverage
         self.series = series
-        self.seriesStart = seriesStart
     }
 
     /// - Parameters:
@@ -97,7 +95,6 @@ struct WeightTrend: Sendable {
         series = Self.smoothedSeries(
             from: sorted, days: seriesDays, today: today, calendar: calendar
         )
-        seriesStart = series.first
     }
 
     private static func difference(_ newer: Double?, _ older: Double?) -> Double? {

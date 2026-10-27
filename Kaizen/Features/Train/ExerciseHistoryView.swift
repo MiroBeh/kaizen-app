@@ -17,10 +17,10 @@ struct ExerciseHistoryView: View {
     let exercise: Exercise
 
     var body: some View {
-        let history = TrainingHistory(context: context)
-        let series = history.topSets(for: exercise)
-        let best = history.personalBest(for: exercise)
-        let sessions = history.sessions(containing: exercise)
+        let record = TrainingHistory(context: context).record(for: exercise)
+        let series = record.topSets
+        let best = record.personalBest
+        let sessions = record.sessions
 
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {

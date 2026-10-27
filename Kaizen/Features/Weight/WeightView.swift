@@ -33,17 +33,17 @@ struct WeightView: View {
     /// chart a redrawing of the numbers beside it.
     private static let sparklineDays = 90
 
-    private var trend: WeightTrend {
-        WeightTrend(entries: weights, seriesDays: Self.sparklineDays)
-    }
-
     var body: some View {
+        // Once per render: it sorts every weigh-in and walks the whole window,
+        // and the panel reads half a dozen figures off it.
+        let trend = WeightTrend(entries: weights, seriesDays: Self.sparklineDays)
+
         // A `List` rather than a `ScrollView`, for one reason: `onDelete`.
         // Swipe-to-delete is what makes a mistyped weigh-in correctable, and it
         // is not worth hand-rolling on a stack of rows.
         List {
             Section {
-                trendPanel
+                trendPanel(trend)
                     .hudRow()
                     .hudBootReveal(step: 1, phase: bootPhase)
             }
@@ -125,13 +125,13 @@ struct WeightView: View {
 
     // MARK: - The trend
 
-    private var trendPanel: some View {
+    private func trendPanel(_ trend: WeightTrend) -> some View {
         HUDPanel {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
                     Text("7-DAY AVERAGE").hudSectionLabel()
                     Spacer()
-                    weeklyDelta
+                    weeklyDelta(trend)
                 }
 
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -155,7 +155,7 @@ struct WeightView: View {
                 .animation(.easeInOut(duration: 0.9), value: bootPhase)
 
                 HStack {
-                    Text(seriesStartLabel).hudRowLabel(10, color: HUD.dim)
+                    Text(seriesStartLabel(trend)).hudRowLabel(10, color: HUD.dim)
                     Spacer()
                     Text("LAST \(Self.sparklineDays) DAYS").hudRowLabel(10, color: HUD.dim)
                 }
@@ -179,7 +179,7 @@ struct WeightView: View {
 
     /// `▼ 0.6 / WK`, the one delta that earns a place beside the big number.
     @ViewBuilder
-    private var weeklyDelta: some View {
+    private func weeklyDelta(_ trend: WeightTrend) -> some View {
         if let lastWeek = trend.lastWeek, abs(lastWeek) >= 0.05 {
             Text("\(lastWeek < 0 ? "▼" : "▲") \(String(format: "%.1f", abs(lastWeek))) / WK")
                 .font(.hudLabel(11))
@@ -191,7 +191,7 @@ struct WeightView: View {
         }
     }
 
-    private var seriesStartLabel: String {
+    private func seriesStartLabel(_ trend: WeightTrend) -> String {
         guard let start = trend.seriesStart else { return "NO HISTORY YET" }
         // The series starts with the history, so a young one is shorter than the
         // window and its first point is that many days back, not 90.
