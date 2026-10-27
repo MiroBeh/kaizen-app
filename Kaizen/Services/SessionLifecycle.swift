@@ -83,6 +83,22 @@ enum SessionLifecycle {
         return node
     }
 
+    /// Puts a different exercise in a Session Exercise's place — the machine is
+    /// taken, or today calls for something else. Keeps its position and its
+    /// Prescription, so the plan carries on with the new movement.
+    ///
+    /// Only for a Session Exercise nothing is logged against: relabelling a
+    /// set would rewrite what was lifted.
+    static func switchExercise(
+        of node: SessionExercise,
+        to exercise: Exercise,
+        in context: ModelContext
+    ) {
+        precondition(node.sets.isEmpty, "Switching would relabel logged sets")
+        node.exercise = exercise
+        try? context.save()
+    }
+
     /// Writes a Set Entry at the end of a Session Exercise — the tick.
     @discardableResult
     static func log(

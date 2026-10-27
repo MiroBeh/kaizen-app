@@ -57,6 +57,8 @@ struct SessionLoggingView: View {
     @FocusState private var focus: FieldKey?
 
     @State private var showingPicker = false
+    /// The Session Exercise whose picker is up to switch it for another.
+    @State private var switching: SessionExercise?
     @State private var confirmingDiscard = false
     @State private var pendingSetDeletion: SetEntry?
     @State private var pendingExerciseRemoval: SessionExercise?
@@ -137,6 +139,15 @@ struct SessionLoggingView: View {
                 ExercisePickerView { exercise in
                     SessionLifecycle.add(exercise, to: session, in: context)
                     readLastTimes()
+                }
+            }
+            .sheet(item: $switching) { node in
+                ExercisePickerView { exercise in
+                    SessionLifecycle.switchExercise(of: node, to: exercise, in: context)
+                    drafts = drafts.filter { $0.key.node != node.persistentModelID }
+                    readLastTimes()
+                    // Neither set count nor order changed, so the onChange syncs miss it.
+                    Task { await WorkoutActivity.sync(in: context) }
                 }
             }
             .confirmationDialog("Discard this session?", isPresented: $confirmingDiscard, titleVisibility: .visible) {
@@ -277,6 +288,10 @@ struct SessionLoggingView: View {
                         .disabled(index == 0)
                     Button("MOVE DOWN") { move(node, by: 1) }
                         .disabled(index == session.exercises.count - 1)
+                    // Only before the first set: logged sets belong to the
+                    // exercise they were lifted on.
+                    Button("SWITCH EXERCISE") { switching = node }
+                        .disabled(!node.sets.isEmpty)
                     Divider()
                     Button("DELETE EXERCISE", role: .destructive) { pendingExerciseRemoval = node }
                 } label: {
