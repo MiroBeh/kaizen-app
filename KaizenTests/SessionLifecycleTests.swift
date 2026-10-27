@@ -109,6 +109,22 @@ struct SessionLifecycleTests {
         #expect(node.rowCount == 0)
     }
 
+    @Test("Switching an exercise keeps its place and its plan")
+    func switchKeepsPlaceAndPlan() throws {
+        let context = try makeInMemoryContext()
+        let bench = Fixture.exercise(in: context)
+        let press = Fixture.exercise("Dumbbell Bench Press", catalogID: "dumbbell-bench-press", in: context)
+        let squat = Fixture.exercise("Back Squat", group: .legs, catalogID: "back-squat", in: context)
+        let routine = Fixture.routine(exercises: [(bench, 3), (squat, 4)], in: context)
+        let session = try #require(SessionLifecycle.start(from: routine, in: context))
+        let node = try #require(session.orderedExercises.first)
+
+        SessionLifecycle.switchExercise(of: node, to: press, in: context)
+
+        #expect(session.orderedExercises.map(\.exercise) == [press, squat])
+        #expect(node.prescribedSets == 3)
+    }
+
     @Test("Finishing prunes the exercises nothing was logged against")
     func finishPrunesAndRenumbers() throws {
         let context = try makeInMemoryContext()
