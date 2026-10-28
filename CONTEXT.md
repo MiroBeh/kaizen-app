@@ -24,6 +24,8 @@ _German_: Routine, plural Routinen
 A Routine the app ships, offered in a named group behind `+ NEW ROUTINE` and
 copied into the store as an ordinary Routine. Once copied, nothing records where
 it came from: the group is bundled content and is never stored.
+Group and Routine names are names, not words: like catalog exercise names they
+stay as written in every language.
 _Avoid_: Program, template, preset
 _German_: fertige Routine, plural fertige Routinen
 

@@ -125,23 +125,6 @@ struct ReadyMadeRoutinesTests {
         }
     }
 
-    /// Names are app content, keyed in the string catalog by their English
-    /// text. `LocalizationTests` only sees keys that are in the catalog, so this
-    /// is what catches a name added to the file and forgotten there.
-    @Test("Every group and Routine name in the bundled file has a German translation")
-    func namesTranslate() throws {
-        let german = try #require(
-            Bundle.main.path(forResource: "de", ofType: "lproj").flatMap(Bundle.init(path:))
-        )
-        let missing = "\u{0}missing"
-        for group in try ReadyMadeRoutines.bundled().groups {
-            for name in [group.name] + group.routines.map(\.name) {
-                let value = german.localizedString(forKey: name, value: missing, table: nil)
-                #expect(value != missing && !value.isEmpty, "no German for \"\(name)\"")
-            }
-        }
-    }
-
     @Test("No group or Routine is empty, every set count is at least one, and group names are unique")
     func fileIsComplete() throws {
         let groups = try ReadyMadeRoutines.bundled().groups

@@ -33,7 +33,7 @@ struct NewRoutineView: View {
                     .padding(.bottom, 2)
 
                     ForEach(groups, id: \.name) { group in
-                        card(title: group.displayName.uppercased(), caption: Self.counts(of: group)) {
+                        card(title: group.name.uppercased(), caption: Self.counts(of: group)) {
                             path.append(.readyMade(group))
                         }
                     }
@@ -112,7 +112,7 @@ struct ReadyMadeGroupView: View {
         .scrollIndicators(.hidden)
         .background(HUD.background)
         .safeAreaInset(edge: .top, spacing: 0) {
-            ReadyMadeHeader(back: String(localized: "‹  NEW ROUTINE"), title: group.displayName.uppercased()) { dismiss() }
+            ReadyMadeHeader(back: String(localized: "‹  NEW ROUTINE"), title: group.name.uppercased()) { dismiss() }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             Button(String(localized: "ADD \(group.routines.count) ROUTINES")) {
@@ -136,7 +136,7 @@ struct ReadyMadeGroupView: View {
         return HUDPanel(brackets: false, padding: 14) {
             VStack(alignment: .leading, spacing: 10) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(routine.displayName.uppercased())
+                    Text(routine.name.uppercased())
                         .font(.hudDisplay(17))
                         .foregroundStyle(HUD.accent)
                     // The same two numbers a Routine row on Train shows.
