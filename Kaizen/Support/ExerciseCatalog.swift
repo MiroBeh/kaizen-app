@@ -24,6 +24,9 @@ enum ExerciseCatalog {
         /// A Kaizen-minted slug, stable forever: the join key for re-seeding.
         var id: String
         var name: String
+        /// Names by language code (`"de"`), only where a language calls the
+        /// exercise something else; `name` is the fallback.
+        var localizedNames: [String: String]? = nil
         /// One of the six `MuscleGroup` raw values.
         var muscleGroup: String
     }
@@ -70,11 +73,16 @@ enum ExerciseCatalog {
     /// 4. Insert only the ids that are absent.
     /// 5. Record the version.
     ///
-    /// An already-seeded row's `name` and `muscleGroup` are **never rewritten**:
-    /// the user may have renamed it, and a bump adds — it does not reconcile.
-    /// Correcting a shipped entry is an explicit migration, not this.
-    static func seedIfNeeded(in context: ModelContext, catalog: Bundled? = nil) {
+    /// An already-seeded row's `muscleGroup` is **never rewritten**: the user
+    /// may have changed it, and a bump adds — it does not reconcile. Its name
+    /// is the exception, see `rename(in:catalog:language:)`.
+    static func seedIfNeeded(
+        in context: ModelContext,
+        catalog: Bundled? = nil,
+        language: String? = Foundation.Bundle.main.preferredLocalizations.first
+    ) {
         guard let catalog = catalog ?? (try? bundled()) else { return }
+        rename(in: context, catalog: catalog, language: language)
 
         let state = CatalogSeedState.current(in: context)
         guard catalog.catalogVersion > state.seededCatalogVersion else { return }
@@ -90,11 +98,27 @@ enum ExerciseCatalog {
             guard !seeded.contains(entry.id) else { continue }
             guard let group = MuscleGroup(rawValue: entry.muscleGroup) else { continue }
             seeded.insert(entry.id)
-            context.insert(Exercise(name: entry.name, muscleGroup: group, catalogID: entry.id))
+            let name = language.flatMap { entry.localizedNames?[$0] } ?? entry.name
+            context.insert(Exercise(name: name, muscleGroup: group, catalogID: entry.id))
         }
 
         state.seededCatalogVersion = catalog.catalogVersion
         try? context.save()
+    }
+
+    /// Names every catalog row from the catalog, in `language` where the
+    /// entry has a name for it. The slug never changes, so the file is the one
+    /// place a catalog exercise's name lives. Only custom exercises can be
+    /// removed, so a catalog row hidden by an older build comes back.
+    static func rename(in context: ModelContext, catalog: Bundled, language: String?) {
+        let entries = Dictionary(catalog.exercises.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        for exercise in (try? context.fetch(FetchDescriptor<Exercise>())) ?? [] {
+            guard let entry = exercise.catalogID.flatMap({ entries[$0] }) else { continue }
+            let name = language.flatMap { entry.localizedNames?[$0] } ?? entry.name
+            if exercise.name != name { exercise.name = name }
+            if exercise.hiddenAt != nil { exercise.hiddenAt = nil }
+        }
+        if context.hasChanges { try? context.save() }
     }
 }
 
