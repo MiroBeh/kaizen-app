@@ -32,10 +32,13 @@ enum ExerciseCatalog {
 
     /// Where the bundled file is. `Bundle(for:)` rather than `.main` so it
     /// resolves the same way under the test host as it does in the app.
-    static var bundledURL: URL? {
+    static var bundledURL: URL? { bundledJSONURL(resourceName) }
+
+    /// A bundled JSON resource, resolved the way `bundledURL` is.
+    static func bundledJSONURL(_ name: String) -> URL? {
         Foundation.Bundle(for: CatalogBundleToken.self)
-            .url(forResource: resourceName, withExtension: "json")
-            ?? Foundation.Bundle.main.url(forResource: resourceName, withExtension: "json")
+            .url(forResource: name, withExtension: "json")
+            ?? Foundation.Bundle.main.url(forResource: name, withExtension: "json")
     }
 
     static func bundled() throws -> Bundled {
@@ -44,6 +47,16 @@ enum ExerciseCatalog {
     }
 
     enum CatalogError: Error { case notBundled }
+
+    /// Every Exercise in the store by slug, **hidden ones included**, so a
+    /// reference by slug lands on the user's row — renamed or not.
+    static func exercisesBySlug(in context: ModelContext) -> [String: Exercise] {
+        Dictionary(
+            ((try? context.fetch(FetchDescriptor<Exercise>())) ?? [])
+                .compactMap { exercise in exercise.catalogID.map { ($0, exercise) } },
+            uniquingKeysWith: { first, _ in first }
+        )
+    }
 
     /// Inserts the entries this store has never seen, and nothing else.
     ///

@@ -56,10 +56,17 @@ final class Routine {
         Self.renumberLive(in: context)
     }
 
+    private static let live = FetchDescriptor<Routine>(predicate: #Predicate { $0.deletedAt == nil })
+
     private static func renumberLive(in context: ModelContext) {
-        let live = FetchDescriptor<Routine>(predicate: #Predicate { $0.deletedAt == nil })
         renumber(((try? context.fetch(live)) ?? []).inPositionOrder)
         try? context.save()
+    }
+
+    /// How many Routines are live, which is the position a new one takes at
+    /// the end of the list.
+    static func liveCount(in context: ModelContext) -> Int {
+        (try? context.fetchCount(live)) ?? 0
     }
 
     /// The Routine Exercises in the order the user arranged them.

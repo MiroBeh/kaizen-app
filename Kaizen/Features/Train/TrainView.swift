@@ -89,6 +89,10 @@ struct TrainView: View {
                     SessionDetailView(session: session)
                 case .exerciseHistory(let exercise):
                     ExerciseHistoryView(exercise: exercise)
+                case .newRoutine:
+                    NewRoutineView(path: $path)
+                case .readyMade(let group):
+                    ReadyMadeGroupView(group: group, path: $path)
                 }
             }
             // Ends the lock-screen activity however a Session ends — finished or
@@ -180,12 +184,7 @@ struct TrainView: View {
                 Button("RESUME SESSION") { path.append(.session(resumable)) }
                     .buttonStyle(HUDFilledButtonStyle())
             } else {
-                Button("+  NEW ROUTINE") {
-                    let fresh = Routine(name: "", position: routines.count)
-                    context.insert(fresh)
-                    try? context.save()
-                    path.append(.routine(fresh))
-                }
+                Button("+  NEW ROUTINE") { path.append(.newRoutine) }
                 .buttonStyle(HUDOutlineButtonStyle(emphasised: true))
 
                 Button("START AD-HOC SESSION") {
@@ -313,6 +312,8 @@ enum TrainRoute: Hashable {
     case sessionDetail(Session)
     case exerciseHistory(Exercise)
     case history
+    case newRoutine
+    case readyMade(ReadyMadeRoutines.Group)
 }
 
 /// The clock glyph on the history button, in the same 24-unit `Canvas` idiom as

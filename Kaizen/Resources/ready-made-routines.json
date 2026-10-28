@@ -1,0 +1,85 @@
+{
+  "groups": [
+    {
+      "name": "Push / Pull / Legs",
+      "routines": [
+        {
+          "name": "PPL · Push",
+          "exercises": [
+            { "catalogID": "barbell-bench-press", "sets": 4 },
+            { "catalogID": "overhead-press", "sets": 3 },
+            { "catalogID": "incline-dumbbell-bench-press", "sets": 3 },
+            { "catalogID": "dumbbell-lateral-raise", "sets": 3 },
+            { "catalogID": "cable-triceps-pushdown", "sets": 3 }
+          ]
+        },
+        {
+          "name": "PPL · Pull",
+          "exercises": [
+            { "catalogID": "deadlift", "sets": 3 },
+            { "catalogID": "pull-up", "sets": 3 },
+            { "catalogID": "barbell-row", "sets": 3 },
+            { "catalogID": "face-pull", "sets": 3 },
+            { "catalogID": "barbell-curl", "sets": 3 }
+          ]
+        },
+        {
+          "name": "PPL · Legs",
+          "exercises": [
+            { "catalogID": "back-squat", "sets": 4 },
+            { "catalogID": "romanian-deadlift", "sets": 3 },
+            { "catalogID": "leg-press", "sets": 3 },
+            { "catalogID": "lying-leg-curl", "sets": 3 },
+            { "catalogID": "standing-calf-raise", "sets": 4 }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Strength 5×5",
+      "routines": [
+        {
+          "name": "5×5 · A",
+          "exercises": [
+            { "catalogID": "back-squat", "sets": 5 },
+            { "catalogID": "barbell-bench-press", "sets": 5 },
+            { "catalogID": "barbell-row", "sets": 5 }
+          ]
+        },
+        {
+          "name": "5×5 · B",
+          "exercises": [
+            { "catalogID": "back-squat", "sets": 5 },
+            { "catalogID": "overhead-press", "sets": 5 },
+            { "catalogID": "deadlift", "sets": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Full Body · 2 Days",
+      "routines": [
+        {
+          "name": "Full Body · A",
+          "exercises": [
+            { "catalogID": "back-squat", "sets": 3 },
+            { "catalogID": "barbell-bench-press", "sets": 3 },
+            { "catalogID": "seated-cable-row", "sets": 3 },
+            { "catalogID": "dumbbell-lateral-raise", "sets": 2 },
+            { "catalogID": "plank", "sets": 2 }
+          ]
+        },
+        {
+          "name": "Full Body · B",
+          "exercises": [
+            { "catalogID": "romanian-deadlift", "sets": 3 },
+            { "catalogID": "overhead-press", "sets": 3 },
+            { "catalogID": "lat-pulldown", "sets": 3 },
+            { "catalogID": "walking-lunge", "sets": 2 },
+            { "catalogID": "hanging-leg-raise", "sets": 2 }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -109,11 +109,7 @@ enum SampleData {
         let existingRoutines = (try? context.fetchCount(FetchDescriptor<Routine>())) ?? 0
         guard existingRoutines == 0 else { return }
 
-        let catalog = Dictionary(
-            ((try? context.fetch(FetchDescriptor<Exercise>())) ?? [])
-                .compactMap { exercise in exercise.catalogID.map { ($0, exercise) } },
-            uniquingKeysWith: { first, _ in first }
-        )
+        let catalog = ExerciseCatalog.exercisesBySlug(in: context)
         func exercise(_ id: String) -> Exercise? { catalog[id] }
 
         let push = routine(

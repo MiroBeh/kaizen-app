@@ -562,7 +562,9 @@ Top to bottom:
   from that Routine**. Flat — no folders, no programmes, no "duplicate
   Routine". Manual order, not recency: recency-ordering is actively wrong on a
   push/pull/legs split. Drag to reorder.
-- `+ NEW ROUTINE` → the Routine editor.
+- `+ NEW ROUTINE` → a chooser: **Build one** opens the Routine editor; below it,
+  the Ready-made Routines, each group previewed read-only before `ADD N ROUTINES`
+  copies it to the end of the list.
 - `START AD-HOC SESSION`.
 - `HISTORY ›` → the history list (§6.5).
 

@@ -577,6 +577,46 @@
         }
       }
     },
+    "ADD %lld ROUTINES": {
+      "localizations": {
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ROUTINE HINZUFÜGEN"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ROUTINEN HINZUFÜGEN"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "ADD %lld ROUTINE"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "ADD %lld ROUTINES"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "ADD AN EXERCISE AND LOG THE SETS YOU DO. A SESSION WITH NO SETS IN IT IS NOT KEPT.": {
       "localizations": {
         "de": {
@@ -749,6 +789,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "BARBELL BENCH PRESS"
+          }
+        }
+      }
+    },
+    "BUILD ONE": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SELBST ERSTELLEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BUILD ONE"
           }
         }
       }
@@ -1954,6 +2010,22 @@
         }
       }
     },
+    "NAME IT, PICK THE EXERCISES, SET THE SETS": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BENENNEN, ÜBUNGEN WÄHLEN, SÄTZE FESTLEGEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NAME IT, PICK THE EXERCISES, SET THE SETS"
+          }
+        }
+      }
+    },
     "NEVER PERFORMED. NOTHING TO READ YET.": {
       "localizations": {
         "de": {
@@ -1982,6 +2054,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "NEW EXERCISE"
+          }
+        }
+      }
+    },
+    "NEW ROUTINE": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NEUE ROUTINE"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NEW ROUTINE"
           }
         }
       }
@@ -2334,6 +2422,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Past sessions keep its name. The routine itself cannot be brought back."
+          }
+        }
+      }
+    },
+    "READY-MADE": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VORGEFERTIGT"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "READY-MADE"
           }
         }
       }
@@ -3158,6 +3262,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "‹  HISTORY"
+          }
+        }
+      }
+    },
+    "‹  NEW ROUTINE": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‹  NEUE ROUTINE"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‹  NEW ROUTINE"
           }
         }
       }

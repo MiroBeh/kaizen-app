@@ -20,6 +20,13 @@ Prescription. It never records what was done; that is a Session.
 _Avoid_: Workout, plan, program, template, split
 _German_: Routine, plural Routinen
 
+**Ready-made Routine**:
+A Routine the app ships, offered in a named group behind `+ NEW ROUTINE` and
+copied into the store as an ordinary Routine. Once copied, nothing records where
+it came from: the group is bundled content and is never stored.
+_Avoid_: Program, template, preset
+_German_: fertige Routine, plural fertige Routinen
+
 **Routine Exercise**:
 One exercise as it appears within a Routine, holding its place in the order and
 its Prescription — a count of sets. The counterpart to a Session Exercise: a
