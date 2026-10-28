@@ -156,7 +156,7 @@ it — there is no edit. A number the user did not type is not their claim, the
 same rule Last Time holds to on the logging screen. See
 [ADR 0001](docs/adr/0001-the-mvp-is-body-weight-and-the-lifts.md).
 _Avoid_: Weigh-in, measurement, check-in, import, sync
-_German_: Gewicht; the act is Wiegen, and a count of them is `1 WIEGUNG` / `3 WIEGUNGEN`
+_German_: Gewicht; a single weigh-in is a Check-in, counted `1 CHECK-IN` / `3 CHECK-INS`
 
 **Trend**:
 What `WeightTrend` derives from Weight Entries: a 7-day average, three changes

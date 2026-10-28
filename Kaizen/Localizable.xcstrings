@@ -329,13 +329,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld WIEGUNG"
+                  "value": "%lld CHECK-IN"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld WIEGUNGEN"
+                  "value": "%lld CHECK-INS"
                 }
               }
             }
@@ -2151,7 +2151,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "NOCH KEINE WIEGUNGEN"
+            "value": "NOCH KEINE CHECK-INS"
           }
         },
         "en": {
