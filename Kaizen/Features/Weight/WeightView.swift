@@ -99,7 +99,7 @@ struct WeightView: View {
     private var header: some View {
         HStack(alignment: .bottom) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("TODAY · \(Date.now.hudDate)").hudEyebrow()
+                Text("TODAY · \(Date.now.hudDate())").hudEyebrow()
                 Text("WEIGHT").hudTitle()
             }
             Spacer()
@@ -142,7 +142,7 @@ struct WeightView: View {
                             size: 56
                         )
                     } else {
-                        Text("--").hudReadout(56)
+                        Text(verbatim: "--").hudReadout(56)
                     }
                     Text("KG").hudUnit()
                 }
@@ -187,19 +187,19 @@ struct WeightView: View {
                 .foregroundStyle(HUD.primary)
                 .monospacedDigit()
         } else {
-            Text("—").hudSectionLabel()
+            Text(verbatim: "—").hudSectionLabel()
         }
     }
 
     private func seriesStartLabel(_ trend: WeightTrend) -> String {
-        guard let start = trend.seriesStart else { return "NO HISTORY YET" }
+        guard let start = trend.seriesStart else { return String(localized: "NO HISTORY YET") }
         // The series starts with the history, so a young one is shorter than the
         // window and its first point is that many days back, not 90.
-        return "\(String(format: "%.1f", start)) · \(trend.series.count - 1) DAYS AGO"
+        return "\(String(format: "%.1f", start)) · " + String(localized: "\(trend.series.count - 1) DAYS AGO")
     }
 
     private var countLabel: String {
-        weights.count == 1 ? "1 WEIGH-IN" : "\(weights.count) WEIGH-INS"
+        String(localized: "\(weights.count) WEIGH-INS")
     }
 
     // MARK: - The entries

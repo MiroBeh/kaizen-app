@@ -2,7 +2,10 @@
 #
 # Builds and runs Kaizen in a simulator.
 #
-#   scripts/sim.sh [--tab weight|train] [--reset] [--no-sample-data] [--console]
+#   scripts/sim.sh [--tab weight|train] [--lang de|en] [--reset] [--no-sample-data] [--console]
+#
+# --lang runs Kaizen in that language without changing the simulator's own,
+# as the per-app Language row in Settings would.
 #
 # The simulator is where the demo history lives: a debug build there seeds ~120
 # days of sample weights, so the screens have something to show. A build on the
@@ -15,10 +18,11 @@ CONSOLE=0
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --tab) LAUNCH_ARGS+=(-startTab "${2:?--tab needs a name}"); shift 2 ;;
+        --lang) LAUNCH_ARGS+=(-AppleLanguages "(${2:?--lang needs a language})"); shift 2 ;;
         --reset) LAUNCH_ARGS+=(-resetData); shift ;;
         --no-sample-data) LAUNCH_ARGS+=(-noSampleData); shift ;;
         --console) CONSOLE=1; shift ;;
-        -h|--help) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) fail "Unknown argument: $1" ;;
     esac
 done

@@ -206,7 +206,7 @@ struct SessionLoggingView: View {
     private var header: some View {
         VStack(spacing: 6) {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
-                Button("‹") { dismiss() }
+                Button { dismiss() } label: { Text(verbatim: "‹") }
                     .font(.hudDisplay(22))
                     .foregroundStyle(HUD.secondary)
                     .frame(width: 24, height: HUD.tapTarget)
@@ -227,7 +227,7 @@ struct SessionLoggingView: View {
                     Menu {
                         Button("DISCARD SESSION", role: .destructive) { confirmingDiscard = true }
                     } label: {
-                        Text("⋯")
+                        Text(verbatim: "⋯")
                             .font(.hudDisplay(16))
                             .foregroundStyle(HUD.secondary)
                             .frame(width: 30, height: HUD.tapTarget)
@@ -254,7 +254,7 @@ struct SessionLoggingView: View {
         }
     }
 
-    private var footerNote: String {
+    private var footerNote: LocalizedStringKey {
         isEditingHistory
             ? "EDITING A FINISHED SESSION. THE EXERCISES NOTHING IS LOGGED AGAINST ARE DROPPED WHEN YOU LEAVE."
             : "A PLAN IS NEVER A CAP. NOTHING HERE GRADES YOU."
@@ -269,7 +269,7 @@ struct SessionLoggingView: View {
 
         return VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text("\(index + 1)")
+                Text(verbatim: "\(index + 1)")
                     .font(.hudLabel(10))
                     .foregroundStyle(HUD.dim)
                 Text(node.exerciseName.uppercased())
@@ -291,7 +291,7 @@ struct SessionLoggingView: View {
                     Divider()
                     Button("DELETE EXERCISE", role: .destructive) { pendingExerciseRemoval = node }
                 } label: {
-                    Text("⋯")
+                    Text(verbatim: "⋯")
                         .font(.hudDisplay(16))
                         .foregroundStyle(HUD.secondary)
                         .frame(width: 30, height: 30)
@@ -341,9 +341,9 @@ struct SessionLoggingView: View {
         let done = node.sets.count
         let text: String
         if let planned = node.prescribedSets {
-            text = "\(done) / \(planned) SETS"
+            text = "\(done) / " + SessionCaption.setCount(planned)
         } else {
-            text = done == 1 ? "1 SET" : "\(done) SETS"
+            text = SessionCaption.setCount(done)
         }
         return Text(text)
             .font(.hudLabel(9))
@@ -445,7 +445,7 @@ struct SessionLoggingView: View {
         let written = writtenSet(node: node, row: row)
 
         HStack(spacing: 8) {
-            Text("\(row)")
+            Text(verbatim: "\(row)")
                 .font(.hudLabel(10))
                 .foregroundStyle(written != nil ? HUD.secondary : HUD.dim)
                 .frame(width: 14, alignment: .leading)
@@ -480,7 +480,7 @@ struct SessionLoggingView: View {
                 Button {
                     untick(node: node, entry: written)
                 } label: {
-                    Text("−")
+                    Text(verbatim: "−")
                         .font(.hudDisplay(16))
                         .foregroundStyle(HUD.secondary)
                         .frame(width: 30, height: 34)
@@ -663,13 +663,13 @@ struct SessionLoggingView: View {
         pendingExerciseRemoval.map(SessionLifecycle.removeEndsSession) ?? false
     }
 
-    private var removalMessage: String {
+    private var removalMessage: LocalizedStringKey {
         guard let node = pendingExerciseRemoval else { return "" }
         let sets = node.sets.count
         if removalConfirmsSessionDeletion {
-            return "Its \(sets) logged \(sets == 1 ? "set goes" : "sets go") with it, and it is the last exercise in this session — so this deletes the session too."
+            return "Its \(sets) logged sets go with it, and it is the last exercise in this session — so this deletes the session too."
         }
         guard sets > 0 else { return "Nothing is logged against it." }
-        return "Its \(sets) logged \(sets == 1 ? "set goes" : "sets go") with it."
+        return "Its \(sets) logged sets go with it."
     }
 }

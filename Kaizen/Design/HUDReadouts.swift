@@ -3,7 +3,7 @@ import SwiftUI
 /// Weight delta with a ▲ / ▼ / — glyph. Direction is carried by the glyph, not
 /// by colour, per the monochrome rule.
 struct HUDDeltaCell: View {
-    let label: String
+    let label: LocalizedStringResource
     /// Change in kilograms; negative means weight went down.
     let delta: Double?
 
@@ -34,9 +34,12 @@ struct HUDDeltaCell: View {
     }
 
     private var accessibilityText: String {
-        guard let delta, abs(delta) >= 0.05 else { return "\(label): no change" }
-        let direction = delta < 0 ? "down" : "up"
-        return "\(label): \(direction) \(String(format: "%.1f", abs(delta))) kilograms"
+        let label = String(localized: label)
+        guard let delta, abs(delta) >= 0.05 else { return String(localized: "\(label): no change") }
+        let amount = String(format: "%.1f", abs(delta))
+        return delta < 0
+            ? String(localized: "\(label): down \(amount) kilograms")
+            : String(localized: "\(label): up \(amount) kilograms")
     }
 }
 

@@ -135,7 +135,7 @@ struct RoutineEditorView: View {
                 }
             }
             Spacer(minLength: 0)
-            Text(row.prescriptionSummary ?? "NO SETS")
+            Text(row.prescriptionSummary ?? String(localized: "NO SETS"))
                 .font(.hudDisplay(14))
                 .foregroundStyle(row.prescribedSets == nil ? HUD.dim : HUD.accent)
         }
@@ -261,8 +261,8 @@ struct PrescribedSetsEditorView: View {
     }
 
     private var preview: String {
-        guard let setCount else { return "SETS" }
-        return setCount == 1 ? "1 SET" : "\(setCount) SETS"
+        guard let setCount else { return String(localized: "SETS") }
+        return SessionCaption.setCount(setCount)
     }
 
     private func save() {

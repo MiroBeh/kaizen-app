@@ -153,9 +153,7 @@ struct TrainView: View {
     private var inventory: String {
         let routineCount = routines.count
         let sessionCount = finished.count
-        let routineText = routineCount == 1 ? "1 ROUTINE" : "\(routineCount) ROUTINES"
-        let sessionText = sessionCount == 1 ? "1 SESSION" : "\(sessionCount) SESSIONS"
-        return "\(routineText) · \(sessionText)"
+        return String(localized: "\(routineCount) ROUTINES") + " · " + String(localized: "\(sessionCount) SESSIONS")
     }
 
     /// What a real device shows on first launch. `START AD-HOC SESSION` stays
@@ -216,7 +214,7 @@ struct TrainView: View {
                     Menu {
                         Button("DISCARD SESSION", role: .destructive) { confirmingDiscard = true }
                     } label: {
-                        Text("⋯")
+                        Text(verbatim: "⋯")
                             .font(.hudDisplay(16))
                             .foregroundStyle(HUD.secondary)
                             .frame(width: 30, height: 30)
@@ -254,7 +252,7 @@ struct TrainView: View {
             } label: {
                 HStack(spacing: 10) {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(routine.name.isEmpty ? "UNNAMED ROUTINE" : routine.name)
+                        Text(routine.name.isEmpty ? String(localized: "UNNAMED ROUTINE") : routine.name)
                             .font(.hudDisplay(17))
                             .foregroundStyle(resumable == nil ? HUD.accent : HUD.secondary)
                             .lineLimit(2)
@@ -265,7 +263,7 @@ struct TrainView: View {
                             .lineLimit(1)
                     }
                     Spacer(minLength: 0)
-                    Text("›")
+                    Text(verbatim: "›")
                         .font(.hudDisplay(16))
                         .foregroundStyle(HUD.dim)
                 }
@@ -279,7 +277,7 @@ struct TrainView: View {
                 Divider()
                 Button("DELETE", role: .destructive) { deletingRoutine = routine }
             } label: {
-                Text("⋯")
+                Text(verbatim: "⋯")
                     .font(.hudDisplay(16))
                     .foregroundStyle(HUD.secondary)
                     .frame(width: 34, height: 40)
@@ -298,11 +296,11 @@ struct TrainView: View {
     /// screen the row pushes to anyway.
     private func summary(of routine: Routine) -> String {
         let exercises = routine.orderedExercises
-        guard !exercises.isEmpty else { return "NO EXERCISES YET" }
+        guard !exercises.isEmpty else { return String(localized: "NO EXERCISES YET") }
         let sets = exercises.reduce(0) { $0 + ($1.prescribedSets ?? 0) }
-        let exerciseText = exercises.count == 1 ? "1 EXERCISE" : "\(exercises.count) EXERCISES"
+        let exerciseText = String(localized: "\(exercises.count) EXERCISES")
         guard sets > 0 else { return exerciseText }
-        return "\(exerciseText) · \(sets) SETS"
+        return exerciseText + " · " + SessionCaption.setCount(sets)
     }
 }
 

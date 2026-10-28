@@ -76,7 +76,8 @@ struct WeightSparkline: View {
     }
 
     private var accessibilityValue: String {
-        guard let first = values.first, let last = values.last else { return "No data" }
-        return String(format: "from %.1f to %.1f kilograms", first, last)
+        guard let first = values.first, let last = values.last else { return String(localized: "No data") }
+        let from = String(format: "%.1f", first), to = String(format: "%.1f", last)
+        return String(localized: "from \(from) to \(to) kilograms")
     }
 }

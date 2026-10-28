@@ -31,11 +31,12 @@ struct WorkoutLiveActivity: Widget {
                     if !state.isComplete { SetControls(state: state) }
                 }
             } compactLeading: {
-                Text(state.setLabel.replacingOccurrences(of: "SET ", with: "")).hudReadout(13)
+                // The number alone: `SET 2/4` and `SATZ 2/4` both end in it.
+                Text(state.setLabel.split(separator: " ").last.map(String.init) ?? state.setLabel).hudReadout(13)
             } compactTrailing: {
                 Text(state.summary).hudReadout(13)
             } minimal: {
-                Text(state.row.map { "\($0.set)" } ?? "✓").hudReadout(13)
+                Text(verbatim: state.row.map { "\($0.set)" } ?? "✓").hudReadout(13)
             }
         }
     }
@@ -96,7 +97,7 @@ private struct SetControls: View {
             stepper(weight: true, value: state.weightText, unit: "KG", touched: state.weightTouched)
             stepper(weight: false, value: state.reps.map(String.init) ?? "—", unit: "REPS", touched: state.repsTouched)
             Button(intent: LogSetIntent()) {
-                Text("✓").font(.hudDisplay(20)).foregroundStyle(HUD.background)
+                Text(verbatim: "✓").font(.hudDisplay(20)).foregroundStyle(HUD.background)
                     .frame(width: 52, height: 48)
                     .background(state.reps == nil ? HUD.dim : HUD.accent, in: RoundedRectangle(cornerRadius: HUD.controlRadius))
             }
@@ -106,7 +107,7 @@ private struct SetControls: View {
         }
     }
 
-    private func stepper(weight: Bool, value: String, unit: String, touched: Bool) -> some View {
+    private func stepper(weight: Bool, value: String, unit: LocalizedStringResource, touched: Bool) -> some View {
         HStack(spacing: 0) {
             Button(intent: StepSetIntent(weight: weight, up: false)) { glyph("−") }
                 .buttonStyle(.plain)
@@ -136,7 +137,7 @@ private extension WorkoutActivityAttributes.ContentState {
     /// start taken from a logged set. With nothing to start from it is empty.
     var weightText: String {
         weightKilograms?.formatted(.number.precision(.fractionLength(0...2)).locale(Locale(identifier: "en_US_POSIX")))
-            ?? (weightTouched || reps != nil ? "BW" : "—")
+            ?? (weightTouched || reps != nil ? String(localized: "BW", comment: "Body weight: a set with no external load") : "—")
     }
 
     /// `80 × 8`, in the words a written set uses.

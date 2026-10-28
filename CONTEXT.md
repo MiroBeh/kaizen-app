@@ -7,6 +7,9 @@ lives on the device.
 
 ## Language
 
+Each term carries its one German name (`_German_`), used everywhere in
+`Localizable.xcstrings` so a term is never called two things.
+
 ### Planning
 
 **Routine**:
@@ -15,6 +18,7 @@ repeatedly — "Push Day". A template; nothing about it records what happened. I
 prescribes the exercises, their order, and how many sets of each — see
 Prescription. It never records what was done; that is a Session.
 _Avoid_: Workout, plan, program, template, split
+_German_: Routine, plural Routinen
 
 **Routine Exercise**:
 One exercise as it appears within a Routine, holding its place in the order and
@@ -40,6 +44,7 @@ of an exercise is a plan that is wrong by the second row — nobody trains
 going to do it. See [ADR 0002](docs/adr/0002-logging-is-ticking-off-the-sets-you-planned.md).
 _Avoid_: Goal, target (bare), programming, prescribed weight or prescribed reps
 (neither exists)
+_German_: `3 SÄTZE`
 
 ### Training
 
@@ -51,11 +56,13 @@ Session is in progress from the moment it starts until it is explicitly
 finished, and only one is ever in progress at a time. Finishing is what turns it
 into history; a Session holding no sets is never kept.
 _Avoid_: Workout, log, entry, activity
+_German_: Training, plural Trainings; an ad-hoc Session is a Freies Training
 
 **Exercise**:
 A named movement that can be trained — "Barbell Bench Press". Either seeded from
 the bundled catalog or created by the user.
 _Avoid_: Movement, lift, activity
+_German_: Übung. Catalog exercise names stay English in both languages
 
 **Muscle Group**:
 One of six fixed groups every Exercise belongs to — chest, back, shoulders, arms,
@@ -63,6 +70,7 @@ legs, core. Calves count as legs. Exactly one per Exercise, including ones the
 user creates. It exists to give the exercise picker its sections; it is not a
 description of the movement, and nothing else reads it.
 _Avoid_: Body part, category, target, primary muscle
+_German_: Muskelgruppe
 
 **Session Exercise**:
 One exercise as it appears within a Session, holding the sets performed against
@@ -89,6 +97,7 @@ consistently. The app asserts none and validates none, which is why showing the
 weight entered last time on the same exercise is what has to hold the convention
 steady. No weight at all means no external load, never zero.
 _Avoid_: Set (bare, ambiguous with the collection), rep, log line
+_German_: Satz, plural Sätze; reps are Wdh. on a label, written out as Wiederholungen in sentences and VoiceOver; no external load (`BW`) is `KG`, for Körpergewicht
 
 **Last Time**:
 The most recent Session containing an Exercise, and every set performed against
@@ -100,6 +109,7 @@ row, whose fields start from the set the row lines up with (see
 [ADR 0006](docs/adr/0006-the-open-row-starts-from-last-time.md)). An Exercise
 appearing twice in one Session has two nodes, and Last Time is both.
 _Avoid_: Previous, last set, suggested weight
+_German_: Letztes Mal
 
 **Open Row**:
 The one row on the logging screen that is open for input: the set you are doing.
@@ -121,6 +131,7 @@ the picker a scoreboard of your own training. An Exercise performed twice in one
 Session is one entry. It is empty until the first Session is finished, which the
 picker draws rather than hides.
 _Avoid_: Favourites, frequent, most used, popular, recommended, suggested
+_German_: Zuletzt verwendet
 
 **Personal Best**:
 The heaviest Set Entry ever recorded against an Exercise, ties broken by reps.
@@ -129,6 +140,7 @@ it recommends, it has become the progression this app does not do. It belongs on
 that Exercise's own history, never on the history list and never in front of
 someone mid-set.
 _Avoid_: PR, record, target, goal
+_German_: Bestleistung
 
 ### Body weight
 
@@ -144,6 +156,7 @@ it — there is no edit. A number the user did not type is not their claim, the
 same rule Last Time holds to on the logging screen. See
 [ADR 0001](docs/adr/0001-the-mvp-is-body-weight-and-the-lifts.md).
 _Avoid_: Weigh-in, measurement, check-in, import, sync
+_German_: Gewicht; a single weigh-in is a Check-in, counted `1 CHECK-IN` / `3 CHECK-INS`
 
 **Trend**:
 What `WeightTrend` derives from Weight Entries: a 7-day average, three changes

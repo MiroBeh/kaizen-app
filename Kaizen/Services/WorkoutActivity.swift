@@ -37,7 +37,7 @@ enum WorkoutActivity {
             let state = state(for: session, history: history, keeping: activity.content.state)
             await push(state)
         } else {
-            let attributes = WorkoutActivityAttributes(routineName: session.routine?.name ?? "SESSION")
+            let attributes = WorkoutActivityAttributes(routineName: session.routine?.name ?? String(localized: "SESSION"))
             let state = state(for: session, history: history, keeping: nil)
             // Throws when Live Activities are off in Settings: then there is none.
             _ = try? Activity.request(attributes: attributes, content: ActivityContent(state: state, staleDate: nil))
@@ -48,7 +48,7 @@ enum WorkoutActivity {
     /// `LastTime.start` says, as the logging screen does.
     static func state(for session: Session, history: TrainingHistory, keeping old: State?) -> State {
         guard let node = session.orderedExercises.first(where: { $0.sets.count < SessionRows.count(for: $0) }) else {
-            return State(row: nil, exerciseName: "ALL SETS LOGGED", setLabel: "DONE", logged: old?.row == nil ? old?.logged : nil)
+            return State(row: nil, exerciseName: String(localized: "ALL SETS LOGGED"), setLabel: String(localized: "DONE"), logged: old?.row == nil ? old?.logged : nil)
         }
         let row = WorkoutActivityAttributes.Row(exercise: node.position, set: node.sets.count + 1)
         let lastTime = node.exercise.flatMap { history.lastTime(for: $0, in: session.routine) }
@@ -61,7 +61,7 @@ enum WorkoutActivity {
         var state = State(
             row: row,
             exerciseName: exerciseName,
-            setLabel: node.prescribedSets.map { "SET \(row.set)/\($0)" } ?? "SET \(row.set)",
+            setLabel: node.prescribedSets.map { String(localized: "SET \(row.set)/\($0)") } ?? String(localized: "SET \(row.set)"),
             lastTime: lined?.summary,
             // A row the app moved on to was not logged here: nothing to undo.
             logged: sameRow ? old?.logged : nil
