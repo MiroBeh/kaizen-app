@@ -1,0 +1,3199 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "%@ %@ / WK": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@ / WO"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@ / WK"
+          }
+        }
+      }
+    },
+    "%@, number %lld. Tap to take it off the list": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, Nummer %2$lld. Tippen, um sie von der Liste zu nehmen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, number %2$lld. Tap to take it off the list"
+          }
+        }
+      }
+    },
+    "%@: down %@ kilograms": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: %2$@ Kilogramm weniger"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: down %2$@ kilograms"
+          }
+        }
+      }
+    },
+    "%@: no change": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: keine Änderung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: no change"
+          }
+        }
+      }
+    },
+    "%@: up %@ kilograms": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: %2$@ Kilogramm mehr"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: up %2$@ kilograms"
+          }
+        }
+      }
+    },
+    "%lld DAYS AGO": {
+      "localizations": {
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "VOR %lld TAG"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "VOR %lld TAGEN"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld DAY AGO"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld DAYS AGO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld EXERCISES": {
+      "localizations": {
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ÜBUNG"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ÜBUNGEN"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld EXERCISE"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld EXERCISES"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld MATCHES": {
+      "localizations": {
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld TREFFER"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld TREFFER"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld MATCH"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld MATCHES"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld ROUTINES": {
+      "localizations": {
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ROUTINE"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ROUTINEN"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ROUTINE"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ROUTINES"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld SESSIONS": {
+      "localizations": {
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld TRAINING"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld TRAININGS"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld SESSION"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld SESSIONS"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld SETS": {
+      "localizations": {
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld SATZ"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld SÄTZE"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld SET"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld SETS"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld WEIGH-INS": {
+      "localizations": {
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld WIEGUNG"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld WIEGUNGEN"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld WEIGH-IN"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld WEIGH-INS"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "+  ADD EXERCISE": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+  ÜBUNG HINZUFÜGEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+  ADD EXERCISE"
+          }
+        }
+      }
+    },
+    "+  LOG WEIGHT": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+  GEWICHT EINTRAGEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+  LOG WEIGHT"
+          }
+        }
+      }
+    },
+    "+  NEW EXERCISE": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+  NEUE ÜBUNG"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+  NEW EXERCISE"
+          }
+        }
+      }
+    },
+    "+  NEW ROUTINE": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+  NEUE ROUTINE"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+  NEW ROUTINE"
+          }
+        }
+      }
+    },
+    "30 DAYS": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30 TAGE"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30 DAYS"
+          }
+        }
+      }
+    },
+    "7-DAY AVERAGE": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7-TAGE-SCHNITT"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7-DAY AVERAGE"
+          }
+        }
+      }
+    },
+    "A PLAN IS NEVER A CAP. NOTHING HERE GRADES YOU.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EIN PLAN IST NIE EINE GRENZE. HIER WIRD NICHTS BENOTET."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A PLAN IS NEVER A CAP. NOTHING HERE GRADES YOU."
+          }
+        }
+      }
+    },
+    "A PLAN, NEVER A CAP — A FOURTH SET OF THREE COSTS ONE TAP. THE WEIGHT AND THE REPS ARE TYPED SET BY SET, WHILE YOU TRAIN.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EIN PLAN, NIE EINE GRENZE – EIN VIERTER VON DREI SÄTZEN KOSTET EINEN TIPP. GEWICHT UND WIEDERHOLUNGEN TIPPST DU SATZ FÜR SATZ BEIM TRAINING EIN."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A PLAN, NEVER A CAP — A FOURTH SET OF THREE COSTS ONE TAP. THE WEIGHT AND THE REPS ARE TYPED SET BY SET, WHILE YOU TRAIN."
+          }
+        }
+      }
+    },
+    "A ROUTINE IS A LIST OF EXERCISES YOU BUILD ONCE AND TRAIN FROM REPEATEDLY — \"PUSH DAY\". IT PRESCRIBES WHAT TO DO; WHAT YOU ACTUALLY LIFT IS A SESSION.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EINE ROUTINE IST EINE LISTE VON ÜBUNGEN, DIE DU EINMAL ANLEGST UND IMMER WIEDER TRAINIERST – „PUSH DAY“. SIE GIBT VOR, WAS ZU TUN IST; WAS DU TATSÄCHLICH HEBST, IST EIN TRAINING."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A ROUTINE IS A LIST OF EXERCISES YOU BUILD ONCE AND TRAIN FROM REPEATEDLY — \"PUSH DAY\". IT PRESCRIBES WHAT TO DO; WHAT YOU ACTUALLY LIFT IS A SESSION."
+          }
+        }
+      }
+    },
+    "A ROUTINE IS A LIST OF EXERCISES YOU BUILD ONCE AND TRAIN FROM REPEATEDLY.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EINE ROUTINE IST EINE LISTE VON ÜBUNGEN, DIE DU EINMAL ANLEGST UND IMMER WIEDER TRAINIERST."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A ROUTINE IS A LIST OF EXERCISES YOU BUILD ONCE AND TRAIN FROM REPEATEDLY."
+          }
+        }
+      }
+    },
+    "AD-HOC SESSION": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FREIES TRAINING"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AD-HOC SESSION"
+          }
+        }
+      }
+    },
+    "ADD %lld EXERCISES": {
+      "localizations": {
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ÜBUNG HINZUFÜGEN"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ÜBUNGEN HINZUFÜGEN"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "ADD %lld EXERCISE"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "ADD %lld EXERCISES"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "ADD AN EXERCISE AND LOG THE SETS YOU DO. A SESSION WITH NO SETS IN IT IS NOT KEPT.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FÜGE EINE ÜBUNG HINZU UND TRAGE DEINE SÄTZE EIN. EIN TRAINING OHNE SÄTZE WIRD NICHT GESPEICHERT."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ADD AN EXERCISE AND LOG THE SETS YOU DO. A SESSION WITH NO SETS IN IT IS NOT KEPT."
+          }
+        }
+      }
+    },
+    "ADD ENTRY": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EINTRAGEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ADD ENTRY"
+          }
+        }
+      }
+    },
+    "ADD EXERCISE": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ÜBUNG HINZUFÜGEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ADD EXERCISE"
+          }
+        }
+      }
+    },
+    "ADD EXERCISES": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ÜBUNGEN HINZUFÜGEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ADD EXERCISES"
+          }
+        }
+      }
+    },
+    "ALL EXERCISES": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ALLE ÜBUNGEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ALL EXERCISES"
+          }
+        }
+      }
+    },
+    "ALL SETS LOGGED": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ALLE SÄTZE ERFASST"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ALL SETS LOGGED"
+          }
+        }
+      }
+    },
+    "ALREADY LOGGED · DELETE IT TO CHANGE IT": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SCHON ERFASST · ZUM ÄNDERN ERST LÖSCHEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ALREADY LOGGED · DELETE IT TO CHANGE IT"
+          }
+        }
+      }
+    },
+    "ARMS": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ARME"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ARMS"
+          }
+        }
+      }
+    },
+    "Adjust set": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Satz anpassen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adjust set"
+          }
+        }
+      }
+    },
+    "BACK": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RÜCKEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BACK"
+          }
+        }
+      }
+    },
+    "BARBELL BENCH PRESS": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BARBELL BENCH PRESS"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BARBELL BENCH PRESS"
+          }
+        }
+      }
+    },
+    "BW": {
+      "comment": "Body weight: a set with no external load",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KG"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BW"
+          }
+        }
+      }
+    },
+    "CANCEL": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ABBRECHEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CANCEL"
+          }
+        }
+      }
+    },
+    "CANCEL — LEAVE SET %lld AS IT WAS": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ABBRECHEN – SATZ %lld BLEIBT, WIE ER WAR"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CANCEL — LEAVE SET %lld AS IT WAS"
+          }
+        }
+      }
+    },
+    "CHANGES FROM 7-DAY AVERAGES · KG": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ÄNDERUNGEN DER 7-TAGE-SCHNITTE · KG"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CHANGES FROM 7-DAY AVERAGES · KG"
+          }
+        }
+      }
+    },
+    "CHEST": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BRUST"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CHEST"
+          }
+        }
+      }
+    },
+    "CLOSE": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SCHLIESSEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CLOSE"
+          }
+        }
+      }
+    },
+    "CORE": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RUMPF"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CORE"
+          }
+        }
+      }
+    },
+    "CORRECTING A WRITTEN SET": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ERFASSTEN SATZ KORRIGIEREN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CORRECTING A WRITTEN SET"
+          }
+        }
+      }
+    },
+    "CREATE": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ANLEGEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CREATE"
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abbrechen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        }
+      }
+    },
+    "Clear the search": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suche löschen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear the search"
+          }
+        }
+      }
+    },
+    "DATE": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DATUM"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DATE"
+          }
+        }
+      }
+    },
+    "DELETE": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LÖSCHEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DELETE"
+          }
+        }
+      }
+    },
+    "DELETE EXERCISE": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ÜBUNG LÖSCHEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DELETE EXERCISE"
+          }
+        }
+      }
+    },
+    "DELETE SESSION": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TRAINING LÖSCHEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DELETE SESSION"
+          }
+        }
+      }
+    },
+    "DISCARD SESSION": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TRAINING VERWERFEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DISCARD SESSION"
+          }
+        }
+      }
+    },
+    "DISMISS": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SCHLIESSEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DISMISS"
+          }
+        }
+      }
+    },
+    "DONE": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FERTIG"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DONE"
+          }
+        }
+      }
+    },
+    "DRAG TO REORDER · SWIPE TO REMOVE · TAP A ROW FOR ITS SETS": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ZIEHEN ZUM SORTIEREN · WISCHEN ZUM ENTFERNEN · TIPPEN FÜR DIE SÄTZE"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DRAG TO REORDER · SWIPE TO REMOVE · TAP A ROW FOR ITS SETS"
+          }
+        }
+      }
+    },
+    "Date": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datum"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Date"
+          }
+        }
+      }
+    },
+    "Delete": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Löschen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete"
+          }
+        }
+      }
+    },
+    "Delete it": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Löschen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete it"
+          }
+        }
+      }
+    },
+    "Delete it and the session": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Übung und Training löschen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete it and the session"
+          }
+        }
+      }
+    },
+    "Delete set %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Satz %lld löschen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete set %lld"
+          }
+        }
+      }
+    },
+    "Delete the set and the session": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Satz und Training löschen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete the set and the session"
+          }
+        }
+      }
+    },
+    "Delete this exercise?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Übung löschen?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete this exercise?"
+          }
+        }
+      }
+    },
+    "Delete this routine?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Routine löschen?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete this routine?"
+          }
+        }
+      }
+    },
+    "Delete this session?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Training löschen?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete this session?"
+          }
+        }
+      }
+    },
+    "Delete this set?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diesen Satz löschen?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete this set?"
+          }
+        }
+      }
+    },
+    "Discard": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verwerfen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard"
+          }
+        }
+      }
+    },
+    "Discard %lld staged exercises?": {
+      "localizations": {
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Die vorgemerkte Übung verwerfen?"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld vorgemerkte Übungen verwerfen?"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Discard the staged exercise?"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Discard %lld staged exercises?"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Discard this session?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Training verwerfen?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard this session?"
+          }
+        }
+      }
+    },
+    "Dismiss store notice": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speicherhinweis schließen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dismiss store notice"
+          }
+        }
+      }
+    },
+    "EDIT": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BEARBEITEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EDIT"
+          }
+        }
+      }
+    },
+    "EDIT EXERCISE": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ÜBUNG BEARBEITEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EDIT EXERCISE"
+          }
+        }
+      }
+    },
+    "EDIT SESSION": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TRAINING BEARBEITEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EDIT SESSION"
+          }
+        }
+      }
+    },
+    "EDITING A FINISHED SESSION. THE EXERCISES NOTHING IS LOGGED AGAINST ARE DROPPED WHEN YOU LEAVE.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DU BEARBEITEST EIN BEENDETES TRAINING. ÜBUNGEN OHNE ERFASSTE SÄTZE FALLEN BEIM VERLASSEN WEG."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EDITING A FINISHED SESSION. THE EXERCISES NOTHING IS LOGGED AGAINST ARE DROPPED WHEN YOU LEAVE."
+          }
+        }
+      }
+    },
+    "ENTRIES": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EINTRÄGE"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ENTRIES"
+          }
+        }
+      }
+    },
+    "EVERY SESSION": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "JEDES TRAINING"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EVERY SESSION"
+          }
+        }
+      }
+    },
+    "EXERCISE HISTORY": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ÜBUNGSVERLAUF"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EXERCISE HISTORY"
+          }
+        }
+      }
+    },
+    "EXERCISES": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ÜBUNGEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EXERCISES"
+          }
+        }
+      }
+    },
+    "Every set logged in it goes with it. This cannot be undone.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle darin erfassten Sätze werden mit gelöscht. Das lässt sich nicht rückgängig machen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every set logged in it goes with it. This cannot be undone."
+          }
+        }
+      }
+    },
+    "HIDDEN": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AUSGEBLENDET"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HIDDEN"
+          }
+        }
+      }
+    },
+    "HIDDEN — STILL TRAINED": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AUSGEBLENDET – WIRD WEITER TRAINIERT"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HIDDEN — STILL TRAINED"
+          }
+        }
+      }
+    },
+    "HIDE": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AUSBLENDEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HIDE"
+          }
+        }
+      }
+    },
+    "HIDE HIDDEN EXERCISES": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AUSGEBLENDETE VERBERGEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HIDE HIDDEN EXERCISES"
+          }
+        }
+      }
+    },
+    "HISTORY": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VERLAUF"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HISTORY"
+          }
+        }
+      }
+    },
+    "IT COMES BACK TO THE PICKER. NOTHING ELSE CHANGES.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SIE KOMMT ZURÜCK IN DIE AUSWAHL. SONST ÄNDERT SICH NICHTS."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IT COMES BACK TO THE PICKER. NOTHING ELSE CHANGES."
+          }
+        }
+      }
+    },
+    "IT LEAVES THE PICKER. ROUTINES AND HISTORY KEEP IT, AND A RENAME SHOWS EVERYWHERE.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SIE VERSCHWINDET AUS DER AUSWAHL. ROUTINEN UND VERLAUF BEHALTEN SIE, UND EINE UMBENENNUNG GILT ÜBERALL."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IT LEAVES THE PICKER. ROUTINES AND HISTORY KEEP IT, AND A RENAME SHOWS EVERYWHERE."
+          }
+        }
+      }
+    },
+    "It is the last set in this session, and a session with no sets is not kept — so this deletes the session too.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es ist der letzte Satz in diesem Training, und ein Training ohne Sätze wird nicht behalten – also wird auch das Training gelöscht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It is the last set in this session, and a session with no sets is not kept — so this deletes the session too."
+          }
+        }
+      }
+    },
+    "Its %lld logged sets go with it, and it is the last exercise in this session — so this deletes the session too.": {
+      "localizations": {
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Der %lld erfasste Satz wird mit gelöscht, und es ist die letzte Übung in diesem Training – also wird auch das Training gelöscht."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Die %lld erfassten Sätze werden mit gelöscht, und es ist die letzte Übung in diesem Training – also wird auch das Training gelöscht."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Its %lld logged set goes with it, and it is the last exercise in this session — so this deletes the session too."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Its %lld logged sets go with it, and it is the last exercise in this session — so this deletes the session too."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Its %lld logged sets go with it.": {
+      "localizations": {
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Der %lld erfasste Satz wird mit gelöscht."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Die %lld erfassten Sätze werden mit gelöscht."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Its %lld logged set goes with it."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Its %lld logged sets go with it."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "KG": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KG"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KG"
+          }
+        }
+      }
+    },
+    "Keep it": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Behalten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep it"
+          }
+        }
+      }
+    },
+    "Keep logging": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weiter erfassen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep logging"
+          }
+        }
+      }
+    },
+    "Keep picking": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weiter auswählen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep picking"
+          }
+        }
+      }
+    },
+    "LAST %lld DAYS": {
+      "localizations": {
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "LETZTER %lld TAG"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "LETZTE %lld TAGE"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "LAST %lld DAY"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "LAST %lld DAYS"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "LAST TIME": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LETZTES MAL"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LAST TIME"
+          }
+        }
+      }
+    },
+    "LAST TRAINED": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ZULETZT TRAINIERT"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LAST TRAINED"
+          }
+        }
+      }
+    },
+    "LAST WEEK": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LETZTE WOCHE"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LAST WEEK"
+          }
+        }
+      }
+    },
+    "LEGS": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BEINE"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LEGS"
+          }
+        }
+      }
+    },
+    "Log set": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Satz erfassen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log set"
+          }
+        }
+      }
+    },
+    "Log this set, %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diesen Satz erfassen, %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log this set, %@"
+          }
+        }
+      }
+    },
+    "Logged, tap to undo": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erfasst, tippen zum Rückgängigmachen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Logged, tap to undo"
+          }
+        }
+      }
+    },
+    "MANUAL ENTRY": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MANUELLER EINTRAG"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MANUAL ENTRY"
+          }
+        }
+      }
+    },
+    "MOVE DOWN": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NACH UNTEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MOVE DOWN"
+          }
+        }
+      }
+    },
+    "MOVE UP": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NACH OBEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MOVE UP"
+          }
+        }
+      }
+    },
+    "MUSCLE GROUP": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MUSKELGRUPPE"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MUSCLE GROUP"
+          }
+        }
+      }
+    },
+    "NAME": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NAME"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NAME"
+          }
+        }
+      }
+    },
+    "NEVER PERFORMED. NOTHING TO READ YET.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NOCH NIE TRAINIERT. NOCH NICHTS ZU SEHEN."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NEVER PERFORMED. NOTHING TO READ YET."
+          }
+        }
+      }
+    },
+    "NEW EXERCISE": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NEUE ÜBUNG"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NEW EXERCISE"
+          }
+        }
+      }
+    },
+    "NO EXERCISES": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KEINE ÜBUNGEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NO EXERCISES"
+          }
+        }
+      }
+    },
+    "NO EXERCISES YET": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NOCH KEINE ÜBUNGEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NO EXERCISES YET"
+          }
+        }
+      }
+    },
+    "NO EXERCISES. THE CATALOG SEEDS ITSELF AT LAUNCH — ADD ONE OF YOUR OWN BELOW.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KEINE ÜBUNGEN. DER KATALOG LÄDT SICH BEIM START – LEG UNTEN EINE EIGENE AN."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NO EXERCISES. THE CATALOG SEEDS ITSELF AT LAUNCH — ADD ONE OF YOUR OWN BELOW."
+          }
+        }
+      }
+    },
+    "NO FINISHED SESSIONS YET. WHAT YOU LOG SHOWS UP HERE, NEWEST FIRST.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NOCH KEINE BEENDETEN TRAININGS. WAS DU ERFASST, ERSCHEINT HIER, DAS NEUESTE ZUERST."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NO FINISHED SESSIONS YET. WHAT YOU LOG SHOWS UP HERE, NEWEST FIRST."
+          }
+        }
+      }
+    },
+    "NO HISTORY YET": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NOCH KEIN VERLAUF"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NO HISTORY YET"
+          }
+        }
+      }
+    },
+    "NO LOADED SETS — NOTHING TO PLOT.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KEINE SÄTZE MIT GEWICHT – NICHTS ZU ZEICHNEN."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NO LOADED SETS — NOTHING TO PLOT."
+          }
+        }
+      }
+    },
+    "NO MATCH": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KEIN TREFFER"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NO MATCH"
+          }
+        }
+      }
+    },
+    "NO PLAN — NOTHING PRESCRIBED THIS. ADD SETS AS YOU DO THEM.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KEIN PLAN – NICHTS HAT DAS VORGEGEBEN. FÜGE SÄTZE HINZU, WÄHREND DU SIE MACHST."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NO PLAN — NOTHING PRESCRIBED THIS. ADD SETS AS YOU DO THEM."
+          }
+        }
+      }
+    },
+    "NO ROUTINES YET": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NOCH KEINE ROUTINEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NO ROUTINES YET"
+          }
+        }
+      }
+    },
+    "NO SETS": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KEINE SÄTZE"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NO SETS"
+          }
+        }
+      }
+    },
+    "NO WEIGH-INS YET": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NOCH KEINE WIEGUNGEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NO WEIGH-INS YET"
+          }
+        }
+      }
+    },
+    "NO WEIGHT DATA": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KEINE GEWICHTSDATEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NO WEIGHT DATA"
+          }
+        }
+      }
+    },
+    "NOTHING IN THIS SESSION YET": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NOCH NICHTS IN DIESEM TRAINING"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NOTHING IN THIS SESSION YET"
+          }
+        }
+      }
+    },
+    "NOTHING STARTS WITH THAT. +  NEW EXERCISE KEEPS WHAT YOU TYPED.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NICHTS BEGINNT DAMIT. +  NEUE ÜBUNG ÜBERNIMMT, WAS DU GETIPPT HAST."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NOTHING STARTS WITH THAT. +  NEW EXERCISE KEEPS WHAT YOU TYPED."
+          }
+        }
+      }
+    },
+    "NOTHING YET": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NOCH NICHTS"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NOTHING YET"
+          }
+        }
+      }
+    },
+    "No data": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Daten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No data"
+          }
+        }
+      }
+    },
+    "Nothing is logged against it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dafür ist nichts erfasst."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing is logged against it."
+          }
+        }
+      }
+    },
+    "OF %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VON %lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OF %lld"
+          }
+        }
+      }
+    },
+    "ONE SESSION SO FAR — A CURVE NEEDS TWO.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ERST EIN TRAINING – EINE KURVE BRAUCHT ZWEI."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ONE SESSION SO FAR — A CURVE NEEDS TWO."
+          }
+        }
+      }
+    },
+    "PERSONAL BEST": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BESTLEISTUNG"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PERSONAL BEST"
+          }
+        }
+      }
+    },
+    "PREVIOUS DATA KEPT AT %@ · RUN scripts/device.sh backup": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ALTE DATEN LIEGEN IN %@ · scripts/device.sh backup AUSFÜHREN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PREVIOUS DATA KEPT AT %@ · RUN scripts/device.sh backup"
+          }
+        }
+      }
+    },
+    "Past sessions keep its name. The routine itself cannot be brought back.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vergangene Trainings behalten ihren Namen. Die Routine selbst lässt sich nicht zurückholen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Past sessions keep its name. The routine itself cannot be brought back."
+          }
+        }
+      }
+    },
+    "REPS": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WDH."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "REPS"
+          }
+        }
+      }
+    },
+    "RESUME SESSION": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TRAINING FORTSETZEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RESUME SESSION"
+          }
+        }
+      }
+    },
+    "ROUTINE": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ROUTINE"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ROUTINE"
+          }
+        }
+      }
+    },
+    "ROUTINE DELETED": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ROUTINE GELÖSCHT"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ROUTINE DELETED"
+          }
+        }
+      }
+    },
+    "ROUTINE NAME": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NAME DER ROUTINE"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ROUTINE NAME"
+          }
+        }
+      }
+    },
+    "ROUTINES": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ROUTINEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ROUTINES"
+          }
+        }
+      }
+    },
+    "SAVE": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SPEICHERN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SAVE"
+          }
+        }
+      }
+    },
+    "SAVE DATE": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DATUM SPEICHERN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SAVE DATE"
+          }
+        }
+      }
+    },
+    "SAVE SET": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SATZ SPEICHERN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SAVE SET"
+          }
+        }
+      }
+    },
+    "SAVE SETS": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SÄTZE SPEICHERN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SAVE SETS"
+          }
+        }
+      }
+    },
+    "SEARCH %lld EXERCISES": {
+      "localizations": {
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ÜBUNG DURCHSUCHEN"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ÜBUNGEN DURCHSUCHEN"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "SEARCH %lld EXERCISE"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "SEARCH %lld EXERCISES"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "SESSION": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TRAINING"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SESSION"
+          }
+        }
+      }
+    },
+    "SESSION IN PROGRESS": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TRAINING LÄUFT"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SESSION IN PROGRESS"
+          }
+        }
+      }
+    },
+    "SET %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SATZ %lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SET %lld"
+          }
+        }
+      }
+    },
+    "SET %lld/%lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SATZ %1$lld/%2$lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SET %1$lld/%2$lld"
+          }
+        }
+      }
+    },
+    "SET DONE": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SATZ FERTIG"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SET DONE"
+          }
+        }
+      }
+    },
+    "SET ON": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AUFGESTELLT AM"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SET ON"
+          }
+        }
+      }
+    },
+    "SETS": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SÄTZE"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SETS"
+          }
+        }
+      }
+    },
+    "SHOULDERS": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SCHULTERN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SHOULDERS"
+          }
+        }
+      }
+    },
+    "SHOW HIDDEN": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AUSGEBLENDETE ZEIGEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SHOW HIDDEN"
+          }
+        }
+      }
+    },
+    "START AD-HOC SESSION": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FREIES TRAINING STARTEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "START AD-HOC SESSION"
+          }
+        }
+      }
+    },
+    "STORE UNREADABLE · STARTED EMPTY": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SPEICHER UNLESBAR · LEER GESTARTET"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "STORE UNREADABLE · STARTED EMPTY"
+          }
+        }
+      }
+    },
+    "SWIPE A ROW TO DELETE IT": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ZUM LÖSCHEN ZEILE WISCHEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SWIPE A ROW TO DELETE IT"
+          }
+        }
+      }
+    },
+    "SWITCH EXERCISE": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ÜBUNG WECHSELN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SWITCH EXERCISE"
+          }
+        }
+      }
+    },
+    "Save this set, %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diesen Satz speichern, %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save this set, %@"
+          }
+        }
+      }
+    },
+    "TAP LOG WEIGHT AND TYPE ONE. EVERY FIGURE ON THIS SCREEN COMES FROM 7-DAY AVERAGES, SO IT TAKES A WEEK BEFORE THE TREND SAYS ANYTHING.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIPPE AUF GEWICHT EINTRAGEN UND GIB EINS EIN. JEDE ZAHL HIER STAMMT AUS 7-TAGE-SCHNITTEN, DAHER SAGT DER TREND ERST NACH EINER WOCHE ETWAS."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TAP LOG WEIGHT AND TYPE ONE. EVERY FIGURE ON THIS SCREEN COMES FROM 7-DAY AVERAGES, SO IT TAKES A WEEK BEFORE THE TREND SAYS ANYTHING."
+          }
+        }
+      }
+    },
+    "TAP TO START · DRAG TO REORDER": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIPPEN ZUM STARTEN · ZIEHEN ZUM SORTIEREN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TAP TO START · DRAG TO REORDER"
+          }
+        }
+      }
+    },
+    "THE PLAN": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DER PLAN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "THE PLAN"
+          }
+        }
+      }
+    },
+    "TODAY": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HEUTE"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TODAY"
+          }
+        }
+      }
+    },
+    "TODAY · %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HEUTE · %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TODAY · %@"
+          }
+        }
+      }
+    },
+    "TOP SET PER SESSION": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BESTER SATZ JE TRAINING"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TOP SET PER SESSION"
+          }
+        }
+      }
+    },
+    "TRAIN": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TRAINING"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TRAIN"
+          }
+        }
+      }
+    },
+    "This is the only copy of it — nothing is synced anywhere. Every set in it goes.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das ist die einzige Kopie – nichts wird irgendwohin synchronisiert. Alle Sätze darin werden gelöscht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is the only copy of it — nothing is synced anywhere. Every set in it goes."
+          }
+        }
+      }
+    },
+    "Training history": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trainingsverlauf"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Training history"
+          }
+        }
+      }
+    },
+    "UNHIDE": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EINBLENDEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "UNHIDE"
+          }
+        }
+      }
+    },
+    "UNKNOWN EXERCISE": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "UNBEKANNTE ÜBUNG"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "UNKNOWN EXERCISE"
+          }
+        }
+      }
+    },
+    "UNNAMED ROUTINE": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ROUTINE OHNE NAMEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "UNNAMED ROUTINE"
+          }
+        }
+      }
+    },
+    "USED BEFORE": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ZULETZT VERWENDET"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "USED BEFORE"
+          }
+        }
+      }
+    },
+    "Undo set": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Satz rückgängig machen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Undo set"
+          }
+        }
+      }
+    },
+    "Up": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoch"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Up"
+          }
+        }
+      }
+    },
+    "WEEK BEFORE": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WOCHE DAVOR"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WEEK BEFORE"
+          }
+        }
+      }
+    },
+    "WEIGHT": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GEWICHT"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WEIGHT"
+          }
+        }
+      }
+    },
+    "WHAT YOU TRAIN SHOWS UP HERE, MOST RECENT FIRST.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WAS DU TRAINIERST, ERSCHEINT HIER, DAS LETZTE ZUERST."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WHAT YOU TRAIN SHOWS UP HERE, MOST RECENT FIRST."
+          }
+        }
+      }
+    },
+    "Weight": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gewicht"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weight"
+          }
+        }
+      }
+    },
+    "Weight trend": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gewichtstrend"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weight trend"
+          }
+        }
+      }
+    },
+    "YESTERDAY": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GESTERN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YESTERDAY"
+          }
+        }
+      }
+    },
+    "[ DONE ]": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "[ FERTIG ]"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "[ DONE ]"
+          }
+        }
+      }
+    },
+    "[ FINISH ]": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "[ BEENDEN ]"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "[ FINISH ]"
+          }
+        }
+      }
+    },
+    "from %@ to %@ kilograms": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "von %1$@ auf %2$@ Kilogramm"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "from %1$@ to %2$@ kilograms"
+          }
+        }
+      }
+    },
+    "‹  HISTORY": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‹  VERLAUF"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‹  HISTORY"
+          }
+        }
+      }
+    },
+    "‹  SESSION": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‹  TRAINING"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‹  SESSION"
+          }
+        }
+      }
+    },
+    "‹  TRAIN": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‹  TRAINING"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‹  TRAIN"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

@@ -54,7 +54,7 @@ final class Exercise {
 
     /// Shown in place of a name when a reference came back nil — which is a data
     /// error rather than a state, so the row renders it instead of vanishing.
-    static let missingName = "UNKNOWN EXERCISE"
+    static var missingName: String { String(localized: "UNKNOWN EXERCISE") }
 }
 
 /// One of six fixed groups every Exercise belongs to. Calves count as legs.
@@ -68,12 +68,12 @@ enum MuscleGroup: String, CaseIterable, Hashable, Identifiable {
 
     var label: String {
         switch self {
-        case .chest: "CHEST"
-        case .back: "BACK"
-        case .shoulders: "SHOULDERS"
-        case .arms: "ARMS"
-        case .legs: "LEGS"
-        case .core: "CORE"
+        case .chest: String(localized: "CHEST")
+        case .back: String(localized: "BACK")
+        case .shoulders: String(localized: "SHOULDERS")
+        case .arms: String(localized: "ARMS")
+        case .legs: String(localized: "LEGS")
+        case .core: String(localized: "CORE")
         }
     }
 }

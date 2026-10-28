@@ -19,7 +19,7 @@ struct HUDNumberField<Focus: Hashable>: View {
     enum Kind {
         case reps, weight
 
-        var label: String {
+        var label: LocalizedStringResource {
             switch self {
             case .reps: "REPS"
             case .weight: "KG"
@@ -47,7 +47,7 @@ struct HUDNumberField<Focus: Hashable>: View {
     @Binding var text: String
     /// Overrides the field's own caption, for a number that is typed like reps
     /// but is not reps — a set count, say.
-    var label: String?
+    var label: LocalizedStringResource?
     var size: CGFloat = 26
     var focus: FocusState<Focus?>.Binding
     let equals: Focus
@@ -59,7 +59,7 @@ struct HUDNumberField<Focus: Hashable>: View {
             Text(caption).hudRowLabel(9, color: isFocused ? HUD.accent : HUD.secondary)
             ZStack(alignment: .leading) {
                 if text.isEmpty {
-                    Text("—")
+                    Text(verbatim: "—")
                         .font(.hudDisplay(size))
                         .foregroundStyle(HUD.dim)
                 }
@@ -94,9 +94,9 @@ struct HUDNumberField<Focus: Hashable>: View {
         .accessibilityLabel(accessibilityLabel)
     }
 
-    private var caption: String { label ?? kind.label }
+    private var caption: LocalizedStringResource { label ?? kind.label }
 
-    private var accessibilityLabel: String { caption }
+    private var accessibilityLabel: Text { Text(caption) }
 }
 
 // MARK: - The tick
@@ -116,7 +116,7 @@ struct HUDTick: View {
             ZStack {
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
                     .fill(HUD.accent)
-                Text("✓")
+                Text(verbatim: "✓")
                     .font(.hudDisplay(size * 0.45))
                     .foregroundStyle(HUD.background)
             }
@@ -148,7 +148,7 @@ struct HUDCommitRow: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 10) {
-                Text("✓").font(.hudDisplay(18))
+                Text(verbatim: "✓").font(.hudDisplay(18))
                 Text(isCorrection ? "SAVE SET" : "SET DONE")
                     .font(.hudLabel(12, weight: .semibold))
                     .tracking(1.2)
@@ -210,7 +210,7 @@ struct HUDFactChip: View {
 /// for, so this is a fourth set on an exercise prescribed three — one tap, and
 /// never a row waiting to be filled.
 struct HUDSmallAction: View {
-    let label: String
+    let label: LocalizedStringResource
     var glyph: String = "+"
     let action: () -> Void
 
@@ -243,7 +243,7 @@ struct HUDSmallAction: View {
 /// what you are reading are the same shape.
 struct HUDSearchField: View {
     @Binding var text: String
-    let placeholder: String
+    let placeholder: LocalizedStringResource
     var focus: FocusState<Bool>.Binding
 
     private var isFocused: Bool { focus.wrappedValue }
@@ -275,7 +275,7 @@ struct HUDSearchField: View {
                 Button {
                     text = ""
                 } label: {
-                    Text("✕")
+                    Text(verbatim: "✕")
                         .font(.hudLabel(11))
                         .foregroundStyle(HUD.secondary)
                         .frame(width: 34, height: 34)
@@ -296,7 +296,7 @@ struct HUDSearchField: View {
         // The whole field is the hit target, the way a number field is.
         .contentShape(.rect)
         .onTapGesture { focus.wrappedValue = true }
-        .accessibilityLabel(placeholder)
+        .accessibilityLabel(Text(placeholder))
     }
 }
 

@@ -209,8 +209,9 @@ store being empty, so a later build can ship a longer list. See
 | `-seedSampleData` | Seeds the demo history anywhere, including the phone |
 | `-noSampleData` | Starts empty in the simulator, like the phone does |
 | `-resetData` | Wipes and re-seeds. On a phone, needs `-resetDataForce` too |
+| `-AppleLanguages (de)` | Runs Kaizen in German (or `(en)`) whatever the simulator's language |
 
-`scripts/sim.sh` has flags for the common ones: `--tab`, `--reset`,
+`scripts/sim.sh` has flags for the common ones: `--tab`, `--lang`, `--reset`,
 `--no-sample-data`, `--console`.
 
 ## When something breaks

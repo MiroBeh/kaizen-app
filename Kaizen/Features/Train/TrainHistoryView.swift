@@ -127,17 +127,17 @@ enum SessionCaption {
     /// A Session with no Routine reads as an ad-hoc Session; one whose Routine
     /// was since deleted still resolves the name from the tombstone.
     static func title(for session: Session) -> String {
-        guard let routine = session.routine else { return "AD-HOC SESSION" }
-        return routine.name.isEmpty ? "UNNAMED ROUTINE" : routine.name
+        guard let routine = session.routine else { return String(localized: "AD-HOC SESSION") }
+        return routine.name.isEmpty ? String(localized: "UNNAMED ROUTINE") : routine.name
     }
 
     static func note(for session: Session) -> String? {
-        session.routine?.isTombstoned == true ? "ROUTINE DELETED" : nil
+        session.routine?.isTombstoned == true ? String(localized: "ROUTINE DELETED") : nil
     }
 
     static func exercises(in session: Session) -> String {
         let names = session.orderedExercises.map(\.exerciseName)
-        guard !names.isEmpty else { return "NO EXERCISES" }
+        guard !names.isEmpty else { return String(localized: "NO EXERCISES") }
         return list(names)
     }
 
@@ -149,7 +149,7 @@ enum SessionCaption {
     /// `1 SET` / `11 SETS`. A count, never a total: a journal does not add
     /// things up, and there is no volume figure anywhere to pair this with.
     static func setCount(_ count: Int) -> String {
-        count == 1 ? "1 SET" : "\(count) SETS"
+        String(localized: "\(count) SETS")
     }
 
     static func setCount(for session: Session) -> String {
@@ -260,7 +260,7 @@ struct SessionDetailView: View {
                 editingDate = true
             } label: {
                 HStack(spacing: 8) {
-                    Text("\(session.date.hudDate) · \(session.date.hudTime)")
+                    Text(verbatim: "\(session.date.hudDate()) · \(session.date.hudTime)")
                         .font(.hudLabel(11))
                         .foregroundStyle(HUD.secondary)
                     Text("EDIT").font(.hudLabel(8)).foregroundStyle(HUD.dim)
@@ -312,7 +312,7 @@ struct SessionDetailView: View {
 
                 ForEach(Array(node.orderedSets.enumerated()), id: \.element.persistentModelID) { index, entry in
                     HStack(spacing: 10) {
-                        Text("\(index + 1)")
+                        Text(verbatim: "\(index + 1)")
                             .font(.hudLabel(10))
                             .foregroundStyle(HUD.dim)
                             .frame(width: 14, alignment: .leading)
@@ -339,7 +339,7 @@ struct SessionDetailView: View {
                 .font(.hudLabel(9))
                 .foregroundStyle(HUD.secondary)
             if chevron {
-                Text("›").font(.hudDisplay(14)).foregroundStyle(HUD.secondary)
+                Text(verbatim: "›").font(.hudDisplay(14)).foregroundStyle(HUD.secondary)
             }
         }
         .frame(minHeight: 34)

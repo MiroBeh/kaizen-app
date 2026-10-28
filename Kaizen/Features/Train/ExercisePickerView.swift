@@ -100,7 +100,7 @@ struct ExercisePickerView: View {
         // the one way to lose it without having said so.
         .interactiveDismissDisabled(!staged.isEmpty)
         .confirmationDialog(
-            "Discard \(staged.count == 1 ? "the staged exercise" : "\(staged.count) staged exercises")?",
+            "Discard \(staged.count) staged exercises?",
             isPresented: $confirmingDiscard,
             titleVisibility: .visible
         ) {
@@ -223,7 +223,7 @@ struct ExercisePickerView: View {
             HStack(spacing: 8) {
                 Text("ALL EXERCISES").hudSectionLabel()
                 HUDRule()
-                Text("\(visible.count)")
+                Text(verbatim: "\(visible.count)")
                     .font(.hudLabel(9))
                     .foregroundStyle(HUD.dim)
             }
@@ -274,9 +274,8 @@ struct ExercisePickerView: View {
 
     private var matchLabel: String {
         switch matches.count {
-        case 0: "NO MATCH"
-        case 1: "1 MATCH"
-        default: "\(matches.count) MATCHES"
+        case 0: String(localized: "NO MATCH")
+        default: String(localized: "\(matches.count) MATCHES")
         }
     }
 
@@ -339,7 +338,7 @@ struct ExercisePickerView: View {
             RoundedRectangle(cornerRadius: 6, style: .continuous)
                 .strokeBorder(isOn ? HUD.accent : HUD.border, lineWidth: 1)
             if isOn {
-                Text("✓").font(.hudDisplay(11)).foregroundStyle(HUD.background)
+                Text(verbatim: "✓").font(.hudDisplay(11)).foregroundStyle(HUD.background)
             }
         }
         .frame(width: 22, height: 22)
@@ -441,14 +440,14 @@ struct ExercisePickerView: View {
                             unstage(exercise)
                         } label: {
                             HStack(spacing: 6) {
-                                Text("\(index + 1)")
+                                Text(verbatim: "\(index + 1)")
                                     .font(.hudLabel(8))
                                     .foregroundStyle(HUD.dim)
                                 Text(exercise.name.uppercased())
                                     .font(.hudLabel(9))
                                     .foregroundStyle(HUD.secondary)
                                     .lineLimit(1)
-                                Text("✕")
+                                Text(verbatim: "✕")
                                     .font(.hudLabel(8))
                                     .foregroundStyle(HUD.dim)
                             }
@@ -465,7 +464,7 @@ struct ExercisePickerView: View {
             .scrollIndicators(.hidden)
             .frame(height: 32)
 
-            Button(staged.count == 1 ? "ADD 1 EXERCISE" : "ADD \(staged.count) EXERCISES", action: commit)
+            Button("ADD \(staged.count) EXERCISES", action: commit)
                 .buttonStyle(HUDFilledButtonStyle(height: 48, fontSize: 14))
         }
     }
@@ -578,7 +577,7 @@ struct ExerciseEditorSheet: View {
 
     /// Renaming is allowed on any exercise, catalog or custom, and history shows
     /// the new name — nothing is snapshotted, the name is read live.
-    private func hideNote(for exercise: Exercise) -> String {
+    private func hideNote(for exercise: Exercise) -> LocalizedStringKey {
         exercise.isHidden
             ? "IT COMES BACK TO THE PICKER. NOTHING ELSE CHANGES."
             : "IT LEAVES THE PICKER. ROUTINES AND HISTORY KEEP IT, AND A RENAME SHOWS EVERYWHERE."

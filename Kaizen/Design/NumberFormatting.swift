@@ -1,10 +1,18 @@
 import Foundation
 
+extension Locale {
+    /// The language the app is running in: German if iOS picked it for Kaizen,
+    /// otherwise English. Words follow it; numbers never do.
+    static var app: Locale {
+        Locale(identifier: Bundle.main.preferredLocalizations.first ?? "en")
+    }
+}
+
 extension Int {
     /// Groups thousands with a comma regardless of device locale.
     ///
-    /// The HUD is English throughout, and a locale that groups with a period
-    /// turns `2450` into `2.450`, which reads as two-point-four-five.
+    /// Numbers are pinned while words follow the language: a locale that groups
+    /// with a period turns `2450` into `2.450`, which reads as two-point-four-five.
     /// (`en_US_POSIX` is not an option here — it has no grouping separator.)
     var hudGrouped: String {
         formatted(.number.grouping(.automatic).locale(Locale(identifier: "en_US")))
@@ -12,16 +20,20 @@ extension Int {
 }
 
 extension Date {
-    /// `24 SEP 2026`, independent of device locale.
+    /// `24 SEP 2026` / `24 OKT 2026`: day, abbreviated month, year, in that
+    /// order in every language.
     ///
-    /// `en_GB` gives day-month-year with no trailing period. A German locale
-    /// would render `24. Sep 2026`, whose period reads as a typo in an all-caps
-    /// HUD row, and `en_US` would reorder it to `SEP 24, 2026`.
-    var hudDate: String {
-        formatted(
-            .dateTime.day().month(.abbreviated).year()
-                .locale(Locale(identifier: "en_GB"))
-        ).uppercased()
+    /// Only the month name follows the language. Built from parts because no
+    /// locale's own pattern fits: German renders `24. Okt. 2026`, whose periods
+    /// read as typos in an all-caps HUD row, and `en_US` reorders to `SEP 24`.
+    /// The standalone symbols are the ones without periods (`Mär`, not `März`).
+    func hudDate(locale: Locale = .app, calendar: Calendar = .current) -> String {
+        var calendar = calendar
+        calendar.locale = locale
+        let parts = calendar.dateComponents([.day, .month, .year], from: self)
+        let month = calendar.shortStandaloneMonthSymbols[(parts.month ?? 1) - 1]
+            .replacingOccurrences(of: ".", with: "")
+        return "\(parts.day ?? 1) \(month) \(parts.year ?? 0)".uppercased(with: locale)
     }
 }
 
@@ -38,14 +50,14 @@ extension Date {
 
     /// `TODAY`, `YESTERDAY`, or `24 SEP 2026` — the heading a day of training
     /// sits under, and the date a resume card shows when it is not today's.
-    func hudDayLabel(relativeTo now: Date = .now, calendar: Calendar = .current) -> String {
+    func hudDayLabel(relativeTo now: Date = .now, calendar: Calendar = .current, locale: Locale = .app) -> String {
         let day = calendar.startOfDay(for: self)
         let today = calendar.startOfDay(for: now)
         let days = calendar.dateComponents([.day], from: day, to: today).day ?? 0
         switch days {
-        case 0: return "TODAY"
-        case 1: return "YESTERDAY"
-        default: return hudDate
+        case 0: return String(localized: LocalizedStringResource("TODAY", locale: locale))
+        case 1: return String(localized: LocalizedStringResource("YESTERDAY", locale: locale))
+        default: return hudDate(locale: locale, calendar: calendar)
         }
     }
 }
@@ -81,7 +93,7 @@ extension Double {
 /// The one place a weight-and-reps pair is spelled, so what a tick is about to
 /// write, what a written row shows and what Last Time reads cannot drift apart.
 func hudSetSummary(weightKilograms: Double?, reps: Int) -> String {
-    "\(weightKilograms.map(\.hudSetWeight) ?? "BW") × \(reps)"
+    "\(weightKilograms.map(\.hudSetWeight) ?? String(localized: "BW", comment: "Body weight: a set with no external load")) × \(reps)"
 }
 
 /// What the user typed into a Set Entry's rep field.

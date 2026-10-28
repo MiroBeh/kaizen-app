@@ -77,7 +77,7 @@ struct ExerciseHistoryView: View {
                     if let date = best?.sessionExercise?.session?.date {
                         VStack(alignment: .trailing, spacing: 2) {
                             Text("SET ON").hudSectionLabel()
-                            Text(date.hudDate).font(.hudLabel(11)).foregroundStyle(HUD.primary)
+                            Text(date.hudDate()).font(.hudLabel(11)).foregroundStyle(HUD.primary)
                         }
                     }
                 }
@@ -120,7 +120,7 @@ struct ExerciseHistoryView: View {
                 HUDPanel(brackets: false, padding: 12) {
                     VStack(alignment: .leading, spacing: 6) {
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
-                            Text(row.session.date.hudDate)
+                            Text(row.session.date.hudDate())
                                 .font(.hudLabel(11))
                                 .foregroundStyle(HUD.primary)
                             Spacer(minLength: 0)

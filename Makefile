@@ -10,6 +10,7 @@ SHELL := /bin/bash
 
 SIM_FLAGS := \
 	$(if $(TAB),--tab $(TAB)) \
+	$(if $(APP_LANG),--lang $(APP_LANG)) \
 	$(if $(RESET),--reset) \
 	$(if $(NO_SAMPLE_DATA),--no-sample-data) \
 	$(if $(CONSOLE),--console)
@@ -34,7 +35,7 @@ help: ## Show this list
 doctor: ## Check the toolchain, signing and your phone
 	@./scripts/doctor.sh $(ARGS)
 
-sim: ## Build and run in a simulator (TAB=train RESET=1 NO_SAMPLE_DATA=1 CONSOLE=1)
+sim: ## Build and run in a simulator (TAB=train APP_LANG=de RESET=1 NO_SAMPLE_DATA=1 CONSOLE=1)
 	@./scripts/sim.sh $(SIM_FLAGS) $(ARGS)
 
 test: ## Run the unit tests (FILTER=Suite/test CLEAN=1)

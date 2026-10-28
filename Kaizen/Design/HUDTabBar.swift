@@ -8,8 +8,8 @@ enum AppTab: String, CaseIterable, Hashable {
 
     var title: String {
         switch self {
-        case .weight: "WEIGHT"
-        case .train: "TRAIN"
+        case .weight: String(localized: "WEIGHT")
+        case .train: String(localized: "TRAIN")
         }
     }
 }

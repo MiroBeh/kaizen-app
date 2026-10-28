@@ -130,7 +130,7 @@ final class RoutineExercise {
 
     /// `3 SETS`, which is the entire plan for this row.
     var prescriptionSummary: String? {
-        prescribedSets.map { "\($0) \($0 == 1 ? "SET" : "SETS")" }
+        prescribedSets.map { String(localized: "\($0) SETS") }
     }
 }
 

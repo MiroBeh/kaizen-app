@@ -103,6 +103,6 @@ private struct StoreNoticeBanner: View {
     /// The path, relative to the app container, so it is short enough to read on
     /// a phone and still enough to find the file with.
     private var location: String {
-        "PREVIOUS DATA KEPT AT \(quarantine.directory.lastPathComponent) · RUN scripts/device.sh backup"
+        String(localized: "PREVIOUS DATA KEPT AT \(quarantine.directory.lastPathComponent) · RUN scripts/device.sh backup")
     }
 }
