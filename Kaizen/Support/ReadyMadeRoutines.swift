@@ -18,13 +18,21 @@ enum ReadyMadeRoutines {
     }
 
     struct Group: Decodable, Hashable {
+        /// English, and the key to its translation in the string catalog —
+        /// show `displayName`.
         var name: String
         var routines: [Routine]
+
+        var displayName: String { ReadyMadeRoutines.localized(name) }
     }
 
     struct Routine: Decodable, Hashable {
+        /// English, and the key to its translation in the string catalog —
+        /// show `displayName`.
         var name: String
         var exercises: [Row]
+
+        var displayName: String { ReadyMadeRoutines.localized(name) }
     }
 
     struct Row: Decodable, Hashable {
@@ -34,6 +42,14 @@ enum ReadyMadeRoutines {
     }
 
     static let resourceName = "ready-made-routines"
+
+    /// A name from the file in the app's language. Names are app content until
+    /// they are added; from then on they are user data and never change.
+    /// A bundle lookup rather than `String(localized:)`, because the key is
+    /// data from the file, not a literal the build can extract.
+    nonisolated fileprivate static func localized(_ name: String) -> String {
+        Foundation.Bundle.main.localizedString(forKey: name, value: nil, table: nil)
+    }
 
     static func bundled() throws -> Bundled {
         guard let url = ExerciseCatalog.bundledJSONURL(resourceName) else { throw ExerciseCatalog.CatalogError.notBundled }
@@ -54,7 +70,7 @@ enum ReadyMadeRoutines {
         for entry in group.routines {
             // Uppercased to match what the editor's field produces when a user
             // types a name themselves.
-            let routine = Kaizen.Routine(name: entry.name.uppercased(), position: position)
+            let routine = Kaizen.Routine(name: entry.displayName.uppercased(), position: position)
             context.insert(routine)
             position += 1
             for row in entry.exercises {

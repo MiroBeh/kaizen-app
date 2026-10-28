@@ -441,6 +441,42 @@
         }
       }
     },
+    "5×5 · A": {
+      "comment": "A ready-made group or Routine name, from ready-made-routines.json.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5×5 · A"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5×5 · A"
+          }
+        }
+      }
+    },
+    "5×5 · B": {
+      "comment": "A ready-made group or Routine name, from ready-made-routines.json.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5×5 · B"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5×5 · B"
+          }
+        }
+      }
+    },
     "7-DAY AVERAGE": {
       "localizations": {
         "de": {
@@ -1506,6 +1542,60 @@
         }
       }
     },
+    "Full Body · 2 Days": {
+      "comment": "A ready-made group or Routine name, from ready-made-routines.json.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ganzkörper · 2 Tage"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full Body · 2 Days"
+          }
+        }
+      }
+    },
+    "Full Body · A": {
+      "comment": "A ready-made group or Routine name, from ready-made-routines.json.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ganzkörper · A"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full Body · A"
+          }
+        }
+      }
+    },
+    "Full Body · B": {
+      "comment": "A ready-made group or Routine name, from ready-made-routines.json.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ganzkörper · B"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full Body · B"
+          }
+        }
+      }
+    },
     "HIDDEN": {
       "localizations": {
         "de": {
@@ -2394,6 +2484,60 @@
         }
       }
     },
+    "PPL · Legs": {
+      "comment": "A ready-made group or Routine name, from ready-made-routines.json.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PPL · Beine"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PPL · Legs"
+          }
+        }
+      }
+    },
+    "PPL · Pull": {
+      "comment": "A ready-made group or Routine name, from ready-made-routines.json.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PPL · Pull"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PPL · Pull"
+          }
+        }
+      }
+    },
+    "PPL · Push": {
+      "comment": "A ready-made group or Routine name, from ready-made-routines.json.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PPL · Push"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PPL · Push"
+          }
+        }
+      }
+    },
     "PREVIOUS DATA KEPT AT %@ · RUN scripts/device.sh backup": {
       "localizations": {
         "de": {
@@ -2422,6 +2566,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "Past sessions keep its name. The routine itself cannot be brought back."
+          }
+        }
+      }
+    },
+    "Push / Pull / Legs": {
+      "comment": "A ready-made group or Routine name, from ready-made-routines.json.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Push / Pull / Beine"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Push / Pull / Legs"
           }
         }
       }
@@ -2862,6 +3024,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "Save this set, %@"
+          }
+        }
+      }
+    },
+    "Strength 5×5": {
+      "comment": "A ready-made group or Routine name, from ready-made-routines.json.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kraft 5×5"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strength 5×5"
           }
         }
       }
