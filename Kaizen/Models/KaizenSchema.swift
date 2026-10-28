@@ -8,17 +8,15 @@ import SwiftData
 /// an existing store on a phone be opened by a newer build instead of being
 /// rejected — see `KaizenMigrationPlan`.
 ///
-/// **There is one version, and nothing to migrate from.** The app has not
-/// shipped: no phone holds a Kaizen store, so there is no older shape in the
-/// world for a stage to read. Earlier branches carried three versions and two
-/// lightweight stages, built around check-ins and plan targets that the MVP cut
-/// removed before any of it ever ran against real data. Keeping that would have
-/// meant maintaining the shapes of models nobody has, to migrate stores nobody
-/// has written.
+/// **There is one version, and nothing to migrate from yet.** Earlier branches
+/// carried three versions and two lightweight stages, built around check-ins
+/// and plan targets that the MVP cut removed before any of it ever ran against
+/// real data.
 ///
-/// The versioning machinery stays, because the first release is what makes it
-/// load-bearing and a schema is far harder to add a version to after the fact
-/// than before.
+/// **V1 is frozen.** The app is not in the App Store, but it runs on the
+/// owner's iPhone with real weigh-ins and Sessions (`scripts/device.sh`), and
+/// that store was written in this shape. `StoreTests.storedShapeIsPinned` holds
+/// the shape fixed, because the version number alone cannot see a model change.
 enum KaizenSchemaV1: VersionedSchema {
     static var versionIdentifier: Schema.Version { Schema.Version(1, 0, 0) }
 
@@ -37,11 +35,11 @@ typealias CurrentSchema = KaizenSchemaV1
 
 /// How an older store on disk is brought up to `CurrentSchema`.
 ///
-/// Empty, and it stays empty until the day the app ships. **From the first
-/// release onwards, a store on somebody's phone holds the only copy of their
-/// weigh-ins and their logged Sessions** — there is no backend and no iCloud —
-/// so from then on a model change has to be declared here rather than
-/// discovered as a launch failure:
+/// Empty until the first model change. **A store on a phone already holds the
+/// only copy of its owner's weigh-ins and logged Sessions** — there is no
+/// backend and no iCloud — so a model change has to be declared here rather
+/// than discovered as a launch failure, which quarantines the store and starts
+/// the app empty:
 ///
 /// - **Additive** changes — a new model, or a new property that is optional or
 ///   has a default — are handled by a `.lightweight` stage. Add
@@ -58,8 +56,7 @@ typealias CurrentSchema = KaizenSchemaV1
 /// `enum KaizenSchemaV1 { @Model final class SetEntry ... }`, and let the
 /// top-level types be the new shape.
 ///
-/// Until the app ships, a model change needs none of this. A simulator store
-/// that no longer opens is `make sim RESET=1`, and that is the whole cost.
+/// Either way, update the pinned shape in `StoreTests` in the same change.
 ///
 /// Seeding the exercise catalog is deliberately *not* a stage here: it is
 /// launch-time work keyed on `CatalogSeedState`, so a later release can raise
