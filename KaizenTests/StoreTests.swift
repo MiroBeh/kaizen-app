@@ -7,10 +7,10 @@ import Testing
 /// The promises this suite holds the app to are the ones that will decide
 /// whether a month of real weigh-ins and logged Sessions survives a reinstall.
 ///
-/// There is no migration to test yet: the app has not shipped, so there is one
-/// schema version and nothing in the world written by an older one. What is
-/// tested is that the version is *declared* — the guard that fails the day a
-/// model changes after release without a stage to carry it.
+/// There is no migration to test yet: there is one schema version. What is
+/// tested is that the version is *declared*, and that V1's stored shape is
+/// pinned — the guard that fails the day a model changes without a new version
+/// and a stage to carry the store already on the phone.
 @MainActor
 @Suite("Store", .serialized)
 struct StoreTests {
@@ -54,11 +54,38 @@ struct StoreTests {
     @Test("The schema version is declared, and there is nothing yet to migrate from")
     func migrationIsDeclared() {
         #expect(CurrentSchema.versionIdentifier == Schema.Version(1, 0, 0))
-        // One version and no stages, because nothing has shipped. The day a
+        // One version and no stages, because nothing has changed yet. The day a
         // second version is added this must gain a stage with it: one stage per
         // version step is the rule, and this is where a missing one shows up.
         #expect(KaizenMigrationPlan.schemas.count == 1)
         #expect(KaizenMigrationPlan.stages.count == KaizenMigrationPlan.schemas.count - 1)
+    }
+
+    /// The version number cannot see a model change, so this pins what V1
+    /// actually stores. A store on the phone was written in this shape: change
+    /// it without a `KaizenSchemaV2` and a stage, and that store is quarantined
+    /// on the next launch. Update this list only together with a new version.
+    @Test("What V1 stores is pinned, so a model change cannot slip past the version")
+    func storedShapeIsPinned() {
+        let shape = Schema(CurrentSchema.models).entities
+            .map { entity in
+                let properties = entity.properties
+                    .map { "\($0.name)\($0.isOptional ? "?" : "")" }
+                    .sorted()
+                return "\(entity.name): \(properties.joined(separator: ", "))"
+            }
+            .sorted()
+
+        #expect(shape == [
+            "CatalogSeedState: seededCatalogVersion",
+            "Exercise: catalogID?, hiddenAt?, muscleGroupRaw, name",
+            "Routine: deletedAt?, exercises, name, position",
+            "RoutineExercise: exercise?, position, prescribedSets?, routine?",
+            "Session: date, exercises, isFinished, routine?",
+            "SessionExercise: exercise?, position, prescribedSets?, session?, sets",
+            "SetEntry: position, reps, sessionExercise?, weightKilograms?",
+            "WeightEntry: date, kilograms, sourceRaw",
+        ])
     }
 
     @Test("A prescribed set count survives a store reopen, and so does the absence of one")

@@ -97,14 +97,14 @@ Four things *do* destroy it, and all four are avoidable:
 `Kaizen/Models/KaizenSchema.swift` declares the store's version, and
 `KaizenMigrationPlan` declares how an older store gets to it.
 
-**Right now there is one version and no stages, because the app has not
-shipped** — no phone holds a Kaizen store, so there is no older shape for a
-stage to read. Until the first release a model change needs nothing here: a
-simulator store that no longer opens is `make sim RESET=1`, and that is the
-whole cost.
+**Right now there is one version and no stages, and V1 is frozen.** The app
+is not in the App Store, but `scripts/device.sh install` puts it on a real
+iPhone with real data, and that store was written in V1's shape. A model
+change without a new version quarantines it and starts the app empty.
+`StoreTests.storedShapeIsPinned` fails on any such change, because the version
+number alone cannot see one.
 
-**From the first release onwards that stops being true**, and the rules below
-apply. Before changing a `@Model`:
+Before changing a `@Model` (and update the pinned shape in the same change):
 
 - **Adding** a model, or a property that is optional or has a default, is a
   lightweight migration. Add `KaizenSchemaV2`, list it in `schemas`, and append
