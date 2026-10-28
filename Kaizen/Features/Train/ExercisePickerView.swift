@@ -49,10 +49,7 @@ struct ExercisePickerView: View {
 
     let mode: Mode
 
-    /// Hidden exercises are absent, and this toggle is the only way back to one.
-    @State private var showsHidden = false
     @State private var creating = false
-    @State private var editing: Exercise?
     /// What is typed in the search field. Filters a list and is never stored.
     @State private var query = ""
     /// Read once as the sheet opens: nothing can be trained while it is up, so
@@ -110,7 +107,7 @@ struct ExercisePickerView: View {
         .sheet(isPresented: $creating) {
             // A search that found nothing is where a new exercise belongs, so
             // the name field opens holding what was typed.
-            ExerciseEditorSheet(exercise: nil, initialName: query) { name, group in
+            ExerciseEditorSheet(initialName: query) { name, group in
                 let fresh = Exercise(name: name, muscleGroup: group)
                 context.insert(fresh)
                 try? context.save()
@@ -126,31 +123,15 @@ struct ExercisePickerView: View {
                 }
             }
         }
-        .sheet(item: $editing) { exercise in
-            ExerciseEditorSheet(exercise: exercise) { name, group in
-                exercise.name = name
-                exercise.muscleGroup = group
-                try? context.save()
-            } onHide: {
-                // Removal is always a soft hide, one path for catalog and custom
-                // alike: a pure flag flip that edits no Routine and no Session,
-                // and leaves the row as its own tombstone so a catalog bump
-                // cannot resurrect it.
-                exercise.hiddenAt = exercise.isHidden ? nil : .now
-                try? context.save()
-                // A row hidden while staged would otherwise be added anyway.
-                unstage(exercise)
-            }
-        }
     }
 
     // MARK: - What is on the list
 
     private var search: ExerciseSearch { ExerciseSearch(query) }
 
-    /// Hidden rows are absent unless asked for.
+    /// Rows hidden by an older build stay absent.
     private var visible: [Exercise] {
-        showsHidden ? exercises : exercises.filter { !$0.isHidden }
+        exercises.filter { !$0.isHidden }
     }
 
     /// One screenful of what you have trained. A `USED BEFORE` block of forty is
@@ -160,7 +141,7 @@ struct ExercisePickerView: View {
     private var recentRows: [TrainingHistory.Trained] {
         Array(
             recents
-                .filter { showsHidden || !$0.exercise.isHidden }
+                .filter { !$0.exercise.isHidden }
                 .prefix(Self.recentLimit)
         )
     }
@@ -301,13 +282,10 @@ struct ExercisePickerView: View {
             HStack(spacing: 8) {
                 Text(exercise.name.uppercased())
                     .font(.hudLabel(13))
-                    .foregroundStyle(exercise.isHidden ? HUD.dim : HUD.primary)
+                    .foregroundStyle(HUD.primary)
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
-                if exercise.isHidden {
-                    Text("HIDDEN").font(.hudLabel(8)).foregroundStyle(HUD.dim)
-                }
                 if let caption {
                     Text(caption).font(.hudLabel(9)).foregroundStyle(HUD.dim)
                 }
@@ -319,9 +297,6 @@ struct ExercisePickerView: View {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        // The edit sheet is behind a long press, so the common act — picking one
-        // — stays a single tap on the whole row.
-        .onLongPressGesture { editing = exercise }
         .overlay(alignment: .bottom) { HUDDivider() }
         .accessibilityLabel(exercise.name)
         .accessibilityAddTraits(isStaging && isStaged(exercise) ? [.isSelected] : [])
@@ -411,15 +386,6 @@ struct ExercisePickerView: View {
 
             Button("+  NEW EXERCISE") { creating = true }
                 .buttonStyle(HUDOutlineButtonStyle(emphasised: staged.isEmpty))
-
-            Button {
-                showsHidden.toggle()
-            } label: {
-                Text(showsHidden ? "HIDE HIDDEN EXERCISES" : "SHOW HIDDEN")
-                    .font(.hudLabel(9))
-                    .foregroundStyle(HUD.secondary)
-            }
-            .frame(minHeight: 32)
         }
         .padding(.horizontal, HUD.screenPadding)
         .padding(.top, 10)
@@ -470,7 +436,8 @@ struct ExercisePickerView: View {
     }
 }
 
-/// Create or edit an exercise: a name and a muscle group, and that is all.
+/// Create an exercise: a name and a muscle group, and that is all. Once made,
+/// an exercise is never edited — a different name is a new exercise.
 ///
 /// **Name collisions are not the app's business.** Nothing is detected and
 /// nothing is warned: there is no uniqueness on `name`, and a later catalog bump
@@ -478,19 +445,15 @@ struct ExercisePickerView: View {
 struct ExerciseEditorSheet: View {
     @Environment(\.dismiss) private var dismiss
 
-    /// `nil` when creating.
-    let exercise: Exercise?
     /// What the picker's search field held when nothing matched it. The one
     /// thing ever placed in a field in this app, and it is not a value the app
     /// came up with — it is the user's own typing, handed back.
     var initialName: String = ""
     let onSave: (String, MuscleGroup) -> Void
-    var onHide: (() -> Void)?
 
     @State private var name = ""
     @State private var group = MuscleGroup.chest
 
-    private var isEditing: Bool { exercise != nil }
     private var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     var body: some View {
@@ -522,27 +485,12 @@ struct ExerciseEditorSheet: View {
                             }
                         }
                     }
-
-                    if let exercise {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Button(exercise.isHidden ? "UNHIDE" : "HIDE") {
-                                onHide?()
-                                dismiss()
-                            }
-                            .buttonStyle(HUDOutlineButtonStyle())
-
-                            Text(hideNote(for: exercise))
-                                .font(.hudLabel(9))
-                                .foregroundStyle(HUD.dim)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                    }
                 }
                 .padding(HUD.screenPadding)
             }
             .scrollIndicators(.hidden)
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                Button(isEditing ? "SAVE" : "CREATE") {
+                Button("CREATE") {
                     onSave(trimmedName, group)
                     dismiss()
                 }
@@ -557,7 +505,7 @@ struct ExerciseEditorSheet: View {
             .navigationBarHidden(true)
             .safeAreaInset(edge: .top, spacing: 0) {
                 HStack {
-                    Text(isEditing ? "EDIT EXERCISE" : "NEW EXERCISE").hudSectionLabel(HUD.accent)
+                    Text("NEW EXERCISE").hudSectionLabel(HUD.accent)
                     Spacer(minLength: 0)
                     Button("CANCEL") { dismiss() }
                         .font(.hudLabel(10))
@@ -570,34 +518,7 @@ struct ExerciseEditorSheet: View {
             }
         }
         .onAppear {
-            name = exercise?.name ?? initialName
-            group = exercise?.muscleGroup ?? .chest
-        }
-    }
-
-    /// Renaming is allowed on any exercise, catalog or custom, and history shows
-    /// the new name — nothing is snapshotted, the name is read live.
-    private func hideNote(for exercise: Exercise) -> LocalizedStringKey {
-        exercise.isHidden
-            ? "IT COMES BACK TO THE PICKER. NOTHING ELSE CHANGES."
-            : "IT LEAVES THE PICKER. ROUTINES AND HISTORY KEEP IT, AND A RENAME SHOWS EVERYWHERE."
-    }
-}
-
-extension View {
-    /// `sheet(item:)` over any `@Model`, which is `Identifiable` but not
-    /// `Identifiable & Sendable` enough for the stock initialiser's taste.
-    fileprivate func sheet<Model: AnyObject & Identifiable, Content: View>(
-        item: Binding<Model?>,
-        @ViewBuilder content: @escaping (Model) -> Content
-    ) -> some View {
-        sheet(isPresented: Binding(
-            get: { item.wrappedValue != nil },
-            set: { if !$0 { item.wrappedValue = nil } }
-        )) {
-            if let model = item.wrappedValue {
-                content(model)
-            }
+            name = initialName
         }
     }
 }

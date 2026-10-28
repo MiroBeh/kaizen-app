@@ -79,7 +79,7 @@ struct CatalogTests {
         #expect(CatalogSeedState.current(in: context).seededCatalogVersion == 2)
     }
 
-    @Test("A hidden row is not reinserted by a bump")
+    @Test("A hidden catalog row is not reinserted by a bump, it comes back")
     func aHiddenRowBlocksItsOwnReinsertion() throws {
         let context = try makeInMemoryContext()
         ExerciseCatalog.seedIfNeeded(in: context, catalog: versionOne)
@@ -93,11 +93,11 @@ struct CatalogTests {
 
         let benches = try context.fetch(FetchDescriptor<Exercise>()).filter { $0.catalogID == "barbell-bench-press" }
         #expect(benches.count == 1)
-        #expect(benches.first?.isHidden == true)
+        #expect(benches.first?.isHidden == false)
     }
 
-    @Test("A renamed row keeps the user's name and group across a bump")
-    func aBumpNeverRewritesASeededRow() throws {
+    @Test("A bump keeps the user's group, and the name follows the catalog")
+    func aBumpNeverRewritesASeededRowsGroup() throws {
         let context = try makeInMemoryContext()
         ExerciseCatalog.seedIfNeeded(in: context, catalog: versionOne)
         let row = try #require(
@@ -109,8 +109,37 @@ struct CatalogTests {
 
         ExerciseCatalog.seedIfNeeded(in: context, catalog: versionTwo)
 
-        #expect(row.name == "Cable Row (wide)")
+        #expect(row.name == "Seated Cable Row")
         #expect(row.muscleGroup == .arms)
+    }
+
+    @Test("A row is named in the seeding language, falling back to the English name")
+    func seedsTheLocalizedName() throws {
+        let context = try makeInMemoryContext()
+        var catalog = versionTwo
+        catalog.exercises[2].localizedNames = ["de": "Butterfly-Maschine"]
+
+        ExerciseCatalog.seedIfNeeded(in: context, catalog: catalog, language: "de")
+
+        let names = try context.fetch(FetchDescriptor<Exercise>()).map(\.name).sorted()
+        #expect(names == ["Barbell Bench Press", "Butterfly-Maschine", "Seated Cable Row"])
+    }
+
+    @Test("Every launch names a catalog row from the current file and language")
+    func namesFollowTheFileAndLanguage() throws {
+        let context = try makeInMemoryContext()
+        var catalog = versionTwo
+        catalog.exercises[2].localizedNames = ["de": "Butterfly-Maschine"]
+        ExerciseCatalog.seedIfNeeded(in: context, catalog: catalog, language: "en")
+        func names() throws -> [String] { try context.fetch(FetchDescriptor<Exercise>()).map(\.name).sorted() }
+
+        ExerciseCatalog.seedIfNeeded(in: context, catalog: catalog, language: "de")
+        #expect(try names() == ["Barbell Bench Press", "Butterfly-Maschine", "Seated Cable Row"])
+
+        // A translation dropped from the file falls back to the English name.
+        catalog.exercises[2].localizedNames = nil
+        ExerciseCatalog.seedIfNeeded(in: context, catalog: catalog, language: "de")
+        #expect(try names() == ["Barbell Bench Press", "Pec Deck", "Seated Cable Row"])
     }
 
     @Test("A user-created exercise is never mistaken for a catalog row")
@@ -149,7 +178,10 @@ struct CatalogTests {
         for entry in entries {
             // `equipment` and `introducedIn` were both proposed and both
             // dropped; this is what stops either coming back unread.
-            #expect(Set(entry.keys) == ["id", "name", "muscleGroup"], "unexpected keys: \(entry.keys)")
+            #expect(
+                Set(entry.keys).subtracting(["localizedNames"]) == ["id", "name", "muscleGroup"],
+                "unexpected keys: \(entry.keys)"
+            )
         }
     }
 

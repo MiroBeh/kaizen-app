@@ -1378,22 +1378,6 @@
         }
       }
     },
-    "EDIT EXERCISE": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ÜBUNG BEARBEITEN"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "EDIT EXERCISE"
-          }
-        }
-      }
-    },
     "EDIT SESSION": {
       "localizations": {
         "de": {
@@ -1506,22 +1490,6 @@
         }
       }
     },
-    "HIDDEN": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AUSGEBLENDET"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "HIDDEN"
-          }
-        }
-      }
-    },
     "HIDDEN — STILL TRAINED": {
       "localizations": {
         "de": {
@@ -1538,38 +1506,6 @@
         }
       }
     },
-    "HIDE": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AUSBLENDEN"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "HIDE"
-          }
-        }
-      }
-    },
-    "HIDE HIDDEN EXERCISES": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AUSGEBLENDETE VERBERGEN"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "HIDE HIDDEN EXERCISES"
-          }
-        }
-      }
-    },
     "HISTORY": {
       "localizations": {
         "de": {
@@ -1582,38 +1518,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "HISTORY"
-          }
-        }
-      }
-    },
-    "IT COMES BACK TO THE PICKER. NOTHING ELSE CHANGES.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SIE KOMMT ZURÜCK IN DIE AUSWAHL. SONST ÄNDERT SICH NICHTS."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "IT COMES BACK TO THE PICKER. NOTHING ELSE CHANGES."
-          }
-        }
-      }
-    },
-    "IT LEAVES THE PICKER. ROUTINES AND HISTORY KEEP IT, AND A RENAME SHOWS EVERYWHERE.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SIE VERSCHWINDET AUS DER AUSWAHL. ROUTINEN UND VERLAUF BEHALTEN SIE, UND EINE UMBENENNUNG GILT ÜBERALL."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "IT LEAVES THE PICKER. ROUTINES AND HISTORY KEEP IT, AND A RENAME SHOWS EVERYWHERE."
           }
         }
       }
@@ -2538,22 +2442,6 @@
         }
       }
     },
-    "SAVE": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SPEICHERN"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SAVE"
-          }
-        }
-      }
-    },
     "SAVE DATE": {
       "localizations": {
         "de": {
@@ -2766,22 +2654,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "SHOULDERS"
-          }
-        }
-      }
-    },
-    "SHOW HIDDEN": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AUSGEBLENDETE ZEIGEN"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SHOW HIDDEN"
           }
         }
       }
@@ -3006,22 +2878,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Training history"
-          }
-        }
-      }
-    },
-    "UNHIDE": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "EINBLENDEN"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "UNHIDE"
           }
         }
       }

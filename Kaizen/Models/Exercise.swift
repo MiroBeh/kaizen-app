@@ -19,10 +19,9 @@ final class Exercise {
     /// column is null, and many nulls collide. `ExerciseCatalog` enforces
     /// uniqueness as it seeds, and `CatalogTests` holds the bundled file to it.
     var catalogID: String?
-    /// When the user hid this exercise. A soft hide with an unhide path, which
-    /// is a different mechanism from `Routine.deletedAt` despite the identical
-    /// shape: a hidden exercise is user-visible state behind `SHOW HIDDEN`, a
-    /// deleted Routine is invisible and permanent.
+    /// When an older build hid this exercise; nothing in the app hides one now.
+    /// A custom row hidden then stays out of the picker, a catalog row is
+    /// brought back by `ExerciseCatalog.rename`.
     var hiddenAt: Date?
 
     init(

@@ -40,12 +40,10 @@ nobody checked. What it buys is that a delete nothing expects costs a *name* and
 never a *set* — the reference goes nil, the logged set survives, and the screen
 renders a placeholder.
 
-**Removing an exercise is always a soft hide** — `Exercise.hiddenAt` — and there
-is one path for it, for catalog entries and user-created ones alike. A hide is a
-pure flag flip: it edits no Routine and no Session, it removes the exercise from
-the picker, and **the surviving row is its own tombstone**, so a later catalog
-version cannot reinsert what the user hid. `SHOW HIDDEN` in the picker is the
-way back.
+**Removing an exercise is always a soft hide** — `Exercise.hiddenAt`. The app
+currently offers no way to remove one; when removing user-created exercises
+comes back, it is this flag flip: it edits no Routine and no Session, it only
+takes the exercise out of the picker.
 
 **Deleting a Routine writes a tombstone, not a delete** — `Routine.deletedAt`,
 invisible and permanent, with no unhide and no `SHOW HIDDEN`. It exists so that

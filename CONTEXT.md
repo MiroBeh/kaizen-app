@@ -71,7 +71,8 @@ _German_: Training, plural Trainings; an ad-hoc Session is a Freies Training
 A named movement that can be trained — "Barbell Bench Press". Either seeded from
 the bundled catalog or created by the user.
 _Avoid_: Movement, lift, activity
-_German_: Übung. Catalog exercise names stay English in both languages
+_German_: Übung. A catalog exercise carries its German name where German gyms
+call it something else (Pec Deck is Butterfly-Maschine), else under its English one
 
 **Muscle Group**:
 One of six fixed groups every Exercise belongs to — chest, back, shoulders, arms,

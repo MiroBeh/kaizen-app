@@ -1,78 +1,554 @@
 {
-  "catalogVersion": 2,
+  "catalogVersion": 5,
   "exercises": [
-    { "id": "barbell-bench-press",              "name": "Barbell Bench Press",              "muscleGroup": "chest" },
-    { "id": "incline-barbell-bench-press",      "name": "Incline Barbell Bench Press",      "muscleGroup": "chest" },
-    { "id": "dumbbell-bench-press",             "name": "Dumbbell Bench Press",             "muscleGroup": "chest" },
-    { "id": "incline-dumbbell-bench-press",     "name": "Incline Dumbbell Bench Press",     "muscleGroup": "chest" },
-    { "id": "cable-fly",                        "name": "Cable Fly",                        "muscleGroup": "chest" },
-    { "id": "pec-deck",                         "name": "Pec Deck",                         "muscleGroup": "chest" },
-    { "id": "chest-press-machine",              "name": "Chest Press Machine",              "muscleGroup": "chest" },
-    { "id": "push-up",                          "name": "Push-Up",                          "muscleGroup": "chest" },
-    { "id": "dip",                              "name": "Dip",                              "muscleGroup": "chest" },
-    { "id": "deadlift",                         "name": "Deadlift",                         "muscleGroup": "back" },
-    { "id": "rack-pull",                        "name": "Rack Pull",                        "muscleGroup": "back" },
-    { "id": "barbell-row",                      "name": "Barbell Row",                      "muscleGroup": "back" },
-    { "id": "dumbbell-row",                     "name": "Dumbbell Row",                     "muscleGroup": "back" },
-    { "id": "chest-supported-row",              "name": "Chest-Supported Row",              "muscleGroup": "back" },
-    { "id": "t-bar-row",                        "name": "T-Bar Row",                        "muscleGroup": "back" },
-    { "id": "seated-cable-row",                 "name": "Seated Cable Row",                 "muscleGroup": "back" },
-    { "id": "high-row",                         "name": "High Row",                         "muscleGroup": "back" },
-    { "id": "lat-pulldown",                     "name": "Lat Pulldown",                     "muscleGroup": "back" },
-    { "id": "straight-arm-pulldown",            "name": "Straight-Arm Pulldown",            "muscleGroup": "back" },
-    { "id": "pull-up",                          "name": "Pull-Up",                          "muscleGroup": "back" },
-    { "id": "chin-up",                          "name": "Chin-Up",                          "muscleGroup": "back" },
-    { "id": "back-extension",                   "name": "Back Extension",                   "muscleGroup": "back" },
-    { "id": "overhead-press",                   "name": "Overhead Press",                   "muscleGroup": "shoulders" },
-    { "id": "seated-dumbbell-shoulder-press",   "name": "Seated Dumbbell Shoulder Press",   "muscleGroup": "shoulders" },
-    { "id": "arnold-press",                     "name": "Arnold Press",                     "muscleGroup": "shoulders" },
-    { "id": "machine-shoulder-press",           "name": "Machine Shoulder Press",           "muscleGroup": "shoulders" },
-    { "id": "dumbbell-lateral-raise",           "name": "Dumbbell Lateral Raise",           "muscleGroup": "shoulders" },
-    { "id": "cable-lateral-raise",              "name": "Cable Lateral Raise",              "muscleGroup": "shoulders" },
-    { "id": "machine-lateral-raise",            "name": "Machine Lateral Raise",            "muscleGroup": "shoulders" },
-    { "id": "dumbbell-rear-delt-fly",           "name": "Dumbbell Rear Delt Fly",           "muscleGroup": "shoulders" },
-    { "id": "reverse-pec-deck",                 "name": "Reverse Pec Deck",                 "muscleGroup": "shoulders" },
-    { "id": "rear-delt-cable-fly",              "name": "Rear Delt Cable Fly",              "muscleGroup": "shoulders" },
-    { "id": "face-pull",                        "name": "Face Pull",                        "muscleGroup": "shoulders" },
-    { "id": "barbell-shrug",                    "name": "Barbell Shrug",                    "muscleGroup": "shoulders" },
-    { "id": "barbell-curl",                     "name": "Barbell Curl",                     "muscleGroup": "arms" },
-    { "id": "dumbbell-curl",                    "name": "Dumbbell Curl",                    "muscleGroup": "arms" },
-    { "id": "incline-dumbbell-curl",            "name": "Incline Dumbbell Curl",            "muscleGroup": "arms" },
-    { "id": "hammer-curl",                      "name": "Hammer Curl",                      "muscleGroup": "arms" },
-    { "id": "preacher-curl",                    "name": "Preacher Curl",                    "muscleGroup": "arms" },
-    { "id": "cable-curl",                       "name": "Cable Curl",                       "muscleGroup": "arms" },
-    { "id": "close-grip-bench-press",           "name": "Close-Grip Bench Press",           "muscleGroup": "arms" },
-    { "id": "skull-crusher",                    "name": "Skull Crusher",                    "muscleGroup": "arms" },
-    { "id": "cable-triceps-pushdown",           "name": "Cable Triceps Pushdown",           "muscleGroup": "arms" },
-    { "id": "overhead-cable-triceps-extension", "name": "Overhead Cable Triceps Extension", "muscleGroup": "arms" },
-    { "id": "dumbbell-triceps-kickback",        "name": "Dumbbell Triceps Kickback",        "muscleGroup": "arms" },
-    { "id": "bench-dip",                        "name": "Bench Dip",                        "muscleGroup": "arms" },
-    { "id": "back-squat",                       "name": "Back Squat",                       "muscleGroup": "legs" },
-    { "id": "front-squat",                      "name": "Front Squat",                      "muscleGroup": "legs" },
-    { "id": "goblet-squat",                     "name": "Goblet Squat",                     "muscleGroup": "legs" },
-    { "id": "hack-squat",                       "name": "Hack Squat",                       "muscleGroup": "legs" },
-    { "id": "leg-press",                        "name": "Leg Press",                        "muscleGroup": "legs" },
-    { "id": "romanian-deadlift",                "name": "Romanian Deadlift",                "muscleGroup": "legs" },
-    { "id": "trap-bar-deadlift",                "name": "Trap Bar Deadlift",                "muscleGroup": "legs" },
-    { "id": "barbell-hip-thrust",               "name": "Barbell Hip Thrust",               "muscleGroup": "legs" },
-    { "id": "bulgarian-split-squat",            "name": "Bulgarian Split Squat",            "muscleGroup": "legs" },
-    { "id": "dumbbell-lunge",                   "name": "Dumbbell Lunge",                   "muscleGroup": "legs" },
-    { "id": "walking-lunge",                    "name": "Walking Lunge",                    "muscleGroup": "legs" },
-    { "id": "step-up",                          "name": "Step-Up",                          "muscleGroup": "legs" },
-    { "id": "leg-extension",                    "name": "Leg Extension",                    "muscleGroup": "legs" },
-    { "id": "lying-leg-curl",                   "name": "Lying Leg Curl",                   "muscleGroup": "legs" },
-    { "id": "seated-leg-curl",                  "name": "Seated Leg Curl",                  "muscleGroup": "legs" },
-    { "id": "glute-ham-raise",                  "name": "Glute-Ham Raise",                  "muscleGroup": "legs" },
-    { "id": "hip-abduction-machine",            "name": "Hip Abduction Machine",            "muscleGroup": "legs" },
-    { "id": "standing-calf-raise",              "name": "Standing Calf Raise",              "muscleGroup": "legs" },
-    { "id": "seated-calf-raise",                "name": "Seated Calf Raise",                "muscleGroup": "legs" },
-    { "id": "plank",                            "name": "Plank",                            "muscleGroup": "core" },
-    { "id": "side-plank",                       "name": "Side Plank",                       "muscleGroup": "core" },
-    { "id": "hanging-leg-raise",                "name": "Hanging Leg Raise",                "muscleGroup": "core" },
-    { "id": "cable-crunch",                     "name": "Cable Crunch",                     "muscleGroup": "core" },
-    { "id": "crunch",                           "name": "Crunch",                           "muscleGroup": "core" },
-    { "id": "russian-twist",                    "name": "Russian Twist",                    "muscleGroup": "core" },
-    { "id": "ab-wheel-rollout",                 "name": "Ab Wheel Rollout",                 "muscleGroup": "core" },
-    { "id": "dead-bug",                         "name": "Dead Bug",                         "muscleGroup": "core" }
+    {
+      "id": "barbell-bench-press",
+      "name": "Barbell Bench Press",
+      "localizedNames": {
+        "de": "Bankdrücken"
+      },
+      "muscleGroup": "chest"
+    },
+    {
+      "id": "incline-barbell-bench-press",
+      "name": "Incline Barbell Bench Press",
+      "localizedNames": {
+        "de": "Schrägbankdrücken"
+      },
+      "muscleGroup": "chest"
+    },
+    {
+      "id": "dumbbell-bench-press",
+      "name": "Dumbbell Bench Press",
+      "localizedNames": {
+        "de": "Kurzhantel-Bankdrücken"
+      },
+      "muscleGroup": "chest"
+    },
+    {
+      "id": "incline-dumbbell-bench-press",
+      "name": "Incline Dumbbell Bench Press",
+      "localizedNames": {
+        "de": "Kurzhantel-Schrägbankdrücken"
+      },
+      "muscleGroup": "chest"
+    },
+    {
+      "id": "cable-fly",
+      "name": "Cable Fly",
+      "localizedNames": {
+        "de": "Kabelzug-Fliegende"
+      },
+      "muscleGroup": "chest"
+    },
+    {
+      "id": "pec-deck",
+      "name": "Pec Deck",
+      "localizedNames": {
+        "de": "Butterfly-Maschine"
+      },
+      "muscleGroup": "chest"
+    },
+    {
+      "id": "chest-press-machine",
+      "name": "Chest Press Machine",
+      "localizedNames": {
+        "de": "Brustpresse"
+      },
+      "muscleGroup": "chest"
+    },
+    {
+      "id": "push-up",
+      "name": "Push-Up",
+      "localizedNames": {
+        "de": "Liegestütz"
+      },
+      "muscleGroup": "chest"
+    },
+    {
+      "id": "dip",
+      "name": "Dip",
+      "muscleGroup": "chest"
+    },
+    {
+      "id": "deadlift",
+      "name": "Deadlift",
+      "localizedNames": {
+        "de": "Kreuzheben"
+      },
+      "muscleGroup": "back"
+    },
+    {
+      "id": "rack-pull",
+      "name": "Rack Pull",
+      "muscleGroup": "back"
+    },
+    {
+      "id": "barbell-row",
+      "name": "Barbell Row",
+      "localizedNames": {
+        "de": "Langhantelrudern"
+      },
+      "muscleGroup": "back"
+    },
+    {
+      "id": "dumbbell-row",
+      "name": "Dumbbell Row",
+      "localizedNames": {
+        "de": "Kurzhantelrudern"
+      },
+      "muscleGroup": "back"
+    },
+    {
+      "id": "chest-supported-row",
+      "name": "Chest-Supported Row",
+      "localizedNames": {
+        "de": "Brustgestütztes Rudern"
+      },
+      "muscleGroup": "back"
+    },
+    {
+      "id": "t-bar-row",
+      "name": "T-Bar Row",
+      "localizedNames": {
+        "de": "T-Bar-Rudern"
+      },
+      "muscleGroup": "back"
+    },
+    {
+      "id": "seated-cable-row",
+      "name": "Seated Cable Row",
+      "localizedNames": {
+        "de": "Rudern am Kabelzug"
+      },
+      "muscleGroup": "back"
+    },
+    {
+      "id": "high-row",
+      "name": "High Row",
+      "muscleGroup": "back"
+    },
+    {
+      "id": "lat-pulldown",
+      "name": "Lat Pulldown",
+      "localizedNames": {
+        "de": "Latzug"
+      },
+      "muscleGroup": "back"
+    },
+    {
+      "id": "straight-arm-pulldown",
+      "name": "Straight-Arm Pulldown",
+      "muscleGroup": "back"
+    },
+    {
+      "id": "pull-up",
+      "name": "Pull-Up",
+      "localizedNames": {
+        "de": "Klimmzug"
+      },
+      "muscleGroup": "back"
+    },
+    {
+      "id": "chin-up",
+      "name": "Chin-Up",
+      "localizedNames": {
+        "de": "Klimmzug im Untergriff"
+      },
+      "muscleGroup": "back"
+    },
+    {
+      "id": "back-extension",
+      "name": "Back Extension",
+      "localizedNames": {
+        "de": "Rückenstrecker"
+      },
+      "muscleGroup": "back"
+    },
+    {
+      "id": "overhead-press",
+      "name": "Overhead Press",
+      "localizedNames": {
+        "de": "Schulterdrücken"
+      },
+      "muscleGroup": "shoulders"
+    },
+    {
+      "id": "seated-dumbbell-shoulder-press",
+      "name": "Seated Dumbbell Shoulder Press",
+      "localizedNames": {
+        "de": "Kurzhantel-Schulterdrücken sitzend"
+      },
+      "muscleGroup": "shoulders"
+    },
+    {
+      "id": "arnold-press",
+      "name": "Arnold Press",
+      "muscleGroup": "shoulders"
+    },
+    {
+      "id": "machine-shoulder-press",
+      "name": "Machine Shoulder Press",
+      "localizedNames": {
+        "de": "Schulterpresse"
+      },
+      "muscleGroup": "shoulders"
+    },
+    {
+      "id": "dumbbell-lateral-raise",
+      "name": "Dumbbell Lateral Raise",
+      "localizedNames": {
+        "de": "Kurzhantel-Seitheben"
+      },
+      "muscleGroup": "shoulders"
+    },
+    {
+      "id": "cable-lateral-raise",
+      "name": "Cable Lateral Raise",
+      "localizedNames": {
+        "de": "Seitheben am Kabelzug"
+      },
+      "muscleGroup": "shoulders"
+    },
+    {
+      "id": "machine-lateral-raise",
+      "name": "Machine Lateral Raise",
+      "localizedNames": {
+        "de": "Seitheben an der Maschine"
+      },
+      "muscleGroup": "shoulders"
+    },
+    {
+      "id": "dumbbell-rear-delt-fly",
+      "name": "Dumbbell Rear Delt Fly",
+      "localizedNames": {
+        "de": "Vorgebeugtes Seitheben"
+      },
+      "muscleGroup": "shoulders"
+    },
+    {
+      "id": "reverse-pec-deck",
+      "name": "Reverse Pec Deck",
+      "localizedNames": {
+        "de": "Reverse Butterfly"
+      },
+      "muscleGroup": "shoulders"
+    },
+    {
+      "id": "rear-delt-cable-fly",
+      "name": "Rear Delt Cable Fly",
+      "localizedNames": {
+        "de": "Reverse Fly am Kabelzug"
+      },
+      "muscleGroup": "shoulders"
+    },
+    {
+      "id": "face-pull",
+      "name": "Face Pull",
+      "muscleGroup": "shoulders"
+    },
+    {
+      "id": "barbell-shrug",
+      "name": "Barbell Shrug",
+      "localizedNames": {
+        "de": "Langhantel-Shrug"
+      },
+      "muscleGroup": "shoulders"
+    },
+    {
+      "id": "barbell-curl",
+      "name": "Barbell Curl",
+      "localizedNames": {
+        "de": "Langhantel-Curl"
+      },
+      "muscleGroup": "arms"
+    },
+    {
+      "id": "dumbbell-curl",
+      "name": "Dumbbell Curl",
+      "localizedNames": {
+        "de": "Kurzhantel-Curl"
+      },
+      "muscleGroup": "arms"
+    },
+    {
+      "id": "incline-dumbbell-curl",
+      "name": "Incline Dumbbell Curl",
+      "localizedNames": {
+        "de": "Schrägbank-Curl"
+      },
+      "muscleGroup": "arms"
+    },
+    {
+      "id": "hammer-curl",
+      "name": "Hammer Curl",
+      "muscleGroup": "arms"
+    },
+    {
+      "id": "preacher-curl",
+      "name": "Preacher Curl",
+      "muscleGroup": "arms"
+    },
+    {
+      "id": "cable-curl",
+      "name": "Cable Curl",
+      "localizedNames": {
+        "de": "Kabel-Curl"
+      },
+      "muscleGroup": "arms"
+    },
+    {
+      "id": "close-grip-bench-press",
+      "name": "Close-Grip Bench Press",
+      "localizedNames": {
+        "de": "Enges Bankdrücken"
+      },
+      "muscleGroup": "arms"
+    },
+    {
+      "id": "skull-crusher",
+      "name": "Skull Crusher",
+      "localizedNames": {
+        "de": "Stirndrücken"
+      },
+      "muscleGroup": "arms"
+    },
+    {
+      "id": "cable-triceps-pushdown",
+      "name": "Cable Triceps Pushdown",
+      "localizedNames": {
+        "de": "Trizepsdrücken am Kabelzug"
+      },
+      "muscleGroup": "arms"
+    },
+    {
+      "id": "overhead-cable-triceps-extension",
+      "name": "Overhead Cable Triceps Extension",
+      "localizedNames": {
+        "de": "Trizepsstrecken über Kopf am Kabelzug"
+      },
+      "muscleGroup": "arms"
+    },
+    {
+      "id": "dumbbell-triceps-kickback",
+      "name": "Dumbbell Triceps Kickback",
+      "localizedNames": {
+        "de": "Kurzhantel-Kickback"
+      },
+      "muscleGroup": "arms"
+    },
+    {
+      "id": "bench-dip",
+      "name": "Bench Dip",
+      "localizedNames": {
+        "de": "Bankdip"
+      },
+      "muscleGroup": "arms"
+    },
+    {
+      "id": "back-squat",
+      "name": "Back Squat",
+      "localizedNames": {
+        "de": "Kniebeuge"
+      },
+      "muscleGroup": "legs"
+    },
+    {
+      "id": "front-squat",
+      "name": "Front Squat",
+      "localizedNames": {
+        "de": "Frontkniebeuge"
+      },
+      "muscleGroup": "legs"
+    },
+    {
+      "id": "goblet-squat",
+      "name": "Goblet Squat",
+      "muscleGroup": "legs"
+    },
+    {
+      "id": "hack-squat",
+      "name": "Hack Squat",
+      "localizedNames": {
+        "de": "Hackenschmidt-Kniebeuge"
+      },
+      "muscleGroup": "legs"
+    },
+    {
+      "id": "leg-press",
+      "name": "Leg Press",
+      "localizedNames": {
+        "de": "Beinpresse"
+      },
+      "muscleGroup": "legs"
+    },
+    {
+      "id": "romanian-deadlift",
+      "name": "Romanian Deadlift",
+      "localizedNames": {
+        "de": "Rumänisches Kreuzheben"
+      },
+      "muscleGroup": "legs"
+    },
+    {
+      "id": "trap-bar-deadlift",
+      "name": "Trap Bar Deadlift",
+      "localizedNames": {
+        "de": "Trap-Bar-Kreuzheben"
+      },
+      "muscleGroup": "legs"
+    },
+    {
+      "id": "barbell-hip-thrust",
+      "name": "Barbell Hip Thrust",
+      "localizedNames": {
+        "de": "Langhantel-Hip-Thrust"
+      },
+      "muscleGroup": "legs"
+    },
+    {
+      "id": "bulgarian-split-squat",
+      "name": "Bulgarian Split Squat",
+      "localizedNames": {
+        "de": "Bulgarische Kniebeuge"
+      },
+      "muscleGroup": "legs"
+    },
+    {
+      "id": "dumbbell-lunge",
+      "name": "Dumbbell Lunge",
+      "localizedNames": {
+        "de": "Kurzhantel-Ausfallschritt"
+      },
+      "muscleGroup": "legs"
+    },
+    {
+      "id": "walking-lunge",
+      "name": "Walking Lunge",
+      "localizedNames": {
+        "de": "Gehende Ausfallschritte"
+      },
+      "muscleGroup": "legs"
+    },
+    {
+      "id": "step-up",
+      "name": "Step-Up",
+      "muscleGroup": "legs"
+    },
+    {
+      "id": "leg-extension",
+      "name": "Leg Extension",
+      "localizedNames": {
+        "de": "Beinstrecker"
+      },
+      "muscleGroup": "legs"
+    },
+    {
+      "id": "lying-leg-curl",
+      "name": "Lying Leg Curl",
+      "localizedNames": {
+        "de": "Beinbeuger liegend"
+      },
+      "muscleGroup": "legs"
+    },
+    {
+      "id": "seated-leg-curl",
+      "name": "Seated Leg Curl",
+      "localizedNames": {
+        "de": "Beinbeuger sitzend"
+      },
+      "muscleGroup": "legs"
+    },
+    {
+      "id": "glute-ham-raise",
+      "name": "Glute-Ham Raise",
+      "muscleGroup": "legs"
+    },
+    {
+      "id": "hip-abduction-machine",
+      "name": "Hip Abduction Machine",
+      "localizedNames": {
+        "de": "Abduktorenmaschine"
+      },
+      "muscleGroup": "legs"
+    },
+    {
+      "id": "hip-adduction-machine",
+      "name": "Hip Adduction Machine",
+      "localizedNames": {
+        "de": "Adduktorenmaschine"
+      },
+      "muscleGroup": "legs"
+    },
+    {
+      "id": "standing-calf-raise",
+      "name": "Standing Calf Raise",
+      "localizedNames": {
+        "de": "Wadenheben stehend"
+      },
+      "muscleGroup": "legs"
+    },
+    {
+      "id": "seated-calf-raise",
+      "name": "Seated Calf Raise",
+      "localizedNames": {
+        "de": "Wadenheben sitzend"
+      },
+      "muscleGroup": "legs"
+    },
+    {
+      "id": "pendulum-squat",
+      "name": "Pendulum Squat",
+      "muscleGroup": "legs"
+    },
+    {
+      "id": "plank",
+      "name": "Plank",
+      "muscleGroup": "core"
+    },
+    {
+      "id": "side-plank",
+      "name": "Side Plank",
+      "muscleGroup": "core"
+    },
+    {
+      "id": "hanging-leg-raise",
+      "name": "Hanging Leg Raise",
+      "localizedNames": {
+        "de": "Hängendes Beinheben"
+      },
+      "muscleGroup": "core"
+    },
+    {
+      "id": "cable-crunch",
+      "name": "Cable Crunch",
+      "localizedNames": {
+        "de": "Kabel-Crunch"
+      },
+      "muscleGroup": "core"
+    },
+    {
+      "id": "crunch",
+      "name": "Crunch",
+      "muscleGroup": "core"
+    },
+    {
+      "id": "russian-twist",
+      "name": "Russian Twist",
+      "muscleGroup": "core"
+    },
+    {
+      "id": "ab-wheel-rollout",
+      "name": "Ab Wheel Rollout",
+      "localizedNames": {
+        "de": "Bauchroller"
+      },
+      "muscleGroup": "core"
+    },
+    {
+      "id": "dead-bug",
+      "name": "Dead Bug",
+      "muscleGroup": "core"
+    }
   ]
 }
