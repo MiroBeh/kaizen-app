@@ -6,6 +6,7 @@ design/
 ├── branding.html      three branding directions and nine app icons
 ├── weight-entry.html  three ways to replace the weigh-in slider — tappable
 ├── exercise-picker.html  six ways to pick an exercise, drawn against the one we have
+├── ready-made-routines.html  ready-made Routines to add in one tap — tappable
 └── README.md
 ```
 
@@ -83,6 +84,22 @@ Like `branding.html` and unlike `current.html`, **the file does not track the
 app**: C, E and F are kept in it as what the three that shipped were weighed
 against. The picker is not one of the four screens in `current.html`, so nothing
 there had to move.
+
+## What `ready-made-routines.html` is for
+
+**It proposes, and it is tappable.** `+ NEW ROUTINE` opens a screen with
+*Build one* on top and a list of named groups of **ready-made Routines** below it,
+that ship in the bundle, read the way the exercise catalog is. A group opens
+read-only, shows every Routine and its exercises, and one `ADD` copies them to
+the end of Train as ordinary Routines. Nothing records where they came from.
+
+It began as a settings screen with a routine-code field and was cut twice.
+There is **no settings screen** — language needs no UI (iOS offers it per app
+once a second localization ships) and units and version changed nothing; when a
+real setting arrives, its gear goes on the Weight header. And there are **no
+codes**: a code in front of shipped Routines protects nothing and hides them. A
+code earns its place only for Routines the app doesn't ship, and would sit
+beside this list.
 
 ## The four screens (`current.html`)
 
