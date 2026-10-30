@@ -6,7 +6,7 @@ Copy-paste inputs for App Store Connect. Each code block is one field.
 
 | Field | Value |
 |---|---|
-| Version (`MARKETING_VERSION`) | `0.2.0` |
+| Version (`MARKETING_VERSION`) | `0.3.0` |
 | Build (`CURRENT_PROJECT_VERSION`) | `1` (may restart at 1 for a new version; raise by 1 for every upload within it) |
 | Bundle ID | `com.miro.kaizen` (widget: `com.miro.kaizen.widgets`) |
 | Minimum iOS | 18.0 |
@@ -58,18 +58,19 @@ Marketing URL: leave empty.
 ## What to Test (per build)
 
 ```
-Kaizen 0.2.0 – German, and ready-made routines.
+Kaizen 0.3.0 – A better Session, and easier to read.
 
 New in this build:
-• The app is now available in German and English. It follows your iPhone's language; you can change it per app in Settings → Apps → Kaizen → Language.
-• Exercise names from the catalog appear in German too.
-• + NEW ROUTINE now offers ready-made routines: Push / Pull / Legs. Preview a group and add its routines with one tap.
+• Rest clock: after you tick a set, the open row and the lock screen count up quietly from that tick. No countdown, no alarm.
+• Skip a set: SKIP next to the tick, or the − on the last planned row, drops a set for this Session only. Your routine keeps its number. A short UNDO bar covers a mis-tap.
+• Personal Bests: a set that beats your best gets a ▲ PB mark as you tick it, with a haptic.
+• Easier to read: text follows your iPhone's text size, greys have more contrast, buttons are bigger, and swipe back works on every screen.
 
 Please test:
-• Switch the language and check that every screen reads right – report any text that is still in the wrong language, cut off, or sounds odd
-• Adding a ready-made group, then editing and training its routines
-• If you used 0.1.0: update over it and check that all your weigh-ins, routines and sessions are still there
-• Everything from before: weigh-ins, logging sets, "last time", personal bests and the Live Activity
+• A full Session: tick sets, watch the rest clock in the app and on the lock screen, skip a set, then undo it
+• Beat a previous weight and check the ▲ PB appears on the right set
+• Set a larger text size (Settings → Display & Brightness → Text Size, or Accessibility → Larger Text) and report anything cut off or overlapping
+• If you used 0.2.0: update over it and check that all your weigh-ins, routines and sessions are still there
 
 Missing something? Send it as feedback (take a screenshot in the TestFlight app, or reply by email).
 
@@ -135,4 +136,4 @@ Your data stays on your phone. If something breaks or you are missing a feature,
 
 Notes:
 - A build expires after 90 days; upload a new one before then.
-- Every new upload needs a higher build number; a new version (like 0.2.0) goes through Beta App Review again.
+- Every new upload needs a higher build number; a new version (like 0.3.0) goes through Beta App Review again.
