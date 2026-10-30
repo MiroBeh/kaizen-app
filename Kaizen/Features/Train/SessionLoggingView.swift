@@ -12,7 +12,7 @@ import SwiftUI
 /// below it are dim one-liners holding no numbers — a Routine prescribes how
 /// many sets and nothing else — and tapping one makes it the open row. A set
 /// you are not going to do is dropped with the last planned row's dim `−` or
-/// the open row's `SKIP`, which lowers this Session's plan so the open row stops
+/// the `SKIP` beside the open row's tick, which lowers this Session's plan so the open row stops
 /// coming back to it.
 ///
 /// Exactly one row on the whole screen is open — the set you are doing — and it
@@ -442,20 +442,26 @@ struct SessionLoggingView: View {
                 )
             }
 
-            HUDCommitRow(
-                preview: draft.preview,
-                isReady: draft.isReady,
-                isCorrection: written != nil
-            ) {
-                tick(node: node, row: row, key: key, written: written)
-            }
+            HStack(spacing: 8) {
+                HUDCommitRow(
+                    preview: draft.preview,
+                    isReady: draft.isReady,
+                    isCorrection: written != nil
+                ) {
+                    tick(node: node, row: row, key: key, written: written)
+                }
 
-            // The set you are standing on is where you decide not to do it.
-            if written == nil, canDropRow(of: node) {
-                Button("SKIP SET \(row) — ONE FEWER TODAY") { dropRow(of: node) }
-                    .font(.hudLabel(9))
-                    .foregroundStyle(HUD.secondary)
-                    .frame(height: 26)
+                // Beside the tick, because the set you are standing on is where
+                // you decide not to do it. Sized to its word, so the tick stays
+                // the big target.
+                if written == nil, canDropRow(of: node) {
+                    Button { dropRow(of: node) } label: {
+                        Text("SKIP").padding(.horizontal, 14)
+                    }
+                    .buttonStyle(HUDOutlineButtonStyle(height: 50, fontSize: 10))
+                    .fixedSize(horizontal: true, vertical: false)
+                    .accessibilityLabel("Skip set \(row), one fewer today")
+                }
             }
 
             if written != nil {

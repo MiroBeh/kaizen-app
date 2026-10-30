@@ -20,18 +20,18 @@
         }
       }
     },
-    "SKIP SET %lld — ONE FEWER TODAY" : {
+    "SKIP" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SATZ %lld AUSLASSEN – HEUTE EINER WENIGER"
+            "value" : "AUSLASSEN"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SKIP SET %lld — ONE FEWER TODAY"
+            "value" : "SKIP"
           }
         }
       }
