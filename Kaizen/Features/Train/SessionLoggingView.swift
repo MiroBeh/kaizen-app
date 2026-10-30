@@ -10,7 +10,10 @@ import SwiftUI
 /// under them**, so the commit is in the
 /// same block as the input and cannot end up behind the keyboard. Planned rows
 /// below it are dim one-liners holding no numbers — a Routine prescribes how
-/// many sets and nothing else — and tapping one makes it the open row.
+/// many sets and nothing else — and tapping one makes it the open row. A set
+/// you are not going to do is dropped with the last planned row's dim `−` or
+/// the `SKIP` beside the open row's tick, which lowers this Session's plan so the open row stops
+/// coming back to it.
 ///
 /// Exactly one row on the whole screen is open — the set you are doing — and it
 /// is derived, never stored: the first row the Session still owes. Ticking hands
@@ -31,6 +34,13 @@ struct SessionLoggingView: View {
     private struct RowKey: Hashable {
         let node: PersistentIdentifier
         let row: Int
+    }
+
+    private struct DroppedRow: Identifiable {
+        let id = UUID()
+        let node: SessionExercise
+        /// A `+ SET` row lives in `extraRows`; a planned one in the stored plan.
+        let wasExtra: Bool
     }
 
     private enum FieldKey: Hashable {
@@ -62,6 +72,8 @@ struct SessionLoggingView: View {
     @State private var confirmingDiscard = false
     @State private var pendingSetDeletion: SetEntry?
     @State private var pendingExerciseRemoval: SessionExercise?
+    /// The row just dropped with `−` or `SKIP`, while its undo is on screen.
+    @State private var dropped: DroppedRow?
     /// Set when this Session has been finished or discarded out from under the
     /// screen, so nothing reads a model that is already gone.
     @State private var hasEnded = false
@@ -123,6 +135,7 @@ struct SessionLoggingView: View {
             // Session once `hasEnded` says it is gone.
             .onChange(of: session.setCount) { Task { await WorkoutActivity.sync(in: context) } }
             .onChange(of: session.orderedExercises.map(\.persistentModelID)) { Task { await WorkoutActivity.sync(in: context) } }
+            .onChange(of: session.orderedExercises.map(\.prescribedSets)) { Task { await WorkoutActivity.sync(in: context) } }
             // The keyboard is dismissed by the scroll and by a tap, and no
             // toolbar comes back: `decimalPad` has no return key, and ticking
             // already clears focus, so the common path needs neither.
@@ -132,6 +145,14 @@ struct SessionLoggingView: View {
                 withAnimation(.easeOut(duration: 0.2)) { scroller.scrollTo(key, anchor: .center) }
             }
             .safeAreaInset(edge: .top, spacing: 0) { header }
+            .overlay(alignment: .bottom) {
+                if dropped != nil { undoBar }
+            }
+            .task(id: dropped?.id) {
+                guard dropped != nil else { return }
+                try? await Task.sleep(for: .seconds(4))
+                if !Task.isCancelled { dropped = nil }
+            }
             .simultaneousGesture(
                 // Tap outside a field to put the keyboard away. A half-typed row
                 // you decide not to log is the case this exists for.
@@ -421,12 +442,26 @@ struct SessionLoggingView: View {
                 )
             }
 
-            HUDCommitRow(
-                preview: draft.preview,
-                isReady: draft.isReady,
-                isCorrection: written != nil
-            ) {
-                tick(node: node, row: row, key: key, written: written)
+            HStack(spacing: 8) {
+                // Beside the tick, because the set you are standing on is where
+                // you decide not to do it — on the left, away from the thumb.
+                // Sized to its word, so the tick stays the big target.
+                if written == nil, canDropRow(of: node) {
+                    Button { dropRow(of: node) } label: {
+                        Text("SKIP").padding(.horizontal, 14)
+                    }
+                    .buttonStyle(HUDOutlineButtonStyle(height: 50, fontSize: 10))
+                    .fixedSize(horizontal: true, vertical: false)
+                    .accessibilityLabel("Skip set \(row), one fewer today")
+                }
+
+                HUDCommitRow(
+                    preview: draft.preview,
+                    isReady: draft.isReady,
+                    isCorrection: written != nil
+                ) {
+                    tick(node: node, row: row, key: key, written: written)
+                }
             }
 
             if written != nil {
@@ -483,8 +518,23 @@ struct SessionLoggingView: View {
             }
             .buttonStyle(.plain)
 
-            // Only a written row carries a `−`, because only a written row has
-            // a set to delete. Visible at all times, with no mode to enter.
+            // A written row's `−` deletes the set. A planned row's drops one
+            // planned set, dimmer, and only on the last row: planned rows are
+            // interchangeable, so dropping one is dropping the last.
+            if written == nil, row == displayRows(for: node), canDropRow(of: node) {
+                Button {
+                    dropRow(of: node)
+                } label: {
+                    Text(verbatim: "−")
+                        .font(.hudDisplay(16))
+                        .foregroundStyle(HUD.dim)
+                        .frame(width: 30, height: 34)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Skip set \(row), one fewer today")
+            }
+
             if let written {
                 Button {
                     untick(node: node, entry: written)
@@ -544,6 +594,59 @@ struct SessionLoggingView: View {
         drafts[RowKey(node: node.persistentModelID, row: node.sets.count + 1)] = returned
         opened = nil
         focus = nil
+    }
+
+    /// Whether the panel has an unwritten row to drop: a `+ SET` row, or a
+    /// planned set beyond the ones written. An unplanned exercise's first row is
+    /// neither — DELETE EXERCISE is the way out of that.
+    private func canDropRow(of node: SessionExercise) -> Bool {
+        (extraRows[node.persistentModelID] ?? 0) > 0 || (node.prescribedSets ?? 0) > node.sets.count
+    }
+
+    /// One row fewer in this panel, `+ SET` rows first because they are the
+    /// last ones. The open row is derived again, so it moves past the dropped row
+    /// instead of coming back to it after every tick.
+    private func dropRow(of node: SessionExercise) {
+        let id = node.persistentModelID
+        let wasExtra = (extraRows[id] ?? 0) > 0
+        if wasExtra {
+            extraRows[id, default: 0] -= 1
+        } else {
+            guard SessionLifecycle.dropPlannedSet(of: node, in: context) else { return }
+        }
+        let rows = displayRows(for: node)
+        drafts = drafts.filter { $0.key.node != id || $0.key.row <= rows }
+        opened = nil
+        dropped = DroppedRow(node: node, wasExtra: wasExtra)
+
+        guard focus != nil else { return }
+        // Skipping from the keyboard moves on down the plan, as a tick does.
+        focus = currentOpenRow.map { FieldKey.weight($0) }
+    }
+
+    private var undoBar: some View {
+        HStack(spacing: 10) {
+            Text("ONE SET FEWER TODAY")
+                .font(.hudLabel(10))
+                .foregroundStyle(HUD.primary)
+            Spacer(minLength: 0)
+            Button("UNDO") {
+                guard let dropped, !dropped.node.isDeleted else { self.dropped = nil; return }
+                if dropped.wasExtra {
+                    extraRows[dropped.node.persistentModelID, default: 0] += 1
+                } else {
+                    dropped.node.prescribedSets = (dropped.node.prescribedSets ?? 0) + 1
+                    try? context.save()
+                }
+                self.dropped = nil
+            }
+            .font(.hudLabel(11, weight: .semibold))
+            .foregroundStyle(HUD.accent)
+            .frame(minHeight: HUD.tapTarget)
+        }
+        .padding(.horizontal, 14)
+        .hudSurface(fill: HUD.chrome, stroke: HUD.border, brackets: false, radius: HUD.controlRadius)
+        .padding(HUD.screenPadding)
     }
 
     private func open(node: SessionExercise, row: Int, written: SetEntry?) {

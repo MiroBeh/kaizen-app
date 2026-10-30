@@ -125,6 +125,32 @@ struct SessionLifecycleTests {
         #expect(node.prescribedSets == 3)
     }
 
+    @Test("Dropping a planned set lowers this Session's plan only, and never below the sets written")
+    func dropPlannedSet() throws {
+        let context = try makeInMemoryContext()
+        let bench = Fixture.exercise(in: context)
+        let fly = Fixture.exercise("Cable Fly", catalogID: "cable-fly", in: context)
+        let routine = Fixture.routine(exercises: [(bench, 4), (fly, 3)], in: context)
+        let session = try #require(SessionLifecycle.start(from: routine, in: context))
+        let node = try #require(session.orderedExercises.first)
+        for _ in 0..<3 { SessionLifecycle.log(SetValues(reps: 8, weightKilograms: 80), to: node, in: context) }
+        SessionLifecycle.log(SetValues(reps: 12, weightKilograms: 15), to: session.orderedExercises[1], in: context)
+
+        // The open row is the bench's fourth set until it is dropped; then the lock screen moves on.
+        #expect(WorkoutActivity.state(for: session, history: TrainingHistory(context: context), keeping: nil).row?.exercise == 0)
+        #expect(SessionLifecycle.dropPlannedSet(of: node, in: context))
+        #expect(node.prescribedSets == 3)
+        #expect(routine.orderedExercises[0].prescribedSets == 4)
+        #expect(WorkoutActivity.state(for: session, history: TrainingHistory(context: context), keeping: nil).row?.exercise == 1)
+
+        // Every planned row is written now, and an unplanned exercise has no plan to drop.
+        #expect(!SessionLifecycle.dropPlannedSet(of: node, in: context))
+        #expect(node.prescribedSets == 3)
+        let added = SessionLifecycle.add(bench, to: session, in: context)
+        #expect(!SessionLifecycle.dropPlannedSet(of: added, in: context))
+        #expect(added.prescribedSets == nil)
+    }
+
     @Test("Finishing prunes the exercises nothing was logged against")
     func finishPrunesAndRenumbers() throws {
         let context = try makeInMemoryContext()

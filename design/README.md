@@ -8,6 +8,7 @@ design/
 ├── exercise-picker.html  six ways to pick an exercise, drawn against the one we have
 ├── ready-made-routines.html  ready-made Routines to add in one tap — tappable
 ├── rest-timer.html  four places for a rest clock — tappable; D is built
+├── remove-set.html  four ways to drop a planned set mid-Session — tappable; D is built
 └── README.md
 ```
 
