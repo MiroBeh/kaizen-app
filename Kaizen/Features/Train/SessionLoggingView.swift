@@ -64,6 +64,13 @@ struct SessionLoggingView: View {
     /// it reads finished Sessions other than this one, so it cannot change
     /// while this screen is open.
     @State private var lastTimes: [PersistentIdentifier: TrainingHistory.LastTime] = [:]
+    /// The Personal Best per exercise a set here has to beat, read with Last
+    /// Time and for the same reason. Empty while editing a finished Session: a
+    /// correction is fixing a typo, not lifting.
+    @State private var personalBests: [PersistentIdentifier: SetEntry] = [:]
+    /// The set count a tick that set a new Personal Best left behind, so the
+    /// tick's haptic plays `.success` in its place.
+    @State private var newBestAtCount: Int?
     @FocusState private var focus: FieldKey?
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -94,7 +101,7 @@ struct SessionLoggingView: View {
         .background(HUD.background)
         .navigationBarHidden(true)
         .task {
-            readLastTimes()
+            readHistory()
             await WorkoutActivity.sync(in: context)
         }
         .onDisappear {
@@ -132,7 +139,9 @@ struct SessionLoggingView: View {
             }
             .scrollIndicators(.hidden)
             // Felt rather than seen: between sets the phone is rarely looked at.
-            .sensoryFeedback(.impact(weight: .medium), trigger: session.setCount)
+            .sensoryFeedback(trigger: session.setCount) { _, new in
+                new == newBestAtCount ? .success : .impact(weight: .medium)
+            }
             .sensoryFeedback(.selection, trigger: dropped?.id) { _, new in new != nil }
             // Keeps the lock screen on the Open Row as sets and exercises change
             // here. On `content` rather than `body`, so they stop reading the
@@ -165,14 +174,14 @@ struct SessionLoggingView: View {
             .sheet(isPresented: $showingPicker) {
                 ExercisePickerView { exercise in
                     SessionLifecycle.add(exercise, to: session, in: context)
-                    readLastTimes()
+                    readHistory()
                 }
             }
             .sheet(item: $switching) { node in
                 ExercisePickerView { exercise in
                     SessionLifecycle.switchExercise(of: node, to: exercise, in: context)
                     drafts = drafts.filter { $0.key.node != node.persistentModelID }
-                    readLastTimes()
+                    readHistory()
                     // Neither set count nor order changed, so the onChange syncs miss it.
                     Task { await WorkoutActivity.sync(in: context) }
                 }
@@ -541,6 +550,9 @@ struct SessionLoggingView: View {
                         .font(.hudDisplay(15))
                         .foregroundStyle(written != nil ? HUD.primary : HUD.tertiary)
                     Spacer(minLength: 0)
+                    if let written, written === newBest(of: node) {
+                        newBestMark
+                    }
                 }
                 .frame(minHeight: HUD.tapTarget)
                 .contentShape(.rect)
@@ -568,6 +580,18 @@ struct SessionLoggingView: View {
         .id(key)
     }
 
+    /// A fact about the set beside it, shown after the set and never before
+    /// one: an outline and words, no second colour.
+    private var newBestMark: some View {
+        Text("▲ PB")
+            .font(.hudLabel(9, weight: .semibold))
+            .foregroundStyle(HUD.accent)
+            .padding(.horizontal, 7)
+            .padding(.vertical, 3)
+            .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(HUD.accent, lineWidth: 1))
+            .accessibilityLabel("Personal best")
+    }
+
     // MARK: - Writing
 
     private func tick(node: SessionExercise, row: Int, key: RowKey, written: SetEntry?) {
@@ -577,7 +601,14 @@ struct SessionLoggingView: View {
         if let written {
             SessionLifecycle.update(written, to: resolved, in: context)
         } else {
-            SessionLifecycle.log(resolved, to: node, in: context)
+            let entry = SessionLifecycle.log(resolved, to: node, in: context)
+            let isNewBest = entry === newBest(of: node)
+            newBestAtCount = isNewBest ? session.setCount : nil
+            if isNewBest {
+                AccessibilityNotification.Announcement(
+                    String(localized: "New personal best, \(entry.summary)")
+                ).post()
+            }
         }
 
         drafts[key] = nil
@@ -605,6 +636,7 @@ struct SessionLoggingView: View {
 
         let returned = SetDraft(correcting: entry)
         SessionLifecycle.delete(entry, in: context)
+        newBestAtCount = nil
 
         drafts.removeAll()
         drafts[RowKey(node: node.persistentModelID, row: node.sets.count + 1)] = returned
@@ -772,9 +804,10 @@ struct SessionLoggingView: View {
         )
     }
 
-    private func readLastTimes() {
+    private func readHistory() {
         let history = TrainingHistory(context: context)
         var found: [PersistentIdentifier: TrainingHistory.LastTime] = [:]
+        var bests: [PersistentIdentifier: SetEntry] = [:]
         for node in session.orderedExercises {
             guard let exercise = node.exercise, found[exercise.persistentModelID] == nil else { continue }
             // A finished Session being edited is itself finished: without the
@@ -783,8 +816,20 @@ struct SessionLoggingView: View {
             if let lastTime = history.lastTime(for: exercise, in: session.routine, before: before) {
                 found[exercise.persistentModelID] = lastTime
             }
+            if !isEditingHistory, let best = history.personalBest(for: exercise) {
+                bests[exercise.persistentModelID] = best
+            }
         }
         lastTimes = found
+        personalBests = bests
+    }
+
+    /// The set in this Session that beat the exercise's Personal Best, across
+    /// every panel it appears in, so there is one mark per exercise.
+    private func newBest(of node: SessionExercise) -> SetEntry? {
+        guard let exercise = node.exercise else { return nil }
+        let sets = session.orderedExercises.filter { $0.exercise === exercise }.flatMap(\.orderedSets)
+        return TrainingHistory.newBest(in: sets, over: personalBests[exercise.persistentModelID])
     }
 
     private var removalConfirmsSessionDeletion: Bool {

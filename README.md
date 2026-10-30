@@ -3,8 +3,7 @@
 ## Vision
 A personal iOS app that answers two questions at a glance: **what do I weigh,
 and what did I lift?** The look is a lean, tactical dark HUD — monochrome black
-and grey, monospaced uppercase readouts — without any game mechanics. No XP,
-ranks, or achievements; the styling is purely visual.
+and grey, monospaced uppercase readouts.
 
 Two features is the whole scope, and it is a decision rather than a starting
 point: see `design/` for the three redesigns it was chosen from.
@@ -90,7 +89,6 @@ It was chosen from three directions and nine icons, drawn in
   *Train* above; nothing else is
 - Volume, 1RM, progression, rest timers and session duration — the workout
   tracker records what you lifted and does not add it up or grade it
-- Game mechanics (XP, ranks, achievements)
 - Cloud sync / backend
 - Apple Watch app / widgets
 
