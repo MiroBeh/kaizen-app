@@ -7,8 +7,7 @@ and grey, monospaced uppercase readouts — without any game mechanics. No XP,
 ranks, or achievements; the styling is purely visual.
 
 Two features is the whole scope, and it is a decision rather than a starting
-point: see [ADR 0001](docs/adr/0001-the-mvp-is-body-weight-and-the-lifts.md) for
-what was cut and why, and `design/` for the three redesigns it was chosen from.
+point: see `design/` for the three redesigns it was chosen from.
 
 ## Platform & Tech Stack
 - **Platform:** Native iOS (iPhone)
@@ -23,8 +22,7 @@ Two tabs: **WEIGHT** and **TRAIN**.
 
 ### 1. Weight
 Every weigh-in, and the trend read off them. Nothing here is a target, and
-everything here was typed —
-[ADR 0001](docs/adr/0001-the-mvp-is-body-weight-and-the-lifts.md).
+everything here was typed.
 
 - **The entry list** — every weigh-in, newest first, with what it moved
 - **Swipe a row to delete it**, which is also the only way to correct one. The
@@ -42,7 +40,6 @@ Logs **what was actually lifted** — the one place the app records actuals.
 - **Routines**: a reusable, ordered list of exercises, each prescribing a set
   count and nothing else — no rep target and no weight, because both are decided
   set by set under the bar
-  ([ADR 0002](docs/adr/0002-logging-is-ticking-off-the-sets-you-planned.md))
 - **Sessions**: one performed instance, started from a Routine or ad-hoc, logged
   set by set as reps and weight in kilograms
 - **History**: a journal of days, with a per-exercise history carrying a
@@ -53,8 +50,7 @@ Logs **what was actually lifted** — the one place the app records actuals.
 
 The build-ready spec is [`docs/workout-tracker-spec.md`](docs/workout-tracker-spec.md):
 the domain model, the screen flow, the seed catalog format and the history
-surfaces. The decisions behind it are in [`docs/adr/`](docs/adr/) and the
-glossary is [`CONTEXT.md`](CONTEXT.md).
+surfaces. The glossary is [`CONTEXT.md`](CONTEXT.md).
 
 ## Visual Design: Monochrome Dark HUD
 - **Colors:** Black-grey monochrome palette — near-black backgrounds (`#0C0C0D`, `#111113`, `#161618`), dark grey panels (`#1D1E21`, `#26272A`, `#2C2D30`), mid grey for borders and secondary text (`#4A4C51`, `#909297`), light grey / white for primary text (`#E6E6E8`, `#FFFFFF`). No colored accents.
@@ -77,10 +73,8 @@ colour the app does not already have: `AccentColor` is pure white, which is
 `HUD.accent`.
 
 It was chosen from three directions and nine icons, drawn in
-[`design/branding.html`](design/branding.html). The decision, the
-store copy, and the name check behind it are
-[ADR 0004](docs/adr/0004-the-brand-is-a-plate-and-a-logbook.md) — including the
-part worth knowing before launch day, which is that a near-identical
+[`design/branding.html`](design/branding.html). The store name is
+*Kaizen — Gym Logbook*. Worth knowing before launch day: a near-identical
 *Kaizen: Workout App* already exists with the same local-only pitch.
 
 ## Out of Scope
@@ -179,7 +173,7 @@ KaizenTests/    Trend maths, store safety, weigh-ins, seeding, set input,
 design/         current.html — the design the app renders;
                 branding.html — the icon and store copy it was chosen from
 scripts/        doctor, sim, test, device (install / backup / restore / logs)
-docs/           WORKFLOW.md, the workout-tracker spec, adr/
+docs/           WORKFLOW.md, the workout-tracker spec
 Makefile        shorthand for the scripts — `make` lists the targets
 ```
 
@@ -203,7 +197,7 @@ is easy to revisit.
   week / week-before / month. Drawing 30 days above three readouts of the same
   30 days made the chart a redrawing of the numbers beside it.
 - **Correcting a weigh-in:** delete it and retype. An edit sheet is two fields
-  and a save cycle to avoid retyping one number — see ADR 0001.
+  and a save cycle to avoid retyping one number.
 - **Reminders:** not built. Nothing in the model blocks it.
 
 ## What is real and what is not
@@ -213,7 +207,7 @@ weigh-in, and the whole of the training tracker — Routines, Sessions, per-set
 logging, history and the per-exercise personal best.
 
 Nothing is stubbed. The silhouette placeholder and the fake JPEGs went with the
-check-ins, and the HealthKit path went with ADR 0001.
+check-ins, and the HealthKit path went with the MVP cut.
 
 What the screens may not do — no number ever placed in an input, nothing that
 says you fell short, nothing added up — is written up in
@@ -221,8 +215,7 @@ says you fell short, nothing added up — is written up in
 
 ## Known gaps
 
-- A weigh-in cannot be edited, only deleted and retyped. That is deliberate;
-  see ADR 0001.
+- A weigh-in cannot be edited, only deleted and retyped. That is deliberate.
 - Nothing exports the data from inside the app. Backups go through
   `scripts/device.sh backup`, which needs this Mac and a cable.
 - No UI tests. The unit tests cover the trend maths, the store and its
