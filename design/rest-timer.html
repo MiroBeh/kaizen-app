@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<!--
+  PROTOTYPE — throwaway. Three places for a rest clock and D, the combination picked from them (the default); ?variant=A|B|C|D,
+  the arrow keys or the bar at the bottom. One shared session state drives the logging
+  screen, the lock screen and the Dynamic Island, so a tick on either surface restarts
+  the same clock. Nothing here is compiled, imported or read by the app.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kaizen — Rest Clock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0C0C0D; --panel:#161618; --panel-2:#1D1E21; --panel-3:#26272A; --rail:#111113;
+    --line:#2C2D30; --line-2:#26272A;
+    --dim:#4A4C51; --mid:#909297; --ink:#E6E6E8; --ink-hi:#FFFFFF;
+    --disp:'Space Grotesk','Helvetica Neue',sans-serif;
+    --body:'IBM Plex Sans','Helvetica Neue',sans-serif;
+    --mono:'IBM Plex Mono',ui-monospace,monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#070708;color:var(--ink);font-family:var(--body);padding:40px 16px 110px}
+  .sheet{max-width:1400px;margin:0 auto}
+  button{font:inherit;color:inherit;cursor:pointer}
+  .num{font-variant-numeric:tabular-nums}
+
+  /* ---- document chrome ---- */
+  .sheet > header{max-width:860px;margin:0 0 30px}
+  .kicker{font-family:var(--mono);font-size:11px;letter-spacing:.24em;color:var(--mid);text-transform:uppercase}
+  h1{font-family:var(--disp);font-size:40px;font-weight:700;letter-spacing:.04em;margin:8px 0 16px;color:var(--ink-hi)}
+  .sheet > header p{font-size:15px;line-height:1.65;color:#B9BABE;margin-bottom:12px}
+  b{color:var(--ink-hi);font-weight:600}
+  code{font-family:var(--mono);font-size:.9em;color:var(--ink);background:var(--panel-2);padding:1px 5px;border-radius:4px}
+  .box{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:18px 20px;margin-top:18px}
+  .box h4{font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--mid);text-transform:uppercase;margin-bottom:12px}
+  ul.dots{list-style:none;display:flex;flex-direction:column;gap:9px}
+  ul.dots li{font-size:13.5px;line-height:1.6;color:#B9BABE;padding-left:16px;position:relative}
+  ul.dots li::before{content:'·';position:absolute;left:4px;color:var(--mid)}
+
+  .opt-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:34px 0 6px;border-top:1px solid var(--line);padding-top:30px}
+  .vnum{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--dim)}
+  .opt-head h2{font-family:var(--disp);font-size:27px;font-weight:700;letter-spacing:.04em;color:var(--ink-hi)}
+  .lede{font-size:15px;line-height:1.6;color:#B9BABE;max-width:760px;margin-bottom:22px}
+
+  .stage{display:grid;grid-template-columns:390px minmax(300px,1fr);gap:36px;align-items:start}
+  .side{display:flex;flex-direction:column;gap:22px}
+  .cap{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase;margin-bottom:10px}
+  .prose h3{font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--mid);text-transform:uppercase;
+            margin:0 0 8px;padding-bottom:6px;border-bottom:1px solid var(--line-2)}
+  .prose ul{list-style:none;display:flex;flex-direction:column;gap:8px}
+  .prose li{font-size:14px;line-height:1.65;color:#B9BABE;padding-left:16px;position:relative}
+  .prose li::before{content:'+';position:absolute;left:2px;font-family:var(--mono);font-size:11px;color:var(--mid)}
+  .prose .cost li::before{content:'×'}
+  .prose section{margin-bottom:20px}
+
+  /* ---- simulator controls + state ---- */
+  .ctrl{display:flex;flex-wrap:wrap;gap:8px}
+  .cbtn{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 12px;
+        font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--mid)}
+  .cbtn:hover{color:var(--ink-hi);border-color:var(--mid)}
+  .cbtn[aria-pressed="true"]{background:var(--ink-hi);color:#0C0C0D;border-color:var(--ink-hi);font-weight:600}
+  .state{font-family:var(--mono);font-size:11px;line-height:1.75;color:var(--mid);background:var(--rail);
+         border:1px solid var(--line);border-radius:10px;padding:12px 14px;white-space:pre-wrap}
+  .state b{color:var(--ink-hi);font-weight:500}
+
+  /* ---- phone ---- */
+  .phone{width:390px;height:844px;background:var(--bg);border:1px solid var(--line);border-radius:28px;
+         overflow:hidden;display:flex;flex-direction:column;position:relative}
+  .hdr{padding:26px 20px 12px;display:flex;justify-content:space-between;align-items:flex-end;flex-shrink:0;gap:12px}
+  .eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--mid)}
+  .title{font-family:var(--disp);font-size:26px;font-weight:700;letter-spacing:.06em;line-height:1.1;color:var(--ink-hi)}
+  .finish{border:1px solid var(--ink-hi);color:var(--ink-hi);background:transparent;border-radius:9px;
+          padding:9px 14px;font-family:var(--mono);font-size:10px;letter-spacing:.16em;flex-shrink:0}
+  .body{flex:1;min-height:0;overflow:hidden;padding:4px 20px 0;display:flex;flex-direction:column;gap:12px}
+  .ex{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+  .ex.past{opacity:.55}
+  .ex.future{opacity:.45}
+  .exhdr{display:flex;align-items:center;gap:8px}
+  .exname{font-family:var(--disp);font-size:16px;font-weight:500;color:var(--ink-hi)}
+  .exct{margin-left:auto;font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--mid)}
+  .lastt{border-left:2px solid var(--line);padding-left:10px;display:flex;flex-direction:column;gap:3px}
+  .lastt .lt{font-family:var(--mono);font-size:9px;letter-spacing:.18em;color:var(--mid)}
+  .lastt .lv{font-family:var(--mono);font-size:11px;color:#B9BABE}
+  .set{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;padding:7px 0}
+  .set .idx{color:var(--mid);width:14px}
+  .set.draft{color:var(--mid)}
+  .tick{width:20px;height:20px;border:1px solid var(--line);border-radius:5px;flex-shrink:0;margin-left:auto}
+  .tick.on{background:var(--ink-hi);border-color:var(--ink-hi);color:#0C0C0D;display:flex;align-items:center;justify-content:center;font-size:12px}
+  .minus{color:var(--mid);font-size:14px;padding:0 2px;background:none;border:0}
+  .open{border:1px solid var(--ink-hi);border-radius:11px;padding:12px;display:flex;flex-direction:column;gap:10px;background:var(--panel-2)}
+  .fields{display:flex;gap:10px}
+  .field{flex:1;display:flex;flex-direction:column;gap:5px}
+  .field .fl{font-family:var(--mono);font-size:9px;letter-spacing:.18em;color:var(--mid)}
+  .field .fi{background:#0C0C0D;border:1px solid var(--line);border-radius:9px;padding:11px 12px;
+             font-family:var(--disp);font-size:24px;font-weight:600;color:var(--mid)}
+  .commit{background:var(--ink-hi);color:#0C0C0D;border:0;border-radius:9px;padding:13px;
+          font-family:var(--mono);font-size:11px;letter-spacing:.2em;font-weight:600;width:100%}
+  .addset{background:transparent;border:0;color:var(--mid);font-family:var(--mono);font-size:10px;letter-spacing:.16em;padding:4px 0;text-align:left}
+  .scrollfade{height:30px;margin-top:-30px;position:relative;pointer-events:none;background:linear-gradient(to top,var(--bg),transparent);flex-shrink:0}
+  nav{height:68px;flex-shrink:0;border-top:1px solid var(--line);background:var(--rail);display:flex}
+  nav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+        color:var(--mid);text-decoration:none;font-family:var(--mono);font-size:10px;letter-spacing:.16em;border-top:2px solid transparent}
+  nav a[aria-current]{color:var(--ink-hi);border-top-color:var(--ink-hi)}
+
+  /* A — the header clock */
+  .hclock{display:flex;flex-direction:column;gap:2px}
+  .hclock .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--mid)}
+  .hclock .big{font-family:var(--disp);font-size:40px;font-weight:700;line-height:1;color:var(--ink-hi);letter-spacing:.02em}
+  /* B — the open row's line */
+  .since{display:flex;align-items:baseline;justify-content:space-between;font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--mid)}
+  .since .t{font-family:var(--disp);font-size:20px;font-weight:600;color:var(--ink-hi);letter-spacing:.02em}
+  /* D — a quiet line in the open row: information, not a headline */
+  .quiet{text-align:right;font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--dim)}
+  .quiet span{color:var(--mid);letter-spacing:.06em}
+  /* C — the docked strip */
+  .strip{flex-shrink:0;border-top:1px solid var(--line);background:var(--panel);padding:10px 20px;
+         display:flex;align-items:center;gap:12px}
+  .strip .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--mid)}
+  .strip .t{font-family:var(--disp);font-size:22px;font-weight:700;color:var(--ink-hi)}
+  .strip .after{margin-left:auto;font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--mid);text-align:right}
+  .strip .pulse{width:6px;height:6px;border-radius:50%;background:var(--ink-hi)}
+  .strip.idle .t,.strip.idle .pulse{opacity:.25}
+
+  /* ---- lock screen Live Activity ---- */
+  .lock{width:390px;background:linear-gradient(#1a1b1f,#0b0b0c);border:1px solid var(--line);border-radius:28px;padding:30px 12px 18px}
+  .lock .clk{text-align:center;margin-top:14px;font-family:var(--disp);font-size:64px;font-weight:500;color:#e9e9ec;line-height:1;margin-bottom:22px}
+  .la{background:var(--panel);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px}
+  .la .row{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .la .sec{font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--mid)}
+  .la .sec b{color:var(--ink);font-weight:500}
+  .la .exn{font-family:var(--mono);font-size:16px;letter-spacing:.06em;color:var(--ink-hi);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .la .sm{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--mid)}
+  .la .rbig{font-family:var(--disp);font-size:26px;font-weight:700;color:var(--ink-hi)}
+  .la .ctrls{display:flex;gap:8px}
+  .la .step{flex:1;display:flex;align-items:center;height:48px;background:var(--panel-3);border-radius:10px}
+  .la .step span{width:34px;text-align:center;font-family:var(--disp);font-size:20px;color:var(--mid)}
+  .la .step div{flex:1;text-align:center;font-family:var(--disp);font-size:19px;color:var(--mid);line-height:1.1}
+  .la .step small{display:block;font-family:var(--mono);font-size:8px;letter-spacing:.14em}
+  .la .lt{width:52px;height:48px;border-radius:10px;background:var(--ink-hi);color:#0C0C0D;border:0;font-family:var(--disp);font-size:20px}
+  .la .undo{background:none;border:0;font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--ink)}
+  .di{margin:0 auto;width:250px;height:37px;background:#000;border-radius:20px;display:flex;align-items:center;
+      justify-content:space-between;padding:0 16px;font-family:var(--disp);font-size:14px;font-weight:600;color:var(--ink-hi)}
+  .di i{width:110px}
+
+  /* ---- floating switcher (prototype chrome, not the design) ---- */
+  .switch{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;
+          background:#f4f4f5;color:#0C0C0D;border-radius:999px;padding:5px;box-shadow:0 8px 30px rgba(0,0,0,.6);z-index:10}
+  .switch button{border:0;background:transparent;width:36px;height:36px;border-radius:50%;font-size:16px}
+  .switch button:hover{background:#dcdcdf}
+  .switch span{font-family:var(--mono);font-size:11px;letter-spacing:.12em;font-weight:600;padding:0 10px;white-space:nowrap}
+
+  @media (max-width:900px){
+    body{padding:24px 0 110px}
+    .sheet > header,.opt-head,.lede,.side{padding-left:16px;padding-right:16px}
+    .stage{grid-template-columns:1fr;justify-items:center}
+    .phone,.lock{width:min(390px,calc(100vw - 32px))}
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header>
+    <div class="kicker">Kaizen · prototype · not built</div>
+    <h1>THE REST CLOCK</h1>
+    <p>After a set is ticked, a clock counts <b>up</b> from the tick. It is a reading,
+      not a prescription: no countdown, no target, no alert, no haptic, and it looks the
+      same at 0:40 and at 9:00. It answers "how long have I been standing here?" and nothing else.</p>
+    <p>The lock screen already does half of this. <code>WorkoutLiveActivity</code> shows
+      <code>REST 1:23</code> in its header, but only after a set logged <b>from the lock screen</b>;
+      a tick in the app clears <code>logged</code> and the clock goes with it. So the question
+      here is where the clock lives on the logging screen, and whether one clock should run
+      across both surfaces.</p>
+    <div class="box">
+      <h4>Same in every variant</h4>
+      <ul class="dots">
+        <li><b>One clock per Session</b>, started by the latest tick from either surface. Tick on the
+          lock screen and open the app, and the logging screen shows the same running time.</li>
+        <li><b>Undo or <code>−</code></b> moves the clock back to the set before it here. <b>As built</b>, a delete stops it until the next tick instead, because no set carries a time to fall back to.</li>
+        <li><b>Nothing is stored or added up.</b> No rest time on a history row, no average and no total. The
+          README's rule that "nothing is added up" holds, because the clock only exists while the Session is open.</li>
+        <li><b>Engineering catch:</b> <code>SetEntry</code> has no timestamp. To keep the clock across an app kill,
+          the start time has to live somewhere: the Live Activity's <code>logged.at</code> (already there, but cleared today on an
+          in-app tick), or a new <code>loggedAt</code> field. A new field is a schema change to the pinned V1.</li>
+      </ul>
+    </div>
+  </header>
+
+  <div class="opt-head"><span class="vnum" id="vnum">A</span><h2 id="vname"></h2></div>
+  <p class="lede" id="vlede"></p>
+
+  <div class="stage">
+    <div>
+      <div class="cap">Logging screen · tap TICK, or − on a set</div>
+      <div class="phone" id="phone"></div>
+    </div>
+    <div class="side">
+      <div>
+        <div class="cap">Simulator</div>
+        <div class="ctrl">
+          <button class="cbtn" data-speed="1" aria-pressed="true">×1</button>
+          <button class="cbtn" data-speed="10">×10</button>
+          <button class="cbtn" data-speed="60">×60</button>
+          <button class="cbtn" id="plus">+1 MIN</button>
+          <button class="cbtn" id="reset">RESET SESSION</button>
+        </div>
+      </div>
+      <div>
+        <div class="cap">Lock screen · tick and undo work here too</div>
+        <div class="lock">
+          <div class="di" id="di"></div>
+          <div class="clk">18:52</div>
+          <div class="la" id="la"></div>
+        </div>
+      </div>
+      <div>
+        <div class="cap">State</div>
+        <div class="state" id="state"></div>
+      </div>
+      <div class="prose" id="prose"></div>
+    </div>
+  </div>
+</div>
+
+<div class="switch" role="group" aria-label="Variant">
+  <button id="prev" aria-label="Previous variant">←</button>
+  <span id="vlabel"></span>
+  <button id="next" aria-label="Next variant">→</button>
+</div>
+
+<script>
+const VARIANTS = {
+  A: {
+    name: 'Header clock',
+    lede: 'The clock takes the Session header: the date line steps aside and the time since the last tick sits large next to FINISH. It is always on screen, whichever exercise you scroll to. The lock screen keeps its REST readout where it is today, now fed by in-app ticks too.',
+    pros: ['Readable at arm\'s length from the bench, like the Weight headline.', 'One place, never scrolls away, never belongs to an exercise.', 'The lock screen needs no new layout, only the new trigger.'],
+    cons: ['The header now changes every second. The calmest part of the screen becomes its busiest.', 'Loses the date and time line while a clock runs. That line is how an edited past Session reads as past.'],
+  },
+  B: {
+    name: 'In the open row',
+    lede: 'The clock lives where your eyes already are: the open row, between Last Time and the fields, as "SINCE SET 1". It is tied to the next set, not the Session. The lock screen puts it on the exercise line, in the spot LAST TIME holds today.',
+    pros: ['Says what it measures, since set 1, with no label to learn.', 'Nothing new in the header or above the tab bar.', 'When every set is done there is no open row, so the clock goes away by itself.'],
+    cons: ['Scroll the open row off screen and the clock goes with it.', 'On the lock screen it pushes LAST to a second line, and that line is how ADR 0006 keeps the source of the numbers visible.', 'After moving to a new exercise, "since set 3 of the bench" sits in the incline row and reads oddly.'],
+  },
+  C: {
+    name: 'Docked strip',
+    lede: 'A thin strip sits above the tab bar: REST, the time, and what it is counting from. It is the only place on the screen that changes. The Dynamic Island shows the clock in its compact trailing slot, where the set summary is today.',
+    pros: ['Never scrolls away, and the header stays still.', 'Names what it counts from ("AFTER INCLINE DB PRESS 1"), so moving to a new exercise reads correctly.', 'The Dynamic Island clock is useful in another app between sets.'],
+    cons: ['Takes 46 pt from the busiest screen in the app.', 'A strip above the tab bar is where iOS draws now playing bars, so it can read as media.', 'Moving the set summary out of the island takes away the glanceable "what is next".'],
+  },
+  D: {
+    name: 'Combined',
+    lede: 'B\'s place with A\'s lock screen. In the app the clock is one small grey line at the top of the open row: there if you look for it, easy to ignore. On the lock screen it is the REST readout in the corner, as it is today, but now an in-app tick starts it too.',
+    pros: ['Nothing new competes with the fields or the tick. It reads like LAST TIME, as reference.', 'No naming problem: it says REST, not since which set, so moving to a new exercise reads fine.', 'The lock screen keeps its layout. Only the trigger changes.'],
+    cons: ['Scroll the open row off screen and the in-app clock goes with it.', 'Small grey text is hard to read from the bench. That is the point, but check it at arm\'s length on a phone.'],
+  },
+};
+const KEYS = Object.keys(VARIANTS);
+
+// ---- session state (in memory only) ----
+const seed = () => [
+  { name: 'BARBELL BENCH PRESS', plan: 3, last: [[80,8],[80,8],[80,6]], sets: [[80,8],[80,8],[80,6]] },
+  { name: 'INCLINE DB PRESS',    plan: 3, last: [[24,10],[24,10],[24,8]], sets: [[26,10]] },
+  { name: 'CABLE FLY',           plan: 3, last: [[15,12],[15,12],[15,12]], sets: [] },
+];
+let ex, ticks, simNow, speed = 1, source;
+function reset() {
+  ex = seed();
+  simNow = Date.UTC(2026, 9, 22, 18, 52, 0);
+  // the bench and set 1 of the incline already happened: the latest tick was 0:40 ago, in the app
+  ticks = [{ ex: 1, set: 1, at: simNow - 40000, from: 'app' }];
+  source = 'app';
+}
+reset();
+
+const openEx = () => ex.findIndex(e => e.sets.length < e.plan);
+const anchor = () => ticks[ticks.length - 1] ?? null;
+function fmt(ms) {
+  const s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, r = s % 60;
+  return h ? `${h}:${String(m).padStart(2,'0')}:${String(r).padStart(2,'0')}` : `${m}:${String(r).padStart(2,'0')}`;
+}
+const startFor = (e) => e.last[e.sets.length] ?? e.sets[e.sets.length - 1] ?? e.last[e.last.length - 1];
+
+function tick(from) {
+  const i = openEx(); if (i < 0) return;
+  const e = ex[i]; e.sets.push(startFor(e));
+  ticks.push({ ex: i, set: e.sets.length, at: simNow, from }); source = from; render();
+}
+// − on a set, or UNDO on the lock screen: drops the set, and if it was the latest tick the clock falls back
+function removeSet(i, s) {
+  ex[i].sets.splice(s, 1);
+  ticks = ticks.filter(t => !(t.ex === i && t.set === s + 1)).map(t => t.ex === i && t.set > s + 1 ? { ...t, set: t.set - 1 } : t);
+  render();
+}
+
+// ---- views ----
+const v = () => { const p = new URLSearchParams(location.search).get('variant'); return KEYS.includes(p) ? p : 'D'; };
+const elapsed = () => anchor() ? fmt(simNow - anchor().at) : null;
+const clk = () => `<span data-clock>${elapsed()}</span>`;
+const afterLabel = () => { const a = anchor(); return a ? `AFTER ${ex[a.ex].name} ${a.set}` : ''; };
+
+function phone(V) {
+  const oi = openEx(), t = elapsed();
+  const header = V === 'A' && t
+    ? `<div class="hclock"><span class="lbl">REST · PUSH DAY</span><span class="big num">${clk()}</span></div>`
+    : `<div><div class="eyebrow">WED 22 OCT · 18:12</div><div class="title">PUSH DAY</div></div>`;
+  const rows = ex.map((e, i) => {
+    const cls = oi < 0 ? '' : i < oi ? 'past' : i > oi ? 'future' : '';
+    const done = e.sets.map((s, k) => `<div class="set"><span class="idx">${k+1}</span><span>${s[1]} × ${s[0]} KG</span><button class="minus" data-rm="${i},${k}" aria-label="Delete set ${k+1}">−</button><span class="tick on">✓</span></div>`).join('');
+    let open = '', rest = '';
+    if (i === oi) {
+      const st = startFor(e), a = anchor();
+      const since = V === 'B' && t ? `<div class="since"><span>SINCE ${a.ex === i ? 'SET ' + a.set : ex[a.ex].name.split(' ').slice(-1)[0] + ' ' + a.set}</span><span class="t num">${clk()}</span></div>` : '';
+      const quiet = V === 'D' && t ? `<div class="quiet">REST <span class="num">${clk()}</span></div>` : '';
+      open = `<div class="open">${since}${quiet}<div class="fields">
+          <div class="field"><span class="fl">REPS</span><span class="fi num">${st[1]}</span></div>
+          <div class="field"><span class="fl">WEIGHT · KG</span><span class="fi num">${st[0]}</span></div></div>
+        <button class="commit" data-tick>TICK SET ${e.sets.length + 1}</button></div>`;
+      for (let k = e.sets.length + 2; k <= e.plan; k++) rest += `<div class="set draft"><span class="idx">${k}</span><span>—</span><span class="tick"></span></div>`;
+    } else if (e.sets.length < e.plan) {
+      for (let k = e.sets.length + 1; k <= e.plan; k++) rest += `<div class="set draft"><span class="idx">${k}</span><span>—</span><span class="tick"></span></div>`;
+    }
+    const lt = i === oi ? `<div class="lastt"><span class="lt">LAST TIME · 15 OCT</span><span class="lv">${e.last.map(s => `${s[1]} × ${s[0]}`).join(' · ')}</span></div>` : '';
+    return `<div class="ex ${cls}"><div class="exhdr"><span class="exname">${e.name}</span><span class="exct">${e.sets.length} / ${e.plan} SETS</span></div>${lt}${done}${open}${rest}</div>`;
+  }).join('');
+  const strip = V === 'C' ? `<div class="strip ${t ? '' : 'idle'}"><span class="pulse"></span><span class="lbl">REST</span><span class="t num">${t ? clk() : "—"}</span><span class="after">${afterLabel()}</span></div>` : '';
+  return `<div class="hdr">${header}<button class="finish">FINISH</button></div>
+    <div class="body">${rows}${oi < 0 ? '<p class="eyebrow" style="text-align:center;padding:8px 0">ALL SETS LOGGED</p>' : ''}</div>
+    <div class="scrollfade"></div>${strip}
+    <nav><a href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 17l5-6 4 3 5-7 4 4"/></svg><span>WEIGHT</span></a>
+    <a href="#" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12h20M6 8v8M18 8v8"/><rect x="8" y="9.5" width="3" height="5"/><rect x="13" y="9.5" width="3" height="5"/></svg><span>TRAIN</span></a></nav>`;
+}
+
+function lockScreen(V) {
+  const oi = openEx(), t = elapsed(), a = anchor();
+  if (oi < 0) return `<div class="row"><span class="sec">KAIZEN · PUSH DAY</span><span class="sec">${t ? 'REST <b class="num">' + clk() + '</b>' : 'DONE'}</span></div>
+    <div class="exn">ALL SETS LOGGED</div><div class="sm">Open Kaizen to finish the session.</div>`;
+  const e = ex[oi], st = startFor(e), setLbl = `SET ${e.sets.length + 1}/${e.plan}`, last = e.last[e.sets.length];
+  const lastTxt = last ? `LAST ${last[0]} × ${last[1]}` : '';
+  const head = (V === 'A' || V === 'D') && t ? `REST <b class="num">${clk()}</b>` : setLbl;
+  const exLine = V === 'B' && t
+    ? `<div class="row"><span class="exn">${e.name}</span><span class="rbig num">${clk()}</span></div><div class="sm">${setLbl} · ${lastTxt}</div>`
+    : `<div class="row"><span class="exn">${e.name}</span><span class="sm">${lastTxt}</span></div>`;
+  // D keeps today's rule: UNDO only for a set logged from the lock screen
+  const logged = a && (V !== 'D' || a.from === 'lock') ? `<div class="row"><span class="sm">LOGGED ${ex[a.ex].sets[a.set - 1]?.join(' × ') ?? ''}${V === 'C' && t ? ' · REST <b class="num" style="color:var(--ink-hi)">' + clk() + '</b>' : ''}</span><button class="undo" data-undo>UNDO</button></div>` : '';
+  return `<div class="row"><span class="sec">KAIZEN · PUSH DAY</span><span class="sec">${head}</span></div>${exLine}
+    <div class="ctrls"><div class="step"><span>−</span><div class="num">${st[0]}<small>KG</small></div><span>+</span></div>
+      <div class="step"><span>−</span><div class="num">${st[1]}<small>REPS</small></div><span>+</span></div>
+      <button class="lt" data-latick aria-label="Log set">✓</button></div>${logged}`;
+}
+
+function island(V) {
+  const oi = openEx(), t = elapsed();
+  if (oi < 0) return `<span>✓</span><i></i><span>✓</span>`;
+  const e = ex[oi], st = startFor(e);
+  return `<span class="num">${e.sets.length + 1}/${e.plan}</span><i></i><span class="num">${V === 'C' && t ? clk() : `${st[0]} × ${st[1]}`}</span>`;
+}
+
+function render() {
+  const V = v(), d = VARIANTS[V], a = anchor();
+  document.getElementById('vnum').textContent = `VARIANT ${V}`;
+  document.getElementById('vname').textContent = d.name.toUpperCase();
+  document.getElementById('vlede').textContent = d.lede;
+  document.getElementById('vlabel').textContent = `${V} — ${d.name}`;
+  document.getElementById('phone').innerHTML = phone(V);
+  document.getElementById('la').innerHTML = lockScreen(V);
+  document.getElementById('di').innerHTML = island(V);
+  document.getElementById('prose').innerHTML =
+    `<section><h3>For</h3><ul>${d.pros.map(p => `<li>${p}</li>`).join('')}</ul></section>
+     <section class="cost"><h3>Against</h3><ul>${d.cons.map(p => `<li>${p}</li>`).join('')}</ul></section>`;
+  const oi = openEx();
+  document.getElementById('state').innerHTML =
+`clock      <b>${a ? clk() : 'none: no set ticked yet'}</b>
+counts from <b>${a ? `${ex[a.ex].name} set ${a.set}` : '—'}</b>
+ticked on   <b>${a ? (a.from === 'app' ? 'logging screen' : 'lock screen') : '—'}</b>
+open row    <b>${oi < 0 ? 'none: every planned set logged' : `${ex[oi].name} set ${ex[oi].sets.length + 1}`}</b>
+speed       <b>×${speed}</b>
+stored      <b>nothing: the clock is gone when the Session is finished</b>`;
+}
+
+// ---- wiring ----
+document.addEventListener('click', ev => {
+  const el = ev.target.closest('button'); if (!el) return;
+  if (el.hasAttribute('data-tick')) tick('app');
+  else if (el.hasAttribute('data-latick')) tick('lock');
+  else if (el.hasAttribute('data-undo')) { const a = anchor(); if (a) removeSet(a.ex, a.set - 1); }
+  else if (el.dataset.rm) { const [i, k] = el.dataset.rm.split(',').map(Number); removeSet(i, k); }
+  else if (el.dataset.speed) { speed = +el.dataset.speed; document.querySelectorAll('[data-speed]').forEach(b => b.setAttribute('aria-pressed', b === el)); render(); }
+  else if (el.id === 'plus') { simNow += 60000; render(); }
+  else if (el.id === 'reset') { reset(); render(); }
+});
+function go(dir) {
+  const i = (KEYS.indexOf(v()) + dir + KEYS.length) % KEYS.length;
+  const u = new URL(location); u.searchParams.set('variant', KEYS[i]); history.replaceState(null, '', u); render();
+}
+document.getElementById('prev').onclick = () => go(-1);
+document.getElementById('next').onclick = () => go(1);
+document.addEventListener('keydown', e => {
+  if (e.target.closest('input,textarea,[contenteditable]')) return;
+  if (e.key === 'ArrowLeft') go(-1); if (e.key === 'ArrowRight') go(1);
+});
+// only the clock text changes on a timer, so a button is never replaced mid-click
+setInterval(() => { simNow += 250 * speed; const t = elapsed(); document.querySelectorAll("[data-clock]").forEach(n => n.textContent = t); }, 250);
+render();
+</script>
+</body>
+</html>

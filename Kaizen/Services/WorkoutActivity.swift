@@ -8,7 +8,8 @@ import SwiftData
 /// The store stays the only truth: `sync` derives the activity from it, and the
 /// buttons write through `SessionLifecycle` like the logging screen does. The
 /// one thing held only in the activity is the stepper values for the row on
-/// screen — a draft, which the store never holds either.
+/// screen — a draft, which the store never holds either — and `RestClock`'s
+/// time, which it gives back after the app is killed.
 @MainActor
 enum WorkoutActivity {
     typealias State = WorkoutActivityAttributes.ContentState
@@ -32,6 +33,7 @@ enum WorkoutActivity {
             }
             return
         }
+        if let old = current?.content.state { RestClock.shared.restore(old.restSince) }
         let history = TrainingHistory(context: context)
         if let activity = current {
             let state = state(for: session, history: history, keeping: activity.content.state)
@@ -48,7 +50,7 @@ enum WorkoutActivity {
     /// `LastTime.start` says, as the logging screen does.
     static func state(for session: Session, history: TrainingHistory, keeping old: State?) -> State {
         guard let node = session.orderedExercises.first(where: { $0.sets.count < SessionRows.count(for: $0) }) else {
-            return State(row: nil, exerciseName: String(localized: "ALL SETS LOGGED"), setLabel: String(localized: "DONE"), logged: old?.row == nil ? old?.logged : nil)
+            return State(row: nil, exerciseName: String(localized: "ALL SETS LOGGED"), setLabel: String(localized: "DONE"), logged: old?.row == nil ? old?.logged : nil, restSince: RestClock.shared.since)
         }
         let row = WorkoutActivityAttributes.Row(exercise: node.position, set: node.sets.count + 1)
         let lastTime = node.exercise.flatMap { history.lastTime(for: $0, in: session.routine) }
@@ -64,7 +66,8 @@ enum WorkoutActivity {
             setLabel: node.prescribedSets.map { String(localized: "SET \(row.set)/\($0)") } ?? String(localized: "SET \(row.set)"),
             lastTime: lined?.summary,
             // A row the app moved on to was not logged here: nothing to undo.
-            logged: sameRow ? old?.logged : nil
+            logged: sameRow ? old?.logged : nil,
+            restSince: RestClock.shared.since
         )
         if let old, sameRow {
             state.weightKilograms = old.weightKilograms
@@ -114,7 +117,7 @@ enum WorkoutActivity {
         SessionLifecycle.log(values, to: node, in: context)
 
         var state = state(for: session, history: TrainingHistory(context: context), keeping: activity.content.state)
-        state.logged = WorkoutActivityAttributes.Logged(summary: values.summary, at: .now, exercise: node.position)
+        state.logged = WorkoutActivityAttributes.Logged(summary: values.summary, exercise: node.position)
         await push(state)
     }
 

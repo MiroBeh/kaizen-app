@@ -7,6 +7,7 @@ design/
 ├── weight-entry.html  three ways to replace the weigh-in slider — tappable
 ├── exercise-picker.html  six ways to pick an exercise, drawn against the one we have
 ├── ready-made-routines.html  ready-made Routines to add in one tap — tappable
+├── rest-timer.html  four places for a rest clock — tappable; D is built
 └── README.md
 ```
 
@@ -100,6 +101,16 @@ real setting arrives, its gear goes on the Weight header. And there are **no
 codes**: a code in front of shipped Routines protects nothing and hides them. A
 code earns its place only for Routines the app doesn't ship, and would sit
 beside this list.
+
+## The rest clock
+
+`rest-timer.html` is the argument behind **Rest** (see `CONTEXT.md`): a clock that
+counts up from the latest tick and never tells you when to go. It draws A, a
+header clock; B, a line in the open row; C, a strip docked above the tab bar;
+and D, the combination that was built: B's place made as quiet as Last Time's
+date, and A's lock screen, where the `REST` readout already was. Like
+`exercise-picker.html`, **the file does not track the app**: A to C are kept as
+what D was weighed against.
 
 ## The four screens (`current.html`)
 

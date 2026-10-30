@@ -53,8 +53,8 @@ private struct LockScreenView: View {
             HStack {
                 Text("KAIZEN · \(routine.uppercased())").hudSectionLabel()
                 Spacer()
-                if let logged = state.logged {
-                    Text("REST ").hudSectionLabel() + Text(logged.at, style: .timer).hudSectionLabel(HUD.primary)
+                if let since = state.restSince {
+                    Text("REST ").hudSectionLabel() + Text(since, style: .timer).hudSectionLabel(HUD.primary)
                 } else {
                     Text(state.setLabel).hudSectionLabel()
                 }
