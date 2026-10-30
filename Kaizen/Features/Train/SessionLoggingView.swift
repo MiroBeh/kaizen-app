@@ -65,6 +65,7 @@ struct SessionLoggingView: View {
     /// while this screen is open.
     @State private var lastTimes: [PersistentIdentifier: TrainingHistory.LastTime] = [:]
     @FocusState private var focus: FieldKey?
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     @State private var showingPicker = false
     /// The Session Exercise whose picker is up to switch it for another.
@@ -121,8 +122,8 @@ struct SessionLoggingView: View {
                         .buttonStyle(HUDOutlineButtonStyle(height: 50))
 
                     Text(footerNote)
-                        .font(.hudLabel(9))
-                        .foregroundStyle(HUD.dim)
+                        .font(.footnote)
+                        .foregroundStyle(HUD.tertiary)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 4)
@@ -130,6 +131,9 @@ struct SessionLoggingView: View {
                 .padding(HUD.screenPadding)
             }
             .scrollIndicators(.hidden)
+            // Felt rather than seen: between sets the phone is rarely looked at.
+            .sensoryFeedback(.impact(weight: .medium), trigger: session.setCount)
+            .sensoryFeedback(.selection, trigger: dropped?.id) { _, new in new != nil }
             // Keeps the lock screen on the Open Row as sets and exercises change
             // here. On `content` rather than `body`, so they stop reading the
             // Session once `hasEnded` says it is gone.
@@ -227,10 +231,15 @@ struct SessionLoggingView: View {
     private var header: some View {
         VStack(spacing: 6) {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
-                Button { dismiss() } label: { Text(verbatim: "‹") }
-                    .font(.hudDisplay(22))
-                    .foregroundStyle(HUD.secondary)
-                    .frame(width: 24, height: HUD.tapTarget)
+                Button { dismiss() } label: {
+                    Image(systemName: "chevron.backward")
+                        .font(.hudDisplay(17, weight: .semibold))
+                        .frame(width: HUD.tapTarget, height: HUD.tapTarget)
+                        .contentShape(.rect)
+                }
+                .foregroundStyle(HUD.secondary)
+                .padding(.leading, -12)
+                .accessibilityLabel("Back")
 
                 Text(SessionCaption.title(for: session))
                     .font(.hudDisplay(22))
@@ -246,15 +255,16 @@ struct SessionLoggingView: View {
 
                 if !isEditingHistory {
                     Menu {
-                        Button("DISCARD SESSION", role: .destructive) { confirmingDiscard = true }
+                        Button("Discard Session", systemImage: "trash", role: .destructive) { confirmingDiscard = true }
                     } label: {
-                        Text(verbatim: "⋯")
+                        Image(systemName: "ellipsis")
                             .font(.hudDisplay(16))
                             .foregroundStyle(HUD.secondary)
-                            .frame(width: 30, height: HUD.tapTarget)
+                            .frame(width: HUD.tapTarget, height: HUD.tapTarget)
                             .contentShape(.rect)
                     }
                     .buttonStyle(.plain)
+                    .accessibilityLabel("Session options")
                 }
             }
         }
@@ -267,8 +277,8 @@ struct SessionLoggingView: View {
         HUDPanel {
             VStack(alignment: .leading, spacing: 8) {
                 Text("NOTHING IN THIS SESSION YET").hudSectionLabel(HUD.primary)
-                Text("ADD AN EXERCISE AND LOG THE SETS YOU DO. A SESSION WITH NO SETS IN IT IS NOT KEPT.")
-                    .font(.hudLabel(10))
+                Text("Add an exercise and log the sets you do. A session with no sets in it is not kept.")
+                    .font(.footnote)
                     .foregroundStyle(HUD.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -277,8 +287,8 @@ struct SessionLoggingView: View {
 
     private var footerNote: LocalizedStringKey {
         isEditingHistory
-            ? "EDITING A FINISHED SESSION. THE EXERCISES NOTHING IS LOGGED AGAINST ARE DROPPED WHEN YOU LEAVE."
-            : "A PLAN IS NEVER A CAP. NOTHING HERE GRADES YOU."
+            ? "Editing a finished session. The exercises nothing is logged against are dropped when you leave."
+            : "A plan is never a cap. Nothing here grades you."
     }
 
     // MARK: - One exercise
@@ -292,7 +302,7 @@ struct SessionLoggingView: View {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(verbatim: "\(index + 1)")
                     .font(.hudLabel(10))
-                    .foregroundStyle(HUD.dim)
+                    .foregroundStyle(HUD.tertiary)
                 Text(node.exerciseName.uppercased())
                     .font(.hudDisplay(15))
                     .foregroundStyle(HUD.accent)
@@ -301,24 +311,26 @@ struct SessionLoggingView: View {
                 setCount(for: node)
 
                 Menu {
-                    Button("MOVE UP") { move(node, by: -1) }
+                    Button("Move Up", systemImage: "arrow.up") { move(node, by: -1) }
                         .disabled(index == 0)
-                    Button("MOVE DOWN") { move(node, by: 1) }
+                    Button("Move Down", systemImage: "arrow.down") { move(node, by: 1) }
                         .disabled(index == session.exercises.count - 1)
                     // Only before the first set: logged sets belong to the
                     // exercise they were lifted on.
-                    Button("SWITCH EXERCISE") { switching = node }
+                    Button("Switch Exercise", systemImage: "arrow.triangle.2.circlepath") { switching = node }
                         .disabled(!node.sets.isEmpty)
                     Divider()
-                    Button("DELETE EXERCISE", role: .destructive) { pendingExerciseRemoval = node }
+                    Button("Delete Exercise", systemImage: "trash", role: .destructive) { pendingExerciseRemoval = node }
                 } label: {
-                    Text(verbatim: "⋯")
+                    Image(systemName: "ellipsis")
                         .font(.hudDisplay(16))
                         .foregroundStyle(HUD.secondary)
-                        .frame(width: 30, height: 30)
+                        .frame(width: HUD.tapTarget, height: HUD.tapTarget)
                         .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
+                .padding(.vertical, -7)
+                .accessibilityLabel("Exercise options")
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -326,9 +338,9 @@ struct SessionLoggingView: View {
             // opens with a single row and says why — otherwise the panel just
             // looks empty for no reason.
             if node.prescribedSets == nil {
-                Text("NO PLAN — NOTHING PRESCRIBED THIS. ADD SETS AS YOU DO THEM.")
-                    .font(.hudLabel(8))
-                    .foregroundStyle(HUD.dim)
+                Text("No plan — nothing prescribed this. Add sets as you do them.")
+                    .font(.footnote)
+                    .foregroundStyle(HUD.tertiary)
             }
 
             lastTimeBlock(for: node)
@@ -382,7 +394,7 @@ struct SessionLoggingView: View {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 6) {
                     Text("LAST TIME").font(.hudLabel(8)).foregroundStyle(HUD.secondary)
-                    Text(lastTime.date.hudDayLabel()).font(.hudLabel(8)).foregroundStyle(HUD.dim)
+                    Text(lastTime.date.hudDayLabel()).font(.hudLabel(8)).foregroundStyle(HUD.tertiary)
                     HUDRule()
                 }
                 ForEach(Array(lastTime.nodes.enumerated()), id: \.offset) { _, sets in
@@ -418,14 +430,14 @@ struct SessionLoggingView: View {
                 // the same tone at 0:40 as at 9:00.
                 if written == nil, !isEditingHistory, let since = RestClock.shared.since {
                     HStack(spacing: 4) {
-                        Text("REST").foregroundStyle(HUD.dim)
+                        Text("REST").foregroundStyle(HUD.tertiary)
                         Text(since, style: .timer).foregroundStyle(HUD.secondary).monospacedDigit()
                     }
                     .font(.hudLabel(8))
                 }
             }
 
-            HStack(spacing: 8) {
+            controlStack {
                 // Weight left, reps right, as on the Live Activity. No `BW`
                 // control beside it: an empty field already says no external load.
                 HUDNumberField(
@@ -442,17 +454,13 @@ struct SessionLoggingView: View {
                 )
             }
 
-            HStack(spacing: 8) {
+            controlStack {
                 // Beside the tick, because the set you are standing on is where
                 // you decide not to do it — on the left, away from the thumb.
-                // Sized to its word, so the tick stays the big target.
-                if written == nil, canDropRow(of: node) {
-                    Button { dropRow(of: node) } label: {
-                        Text("SKIP").padding(.horizontal, 14)
-                    }
-                    .buttonStyle(HUDOutlineButtonStyle(height: 50, fontSize: 10))
-                    .fixedSize(horizontal: true, vertical: false)
-                    .accessibilityLabel("Skip set \(row), one fewer today")
+                // Sized to its word, so the tick stays the big target. Stacked,
+                // it goes under the tick for the same reason.
+                if !typeSize.isAccessibilitySize, written == nil, canDropRow(of: node) {
+                    skipButton(node: node, row: row)
                 }
 
                 HUDCommitRow(
@@ -461,6 +469,10 @@ struct SessionLoggingView: View {
                     isCorrection: written != nil
                 ) {
                     tick(node: node, row: row, key: key, written: written)
+                }
+
+                if typeSize.isAccessibilitySize, written == nil, canDropRow(of: node) {
+                    skipButton(node: node, row: row)
                 }
             }
 
@@ -477,8 +489,25 @@ struct SessionLoggingView: View {
         }
         .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .hudSurface(fill: HUD.chrome, stroke: HUD.border, brackets: false, radius: HUD.controlRadius)
+        .hudSurface(fill: HUD.chrome, stroke: HUD.border, brackets: true, radius: HUD.controlRadius)
         .id(RowKey(node: node.persistentModelID, row: row))
+    }
+
+    /// Side by side, until the text is too big for two across: then one above
+    /// the other, as Apple suggests for accessibility sizes.
+    private var controlStack: AnyLayout {
+        typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: 8))
+            : AnyLayout(HStackLayout(spacing: 8))
+    }
+
+    private func skipButton(node: SessionExercise, row: Int) -> some View {
+        Button { dropRow(of: node) } label: {
+            Text("SKIP").padding(.horizontal, 14)
+        }
+        .buttonStyle(HUDOutlineButtonStyle(height: 50, fontSize: 10))
+        .fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: false)
+        .accessibilityLabel("Skip set \(row), one fewer today")
     }
 
     // MARK: - Every other row
@@ -488,10 +517,10 @@ struct SessionLoggingView: View {
         let key = RowKey(node: node.persistentModelID, row: row)
         let written = writtenSet(node: node, row: row)
 
-        HStack(spacing: 8) {
+        HStack(spacing: 4) {
             Text(verbatim: "\(row)")
                 .font(.hudLabel(10))
-                .foregroundStyle(written != nil ? HUD.secondary : HUD.dim)
+                .foregroundStyle(written != nil ? HUD.secondary : HUD.tertiary)
                 .frame(width: 14, alignment: .leading)
 
             if let written {
@@ -499,7 +528,7 @@ struct SessionLoggingView: View {
             } else {
                 // A draft row carries no tick: there is nothing to un-tick, and
                 // a draft is discarded by not ticking it. Tapping it opens it.
-                Spacer().frame(width: 30)
+                Spacer().frame(width: HUD.tapTarget)
             }
 
             Button {
@@ -510,43 +539,30 @@ struct SessionLoggingView: View {
                     // none: it is a set you owe, not a set already half-filled.
                     Text(written?.summary ?? "—")
                         .font(.hudDisplay(15))
-                        .foregroundStyle(written != nil ? HUD.primary : HUD.dim)
+                        .foregroundStyle(written != nil ? HUD.primary : HUD.tertiary)
                     Spacer(minLength: 0)
                 }
-                .frame(minHeight: 34)
+                .frame(minHeight: HUD.tapTarget)
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)
 
-            // A written row's `−` deletes the set. A planned row's drops one
-            // planned set, dimmer, and only on the last row: planned rows are
-            // interchangeable, so dropping one is dropping the last.
+            // A planned row's `−` drops one planned set, and only on the last
+            // row: planned rows are interchangeable, so dropping one is dropping
+            // the last. A written row has none — its tick already un-writes it,
+            // and two targets for one act is one more to miss.
             if written == nil, row == displayRows(for: node), canDropRow(of: node) {
                 Button {
                     dropRow(of: node)
                 } label: {
                     Text(verbatim: "−")
                         .font(.hudDisplay(16))
-                        .foregroundStyle(HUD.dim)
-                        .frame(width: 30, height: 34)
+                        .foregroundStyle(HUD.tertiary)
+                        .frame(width: HUD.tapTarget, height: HUD.tapTarget)
                         .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Skip set \(row), one fewer today")
-            }
-
-            if let written {
-                Button {
-                    untick(node: node, entry: written)
-                } label: {
-                    Text(verbatim: "−")
-                        .font(.hudDisplay(16))
-                        .foregroundStyle(HUD.secondary)
-                        .frame(width: 30, height: 34)
-                        .contentShape(.rect)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Delete set \(row)")
             }
         }
         .id(key)

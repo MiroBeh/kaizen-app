@@ -27,8 +27,8 @@ struct TrainHistoryView: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 16) {
                 if sessions.isEmpty {
-                    Text("NO FINISHED SESSIONS YET. WHAT YOU LOG SHOWS UP HERE, NEWEST FIRST.")
-                        .font(.hudLabel(10))
+                    Text("No finished sessions yet. What you log shows up here, newest first.")
+                        .font(.footnote)
                         .foregroundStyle(HUD.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 20)
@@ -102,7 +102,7 @@ struct TrainHistoryView: View {
                 }
 
                 if let note = SessionCaption.note(for: session) {
-                    Text(note).font(.hudLabel(8)).foregroundStyle(HUD.dim)
+                    Text(note).font(.hudLabel(8)).foregroundStyle(HUD.tertiary)
                 }
 
                 // The exercises in the order performed, and the set count.
@@ -114,7 +114,7 @@ struct TrainHistoryView: View {
 
                 Text(SessionCaption.setCount(for: session))
                     .font(.hudLabel(9))
-                    .foregroundStyle(HUD.dim)
+                    .foregroundStyle(HUD.tertiary)
             }
         }
     }
@@ -252,7 +252,7 @@ struct SessionDetailView: View {
                 .font(.hudDisplay(22))
                 .foregroundStyle(HUD.accent)
             if let note = SessionCaption.note(for: session) {
-                Text(note).font(.hudLabel(9)).foregroundStyle(HUD.dim)
+                Text(note).font(.hudLabel(9)).foregroundStyle(HUD.tertiary)
             }
 
             Button {
@@ -263,7 +263,7 @@ struct SessionDetailView: View {
                     Text(verbatim: "\(session.date.hudDate()) · \(session.date.hudTime)")
                         .font(.hudLabel(11))
                         .foregroundStyle(HUD.secondary)
-                    Text("EDIT").font(.hudLabel(8)).foregroundStyle(HUD.dim)
+                    Text("EDIT").font(.hudLabel(8)).foregroundStyle(HUD.tertiary)
                 }
                 .frame(minHeight: 34)
                 .contentShape(.rect)
@@ -314,7 +314,7 @@ struct SessionDetailView: View {
                     HStack(spacing: 10) {
                         Text(verbatim: "\(index + 1)")
                             .font(.hudLabel(10))
-                            .foregroundStyle(HUD.dim)
+                            .foregroundStyle(HUD.tertiary)
                             .frame(width: 14, alignment: .leading)
                         Text(entry.summary)
                             .font(.hudDisplay(15))

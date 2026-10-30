@@ -44,26 +44,31 @@ struct HUDDeltaCell: View {
 }
 
 /// Number that counts up to its target when it appears, then tracks changes.
+/// With `countsUp` off, or Reduce Motion on, it simply shows the value.
 struct HUDTickingNumber: View {
     let value: Double
     var format: (Double) -> String
     var size: CGFloat = 34
     var color: Color = HUD.accent
     var duration: Double = 0.7
+    var countsUp = true
 
-    @State private var displayed: Double = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var displayed: Double?
 
     var body: some View {
-        Text(format(displayed))
+        Text(format(displayed ?? (countsUp ? 0 : value)))
             .hudReadout(size, color: color)
             .monospacedDigit()
             .lineLimit(1)
             .minimumScaleFactor(0.7)
             .onAppear {
+                guard countsUp, !reduceMotion else { displayed = value; return }
+                displayed = 0
                 withAnimation(.easeOut(duration: duration)) { displayed = value }
             }
             .onChange(of: value) { _, newValue in
-                withAnimation(.easeOut(duration: 0.3)) { displayed = newValue }
+                withAnimation(reduceMotion ? nil : .easeOut(duration: 0.3)) { displayed = newValue }
             }
     }
 }

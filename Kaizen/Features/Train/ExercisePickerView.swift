@@ -169,16 +169,16 @@ struct ExercisePickerView: View {
                 HUDRule()
                 Text(recentRows.isEmpty ? "NOTHING YET" : "LAST TRAINED")
                     .font(.hudLabel(9))
-                    .foregroundStyle(HUD.dim)
+                    .foregroundStyle(HUD.tertiary)
             }
 
             if recentRows.isEmpty {
                 // Day one. It says what the block is for rather than apologising
                 // for being empty, and the sections below are the whole picker
                 // until the first Session is finished.
-                Text("WHAT YOU TRAIN SHOWS UP HERE, MOST RECENT FIRST.")
-                    .font(.hudLabel(9))
-                    .foregroundStyle(HUD.dim)
+                Text("What you train shows up here, most recent first.")
+                    .font(.footnote)
+                    .foregroundStyle(HUD.tertiary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 16)
@@ -206,7 +206,7 @@ struct ExercisePickerView: View {
                 HUDRule()
                 Text(verbatim: "\(visible.count)")
                     .font(.hudLabel(9))
-                    .foregroundStyle(HUD.dim)
+                    .foregroundStyle(HUD.tertiary)
             }
 
             ForEach(MuscleGroup.allCases) { group in
@@ -217,8 +217,8 @@ struct ExercisePickerView: View {
             }
 
             if visible.isEmpty {
-                Text("NO EXERCISES. THE CATALOG SEEDS ITSELF AT LAUNCH — ADD ONE OF YOUR OWN BELOW.")
-                    .font(.hudLabel(10))
+                Text("No exercises. The catalog seeds itself at launch — add one of your own below.")
+                    .font(.footnote)
                     .foregroundStyle(HUD.secondary)
                     .padding(.vertical, 20)
             }
@@ -233,14 +233,14 @@ struct ExercisePickerView: View {
                 HUDRule()
                 Text("OF \(visible.count)")
                     .font(.hudLabel(9))
-                    .foregroundStyle(HUD.dim)
+                    .foregroundStyle(HUD.tertiary)
             }
 
             if matches.isEmpty {
                 // Not an error state: it is where a new exercise comes from.
-                Text("NOTHING STARTS WITH THAT. +  NEW EXERCISE KEEPS WHAT YOU TYPED.")
-                    .font(.hudLabel(9))
-                    .foregroundStyle(HUD.dim)
+                Text("Nothing starts with that. +  NEW EXERCISE keeps what you typed.")
+                    .font(.footnote)
+                    .foregroundStyle(HUD.tertiary)
                     .padding(.vertical, 16)
             } else {
                 ForEach(matches) { exercise in
@@ -287,7 +287,7 @@ struct ExercisePickerView: View {
                     .multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
                 if let caption {
-                    Text(caption).font(.hudLabel(9)).foregroundStyle(HUD.dim)
+                    Text(caption).font(.hudLabel(9)).foregroundStyle(HUD.tertiary)
                 }
                 if isStaging {
                     stageMark(isStaged(exercise))
@@ -408,14 +408,14 @@ struct ExercisePickerView: View {
                             HStack(spacing: 6) {
                                 Text(verbatim: "\(index + 1)")
                                     .font(.hudLabel(8))
-                                    .foregroundStyle(HUD.dim)
+                                    .foregroundStyle(HUD.tertiary)
                                 Text(exercise.name.uppercased())
                                     .font(.hudLabel(9))
                                     .foregroundStyle(HUD.secondary)
                                     .lineLimit(1)
                                 Text(verbatim: "✕")
                                     .font(.hudLabel(8))
-                                    .foregroundStyle(HUD.dim)
+                                    .foregroundStyle(HUD.tertiary)
                             }
                             .padding(.horizontal, 10)
                             .frame(height: 32)
@@ -462,7 +462,7 @@ struct ExerciseEditorSheet: View {
                 VStack(alignment: .leading, spacing: 18) {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("NAME").hudSectionLabel()
-                        TextField("", text: $name, prompt: Text("BARBELL BENCH PRESS").foregroundStyle(HUD.dim))
+                        TextField("", text: $name, prompt: Text("BARBELL BENCH PRESS").foregroundStyle(HUD.tertiary))
                             .textFieldStyle(.plain)
                             .font(.hudDisplay(18))
                             .foregroundStyle(HUD.accent)

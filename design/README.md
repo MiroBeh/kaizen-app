@@ -9,6 +9,8 @@ design/
 ├── ready-made-routines.html  ready-made Routines to add in one tap — tappable
 ├── rest-timer.html  four places for a rest clock — tappable; D is built
 ├── remove-set.html  four ways to drop a planned set mid-Session — tappable; D is built
+├── hig-review.html  an HIG review: ten fixes to accept or skip, the logging screen before and after
+├── set-input.html  the open row: steppers vs confirm-or-change vs own keypad — tappable, with tap counts
 └── README.md
 ```
 
@@ -127,9 +129,19 @@ what D was weighed against.
   colour carries meaning anywhere — a weight going down is a `▼`, not a green
   number — so nothing depends on being able to tell two hues apart.
 - **Monospaced, uppercase labels**, with tracking from `Kaizen/Design/HUDTheme.swift`.
-  Digits are monospaced so a ticking number does not jitter.
-- **Corner brackets and a scanline texture**, at an opacity meant to read as
-  screen grain rather than stripes.
+  Digits are monospaced so a ticking number does not jitter. A label is three
+  words or fewer with no full stop; anything that reads as a sentence is
+  sentence case in the system font, and system menus are title case.
+- **Text follows Dynamic Type, never below 11pt.** Each design size picks its
+  nearest text style; readouts past 34pt use `@ScaledMetric`. The tab bar and
+  the Live Activity stay at the default size.
+- **Text is 4.5:1 or better.** `primary`, `secondary` and `tertiary` are the
+  text greys; `placeholder` is never words. Increase Contrast lifts `tertiary`
+  and `border`.
+- **Corner brackets mean "you are here"** — the open row and the Session in
+  progress — and nothing else. No scanlines.
+  ([`hig-review.html`](hig-review.html) has the argument.)
+- **44pt to hit**, whatever the size drawn.
 - **Every colour and tracking value comes from `HUD`.** No screen hard-codes
   either, which is why a palette change is one file.
 

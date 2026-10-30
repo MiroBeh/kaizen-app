@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kaizen Set Input</title>
+<style>
+  :root{
+    --bg:#0C0C0D; --chrome:#111113; --panel:#161618; --raised:#1D1E21; --track:#26272A;
+    --border:#2C2D30; --placeholder:#4A4C51; --tertiary:#84868B; --secondary:#AEB0B5; --primary:#E6E6E8; --accent:#FFFFFF;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+    --sans:-apple-system,system-ui,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
+    --page:#070708; --mute:#A9ABB0; --line:#2C2D30;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--page);color:var(--primary);font-family:var(--sans);line-height:1.5;padding:40px 16px 150px}
+  code{font-family:var(--mono);font-size:.88em;color:#fff;background:#18181B;border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+  pre{font-family:var(--mono);font-size:12px;line-height:1.55;color:#D6D7DA;background:#111113;border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow-x:auto;white-space:pre;margin:10px 0}
+  .wrap{max-width:1220px;margin:0 auto}
+  .kicker{font-family:var(--mono);font-size:11px;letter-spacing:.24em;color:var(--mute);text-transform:uppercase}
+  h1{font-family:var(--mono);font-size:32px;font-weight:700;letter-spacing:.06em;margin:8px 0 14px;color:#fff}
+  h2{font-family:var(--mono);font-size:13px;letter-spacing:.2em;color:var(--mute);font-weight:600;margin:52px 0 16px;display:flex;gap:12px;align-items:center}
+  h2::after{content:"";flex:1;height:1px;background:var(--line)}
+  .lede{max-width:780px;font-size:16px;color:#C9CACE}
+  .lede p+p{margin-top:12px}
+  .lede b{color:#fff}
+
+  /* findings */
+  .finds{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px}
+  .find{border:1px solid var(--line);border-radius:14px;padding:16px;background:#0E0E10}
+  .find h3{font-family:var(--mono);font-size:14px;color:#fff;letter-spacing:.03em;margin-bottom:8px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+  .find p{font-size:14px;color:#C9CACE}
+  .find .why{font-size:12.5px;color:var(--mute);border-left:2px solid var(--line);padding-left:10px;margin-top:10px}
+  .find .why code{font-size:11px}
+  .sev{font-family:var(--mono);font-size:10px;letter-spacing:.14em;padding:2px 7px;border-radius:5px;border:1px solid;white-space:nowrap}
+  .sev.high{color:#fff;border-color:#fff} .sev.med{color:var(--mute);border-color:#55575C} .sev.low{color:#7E8086;border-color:#3A3B40;border-style:dashed} .sev.keep{color:#9BE29B;border-color:#3d6b3d}
+
+  /* task bar */
+  .tasks{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 18px}
+  .tasks .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--mute);margin-right:4px}
+  .tasks button{font-family:var(--mono);font-size:12px;letter-spacing:.06em;min-height:40px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--primary);cursor:pointer}
+  .tasks button[aria-pressed="true"]{background:#fff;color:#0C0C0D;border-color:#fff;font-weight:600}
+  .goal{font-family:var(--mono);font-size:13px;color:#fff;margin:-6px 0 16px}
+  .goal span{color:var(--mute)}
+
+  /* phones */
+  .rail{display:flex;gap:22px;overflow-x:auto;padding:4px 2px 18px}
+  figure{flex:0 0 auto;width:360px}
+  figcaption{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--mute);text-transform:uppercase;margin-bottom:8px;min-height:84px}
+  figcaption strong{color:#fff;font-weight:600}
+  figcaption b{display:block;font-family:var(--sans);letter-spacing:0;text-transform:none;font-weight:400;font-size:13px;color:var(--primary);margin-top:4px}
+  .phone{width:360px;height:640px;background:var(--bg);border:1px solid var(--border);border-radius:28px;overflow:hidden;position:relative;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none}
+  .phone .hdr{display:flex;align-items:center;gap:6px;padding:46px 14px 10px 10px;border-bottom:1px solid var(--border)}
+  .phone .hdr .bk{width:30px;color:var(--secondary);font:600 20px var(--mono);text-align:center}
+  .phone .hdr .t{font:700 20px var(--mono);color:#fff;flex:1}
+  .phone .hdr .f{font:600 11px var(--mono);letter-spacing:.1em;color:#fff}
+  .phone .body{flex:1;padding:16px;overflow:hidden}
+  .ex{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+  .exh{display:flex;align-items:center;gap:8px}
+  .exh .i{font:11px var(--mono);color:var(--tertiary)}
+  .exh .n{font:700 16px var(--mono);color:#fff;flex:1}
+  .exh .c{font:12px var(--mono);color:var(--secondary)}
+  .lt .h{display:flex;gap:6px;align-items:center;font:500 11px var(--mono);letter-spacing:.12em}
+  .lt .h span:first-child{color:var(--secondary)} .lt .h span:nth-child(2){color:var(--tertiary)}
+  .lt .h i{flex:1;height:1px;background:var(--border)}
+  .lt .v{font:700 13px var(--mono);color:var(--secondary);margin-top:3px}
+  .row{display:flex;align-items:center;gap:4px;min-height:44px}
+  .row .ix{font:12px var(--mono);color:var(--secondary);min-width:16px}
+  .tk{width:44px;height:44px;display:flex;align-items:center;justify-content:center}
+  .tk i{width:28px;height:28px;border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center}
+  .row .s{font:700 16px var(--mono);color:var(--primary);padding-left:4px}
+  .row.plan .ix,.row.plan .s{color:var(--tertiary)}
+  .open{position:relative;background:var(--chrome);border:1px solid var(--border);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px}
+  .open::before,.open::after{content:"";position:absolute;width:22px;height:22px;border:2px solid #fff;pointer-events:none}
+  .open::before{top:-1px;left:-1px;border-right:0;border-bottom:0;border-top-left-radius:10px}
+  .open::after{bottom:-1px;right:-1px;border-left:0;border-top:0;border-bottom-right-radius:10px}
+  .oh{display:flex;align-items:center;gap:8px}
+  .oh b{font:600 13px var(--mono);letter-spacing:.1em;color:#fff;flex:1}
+  .oh .r{font:500 11px var(--mono);letter-spacing:.1em;color:var(--tertiary)} .oh .r em{font-style:normal;color:var(--secondary)}
+  .pair{display:flex;gap:8px}
+  /* text field */
+  .fld{flex:1;min-width:0;background:var(--raised);border:1px solid var(--border);border-radius:10px;padding:6px 10px;cursor:pointer;text-align:left;color:inherit;font:inherit}
+  .fld.on{border-color:#fff}
+  .fld .l{font:500 11px var(--mono);letter-spacing:.14em;color:var(--secondary)}
+  .fld.on .l{color:#fff}
+  .fld .v{font:700 28px var(--mono);color:#fff;line-height:1.25;min-height:35px;display:flex;align-items:center}
+  .fld .v.sug{color:var(--secondary)}
+  .fld .v .sel{background:rgba(10,132,255,.45);border-radius:3px}
+  .fld .v .caret{display:inline-block;width:2px;height:26px;background:#fff;margin-left:1px;animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  @media (prefers-reduced-motion:reduce){.fld .v .caret{animation:none}}
+  /* stepper */
+  .stp{flex:1;min-width:0;background:var(--raised);border:1px solid var(--border);border-radius:10px;display:flex;align-items:stretch}
+  .stp.on{border-color:#fff}
+  .stp button{width:44px;flex:0 0 44px;background:transparent;border:0;color:var(--secondary);font:600 22px var(--mono);cursor:pointer;border-radius:10px}
+  .stp button:active{background:var(--track)}
+  .stp .mid{flex:1;min-width:0;background:transparent;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 0;color:inherit}
+  .stp .mid .v{font:700 26px var(--mono);color:#fff;line-height:1.2;min-height:31px;display:flex;align-items:center}
+  .stp .mid .v.sug{color:var(--secondary)}
+  .stp .mid .v .sel{background:rgba(10,132,255,.45);border-radius:3px}
+  .stp .mid .v .caret{display:inline-block;width:2px;height:24px;background:#fff;margin-left:1px;animation:blink 1s steps(1) infinite}
+  .stp .mid .l{font:500 11px var(--mono);letter-spacing:.14em;color:var(--secondary)}
+  .act{display:flex;gap:8px}
+  .skip{min-height:50px;padding:0 14px;border:1px solid var(--border);border-radius:10px;background:transparent;color:var(--primary);font:500 12px var(--mono);letter-spacing:.12em;cursor:pointer}
+  .commit{flex:1;min-height:50px;border-radius:10px;background:#fff;color:var(--bg);border:0;display:flex;align-items:center;gap:10px;padding:0 14px;cursor:pointer}
+  .commit .w{font:600 12px var(--mono);letter-spacing:.1em;flex:1;text-align:left}
+  .commit .p{font:700 16px var(--mono)}
+  .commit.big{min-height:64px}
+  .commit.big .p{font-size:22px}
+  .change{min-height:44px;border:1px solid var(--border);border-radius:10px;background:transparent;color:var(--secondary);font:500 12px var(--mono);letter-spacing:.12em;cursor:pointer}
+  /* C: in-row pad */
+  .seg2{display:flex;gap:8px}
+  .pad{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .pad button{min-height:44px;border-radius:9px;border:1px solid var(--border);background:var(--raised);color:#fff;font:600 18px var(--mono);cursor:pointer}
+  .pad button.op{color:var(--secondary);font-size:14px}
+  .pad button:active{background:var(--track)}
+  /* system keyboard */
+  .kb{position:absolute;left:0;right:0;bottom:0;background:#2B2B2E;padding:8px 6px 26px;display:grid;grid-template-columns:repeat(3,1fr);gap:7px;box-shadow:0 -1px 0 #3A3A3D}
+  .kb button{min-height:46px;border-radius:7px;border:0;background:#5B5B5F;color:#fff;font:400 24px var(--sans);cursor:pointer}
+  .kb button.fn{background:transparent;font-size:20px}
+  .kb button:active{background:#78787D}
+  .kb .note{grid-column:1/-1;font:11px var(--mono);letter-spacing:.08em;color:#9A9AA0;text-align:center;padding-bottom:2px}
+  .phone .done{position:absolute;inset:0;background:rgba(7,7,8,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px}
+  .phone .done .big{font:700 46px var(--mono);color:#fff}
+  .phone .done p{font-size:14px;color:#C9CACE}
+  .phone .done .bad{color:#FF8A8A}
+  .phone .done button{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid #fff;background:transparent;color:#fff;font:600 12px var(--mono);letter-spacing:.12em;cursor:pointer}
+  .meter{font-family:var(--mono);font-size:12px;letter-spacing:.1em;color:var(--mute);margin-top:10px;display:flex;justify-content:space-between}
+  .meter b{color:#fff;font-size:16px}
+  .meter button{background:transparent;border:0;color:var(--mute);font:11px var(--mono);letter-spacing:.12em;cursor:pointer;text-decoration:underline;min-height:32px}
+
+  table{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px}
+  td,th{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left}
+  th{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--mute);font-weight:500}
+  td.n{font-family:var(--mono);font-size:15px;color:#fff;text-align:center}
+  td.n.best{background:#fff;color:#0C0C0D;font-weight:700;border-radius:6px}
+  th.c{text-align:center}
+  .tbl{overflow-x:auto}
+
+  .spec{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+  .spec .box{border:1px solid var(--line);border-radius:14px;padding:18px;background:#0E0E10}
+  .spec h3{font-family:var(--mono);font-size:13px;letter-spacing:.14em;color:#fff;margin-bottom:10px}
+  .spec ol,.spec ul{padding-left:20px;font-size:14px;color:#C9CACE}
+  .spec li+li{margin-top:8px}
+  .spec .why{font-size:12.5px;color:var(--mute)}
+
+  /* decisions */
+  .decide{border:1px solid var(--line);border-radius:16px;padding:20px;background:#0E0E10}
+  .choice{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+  .choice button{font-family:var(--mono);font-size:12px;letter-spacing:.1em;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--primary);cursor:pointer}
+  .choice button[aria-pressed="true"]{background:#fff;color:#0C0C0D;border-color:#fff;font-weight:600}
+  .parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:8px 18px}
+  .parts label{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:#C9CACE;cursor:pointer;min-height:44px;padding-top:8px}
+  .parts input{width:20px;height:20px;accent-color:#fff;flex-shrink:0;margin-top:2px}
+  .parts label b{color:#fff;font-family:var(--mono);font-size:12px;letter-spacing:.06em}
+  textarea{width:100%;min-height:70px;margin-top:14px;background:#111113;border:1px solid var(--line);border-radius:10px;color:var(--primary);font:14px var(--sans);padding:10px 12px}
+  textarea::placeholder{color:#84868B}
+  .tally{position:fixed;left:0;right:0;bottom:0;background:rgba(12,12,13,.96);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+  .tally .in{max-width:1220px;margin:0 auto;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+  .tally .count{font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:var(--mute);flex:1;min-width:200px}
+  .tally .count b{color:#fff}
+  .tally button{font-family:var(--mono);font-size:11px;letter-spacing:.14em;min-height:44px;padding:0 18px;border-radius:10px;cursor:pointer;border:1px solid #fff;background:#fff;color:#0C0C0D;font-weight:600}
+  .tally .msg{font-family:var(--mono);font-size:11px;color:#9BE29B}
+  button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid #0A84FF;outline-offset:2px}
+
+  @media (max-width:860px){ .spec{grid-template-columns:1fr} }
+  @media (max-width:420px){ body{padding:24px 16px 170px} h1{font-size:24px} figure,.phone{width:330px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">Kaizen · the open row · review and three directions · 30 Oct 2026</div>
+  <h1>A SET IS ADJUSTED, NOT TYPED</h1>
+  <div class="lede">
+    <p>Since ADR&nbsp;0006 the open row arrives already filled from Last Time. So the usual act is no longer
+      "type a set". It's <b>confirm it, or move it by a plate or a rep</b>. The lock screen already works
+      that way: <code>−</code>/<code>+</code> in 2.5&nbsp;kg and 1-rep steps, with untouched numbers drawn dim. The app still
+      makes you tap into a field, delete the old digits and type new ones on a keyboard that covers half the
+      screen. On the lock screen, adding 2.5&nbsp;kg is two taps. In the app it's eight.</p>
+    <p>Below: what to keep and what to fix, then <b>the same four tasks on four phones</b> with a tap counter
+      on each. Try them. The recommendation is <b>A&nbsp;—&nbsp;the lock screen's steppers, inside the app</b>,
+      so that one way of logging a set holds everywhere. Pick a direction at the bottom, then <b>Copy decisions</b> and paste the result back into the chat.</p>
+  </div>
+</header>
+
+<h2>REVIEW OF THE OPEN ROW AS BUILT</h2>
+<div class="finds">
+  <div class="find">
+    <h3>Adjusting means retyping <span class="sev high">HIGH</span></h3>
+    <p>To change a filled value you tap the field, the caret lands after the digits, and you press <code>⌫</code> once per
+      digit before typing. Making it 82.5&nbsp;kg takes 8 taps; one rep fewer takes 4. The lock screen does either in 2.</p>
+    <div class="why"><code>steppers.md › Best practices</code>: "Steppers work well by themselves for making small changes … Consider pairing a stepper with a text field when large value changes are likely."
+      <code>entering-data.md › Best practices</code>: "When possible, offer choices instead of requiring text entry."</div>
+  </div>
+  <div class="find">
+    <h3>Suggested and chosen look the same <span class="sev high">HIGH</span></h3>
+    <p>On the lock screen an untouched number is grey and turns white once you change it (ADR&nbsp;0005). In the app, a value
+      carried over from Last Time is white from the start, the same as one you typed. That's the risk ADR&nbsp;0006 accepted, that a wrong
+      weight goes in unnoticed, and the two places that log a set disagree about how to show it.</p>
+    <div class="why"><code>design-principles.md</code>, Familiarity: "Do patterns match the platform and stay consistent?" Here the inconsistency is between the app's two logging surfaces.</div>
+  </div>
+  <div class="find">
+    <h3>Typing appends to a full field <span class="sev med">MEDIUM</span></h3>
+    <p>When you do need to type (a drop set, say 80 → 60), a filled field should select its contents when you tap it, so the first digit you type
+      replaces the old value. That one change saves 1–2 taps per field in every direction below, including keeping the current design.</p>
+    <div class="why"><code>text-fields.md › Mobile</code>: "Display a Clear button … without having to keep tapping the Delete key." Select-on-focus does the same job without adding a control. That's my judgment.</div>
+  </div>
+  <div class="find">
+    <h3>VoiceOver gets two bare text fields <span class="sev med">MEDIUM</span></h3>
+    <p>VoiceOver users hear "KG, text field" and have to edit text. A stepper exposed as an adjustable element changes the
+      value with a swipe up or down and reads it back, "82.5 kilograms, from last time", and costs nothing visually.</p>
+    <div class="why"><code>voiceover.md › Descriptions</code>: "The accessibility APIs offer ways to represent custom interactive elements so that assistive technologies can help people use them."</div>
+  </div>
+  <div class="find">
+    <h3>The commit repeats the fields <span class="sev low">LOW</span></h3>
+    <p><code>✓ SET DONE  24 × 10</code> sits right under the two numbers it repeats. Name the row instead: <code>✓ LOG SET 2</code>.
+      The logged tick already says "Logged", so the action keeps one name from button to result.</p>
+    <div class="why"><code>writing.md › Best practices</code>: "Build language patterns. Consistency builds familiarity."</div>
+  </div>
+  <div class="find">
+    <h3>Keep these <span class="sev keep">KEEP</span></h3>
+    <p>The commit sits in the same block as the inputs, so the keyboard can't hide it. SKIP is sized to its word, on the left. The
+      undo bar instead of an alert. Last Time shown verbatim above. A tick you tap again to un-write, like Reminders. One open row, with brackets.</p>
+  </div>
+</div>
+
+<h2>TRY IT · SAME TASKS, FOUR ROWS</h2>
+<div class="tasks" role="group" aria-label="Task">
+  <span class="lbl">TASK</span>
+  <button data-task="0" aria-pressed="true">As last time</button>
+  <button data-task="1" aria-pressed="false">One rep fewer</button>
+  <button data-task="2" aria-pressed="false">+2.5 kg</button>
+  <button data-task="3" aria-pressed="false">Drop set 60 × 12</button>
+</div>
+<p class="goal" id="goal"></p>
+
+<div class="rail" id="rail">
+  <figure><figcaption><strong>Now</strong> · as built<b>Fields filled from Last Time. Tap a field: caret at the end, system decimal pad.</b></figcaption>
+    <div class="phone" data-kind="now"></div><div class="meter" data-for="now"></div></figure>
+  <figure><figcaption><strong>A</strong> · steppers · recommended<b>The lock screen's <code>−</code>/<code>+</code> around each number. Untouched is grey. Tap the number to type; it selects itself.</b></figcaption>
+    <div class="phone" data-kind="a"></div><div class="meter" data-for="a"></div></figure>
+  <figure><figcaption><strong>B</strong> · confirm or change<b>One big "same as suggested" button. CHANGE opens the fields.</b></figcaption>
+    <div class="phone" data-kind="b"></div><div class="meter" data-for="b"></div></figure>
+  <figure><figcaption><strong>C</strong> · own keypad<b>A number pad inside the row with ±step keys. No system keyboard at all.</b></figcaption>
+    <div class="phone" data-kind="c"></div><div class="meter" data-for="c"></div></figure>
+</div>
+
+<div class="tbl">
+<table>
+  <thead><tr><th>FEWEST TAPS TO LOG</th><th class="c">NOW</th><th class="c">A</th><th class="c">B</th><th class="c">C</th><th>LOCK SCREEN</th></tr></thead>
+  <tbody>
+    <tr><td>As last time · 80 × 8</td><td class="n">1</td><td class="n best">1</td><td class="n best">1</td><td class="n best">1</td><td>1</td></tr>
+    <tr><td>One rep fewer · 80 × 7</td><td class="n">4</td><td class="n best">2</td><td class="n">4</td><td class="n">3</td><td>2</td></tr>
+    <tr><td>+2.5 kg · 82.5 × 8</td><td class="n">8</td><td class="n best">2</td><td class="n">7</td><td class="n best">2</td><td>2</td></tr>
+    <tr><td>Drop set · 60 × 12</td><td class="n">10</td><td class="n">7</td><td class="n">8</td><td class="n best">6</td><td>13</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="lede" style="font-size:14px;margin-top:12px">Counted from these mockups, starting with the row open and no field focused. "Now" counts as built, with no select-on-focus.
+  C only wins on big jumps, which are the rare case, and the price is a 4×4 keypad living permanently in the open row. B saves nothing on the common
+  case and makes every change slower, and it pushes toward confirming by default, the habit ADR&nbsp;0002 warned about.</p>
+
+<h2>A, SPELLED OUT</h2>
+<div class="spec">
+  <div class="box">
+    <h3>WHAT CHANGES</h3>
+    <ol>
+      <li><b>Each field becomes a stepper around its number</b>, with 44&nbsp;pt <code>−</code> and <code>+</code>. Weight moves by 2.5&nbsp;kg and reps by 1, the same steps <code>WorkoutActivity.step</code> already uses.
+        Stepping weight down to 0 means body weight (<code>BW</code>), as it does on the lock screen. Holding a button repeats.</li>
+      <li><b>Tapping the number types</b>: the decimal pad comes up with the value selected, so the first digit replaces it.</li>
+      <li><b>Untouched is <code>secondary</code>, touched is white</b>, as on the lock screen. VoiceOver reads "from last time" until you change it.</li>
+      <li><b>The commit reads <code>✓ LOG SET 2</code></b>, not the numbers again.</li>
+      <li><b>A selection haptic on each step</b>, matching the system stepper. The existing medium impact stays on the log.</li>
+      <li>Correcting a logged set opens the same row, holding its values, with <code>SAVE SET 2</code> and a short <code>CANCEL</code>.</li>
+    </ol>
+    <p class="why" style="margin-top:12px">At accessibility text sizes the two steppers stack, as the open row already does after the HIG fixes.</p>
+  </div>
+  <div class="box">
+    <h3>IN SWIFTUI</h3>
+<pre>struct HUDStepperField: View {
+    let kind: HUDNumberField.Kind        // .weight: 2.5, .reps: 1
+    @Binding var text: String
+    var touched: Bool
+    …
+    HStack(spacing: 0) {
+        step(-1)                          // Button, 44×44
+            .buttonRepeatBehavior(.enabled)
+        TextField("", text: $text, selection: $selection)
+            .onChange(of: isFocused) { if $1 { selection = .init(range: text.startIndex..&lt;text.endIndex) } }
+            .foregroundStyle(touched ? HUD.accent : HUD.secondary)
+        step(+1)
+    }
+    .sensoryFeedback(.selection, trigger: text)
+    .accessibilityRepresentation {
+        Stepper(value: $numeric, step: kind.step) { Text(kind.label) }
+    }
+    .accessibilityValue(touched ? spoken : "\(spoken), from last time")
+}</pre>
+    <p class="why"><code>SetDraft</code> gains a <code>touched</code> flag per field and a <code>step(_:)</code>. That logic could be shared with
+      <code>WorkoutActivity.step</code>, so the app and the lock screen can't drift apart. <code>TextField(selection:)</code> needs iOS&nbsp;18, which is below the app's floor.</p>
+  </div>
+</div>
+
+<h2>OPEN QUESTION · THE WEIGHT STEP</h2>
+<p class="lede" style="font-size:14px">2.5&nbsp;kg is right for a barbell and wrong for most dumbbells (24 → 26.5). The lock screen has the same problem today.
+  Options: keep 2.5 everywhere and type the odd ones; give each exercise its own step, which needs a model field and a setting; or take the step from the
+  exercise's own history (the smallest jump ever logged on it, defaulting to 2.5). I'd ship 2.5 and decide after a few weeks of real sessions. Say so in the note if you want otherwise.</p>
+
+<h2>DECIDE</h2>
+<div class="decide">
+  <div class="choice" role="group" aria-label="Direction">
+    <button data-dir="A" aria-pressed="false">A · STEPPERS</button>
+    <button data-dir="B" aria-pressed="false">B · CONFIRM OR CHANGE</button>
+    <button data-dir="C" aria-pressed="false">C · OWN KEYPAD</button>
+    <button data-dir="none" aria-pressed="false">KEEP THE FIELDS</button>
+  </div>
+  <div class="parts">
+    <label><input type="checkbox" data-part="select" checked><span><b>SELECT ON FOCUS</b><br>The first digit replaces a filled value. Applies to any direction.</span></label>
+    <label><input type="checkbox" data-part="dim" checked><span><b>UNTOUCHED IS GREY</b><br>As on the lock screen, plus "from last time" for VoiceOver.</span></label>
+    <label><input type="checkbox" data-part="label" checked><span><b>✓ LOG SET 2</b><br>The commit names the row instead of repeating the numbers.</span></label>
+    <label><input type="checkbox" data-part="haptic" checked><span><b>STEP HAPTIC</b><br>A selection tick on every step (A and C only).</span></label>
+    <label><input type="checkbox" data-part="shared" checked><span><b>ONE STEP RULE</b><br>The app and the lock screen share the step logic.</span></label>
+  </div>
+  <textarea id="note" placeholder="Note (optional): the weight step, anything else" aria-label="Note"></textarea>
+</div>
+
+</div>
+
+<div class="tally" role="region" aria-label="Decision">
+  <div class="in">
+    <div class="count" id="count">NO DIRECTION PICKED</div>
+    <span class="msg" id="msg" aria-live="polite"></span>
+    <button id="copy">COPY DECISIONS</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  var TASKS = [
+    {name:'As last time', kg:80, reps:8},
+    {name:'One rep fewer', kg:80, reps:7},
+    {name:'+2.5 kg', kg:82.5, reps:8},
+    {name:'Drop set 60 × 12', kg:60, reps:12}
+  ];
+  var task = 0;
+  var CHECK = '<svg width="14" height="11" viewBox="0 0 14 11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 5.5l4 4 7-8"/></svg>';
+  var CHECK_DARK = '<svg width="14" height="11" viewBox="0 0 14 11" fill="none" stroke="#0C0C0D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 5.5l4 4 7-8"/></svg>';
+
+  function fresh(kind){
+    return {kind:kind, kg:'80', reps:'8', tKg:false, tReps:false, focus:(kind==='c'?'kg':null), sel:(kind==='c'), open:false, taps:0, result:null};
+  }
+  var phones = {};
+  ['now','a','b','c'].forEach(function(k){ phones[k] = fresh(k); });
+
+  function fmt(n){ return (Math.round(n*100)/100).toString(); }
+  function num(s){ var v = parseFloat(s); return isNaN(v) ? 0 : v; }
+  function shownKg(p){ return p.kg === '' || num(p.kg) === 0 ? 'BW' : p.kg; }
+
+  function valueHTML(p, field, cls){
+    var raw = field==='kg' ? p.kg : p.reps;
+    var touched = field==='kg' ? p.tKg : p.tReps;
+    var focused = p.focus === field && p.kind !== 'c';
+    var txt = field==='kg' && !focused ? shownKg(p) : (raw === '' ? '' : raw);
+    var sug = (p.kind==='a' || p.kind==='c') && !touched;
+    var inner = focused && p.sel ? '<span class="sel">'+txt+'</span>' : txt;
+    if (focused && !p.sel) inner += '<span class="caret"></span>';
+    if (p.kind==='c' && p.focus===field) inner = p.sel ? '<span class="sel">'+txt+'</span>' : txt;
+    return '<span class="'+cls+(sug?' sug':'')+'">'+inner+'</span>';
+  }
+
+  function header(){
+    return '<div class="hdr"><span class="bk">‹</span><span class="t">PUSH DAY</span><span class="f">[ FINISH ]</span></div>';
+  }
+  function exTop(){
+    return '<div class="exh"><span class="i">1</span><span class="n">BENCH PRESS</span><span class="c">1 / 3 SETS</span></div>'+
+      '<div class="lt"><div class="h"><span>LAST TIME</span><span>23 OCT</span><i></i></div><div class="v">80 × 8&nbsp;&nbsp;&nbsp;80 × 8&nbsp;&nbsp;&nbsp;80 × 7</div></div>'+
+      '<div class="row"><span class="ix">1</span><span class="tk"><i>'+CHECK_DARK+'</i></span><span class="s">80 × 8</span></div>';
+  }
+  function tail(){
+    return '<div class="row plan"><span class="ix">3</span><span class="tk"></span><span class="s">—</span></div>';
+  }
+  function commitLabel(p){ return '<span class="w">'+'LOG SET 2'+'</span>'; }
+
+  function openRow(p){
+    var k = p.kind, h = '<div class="open"><div class="oh"><b>SET 2</b><span class="r">REST <em>1:24</em></span></div>';
+    if (k==='now'){
+      h += '<div class="pair">'+
+        '<button class="fld'+(p.focus==='kg'?' on':'')+'" data-act="focus" data-f="kg"><div class="l">KG</div><div>'+valueHTML(p,'kg','v')+'</div></button>'+
+        '<button class="fld'+(p.focus==='reps'?' on':'')+'" data-act="focus" data-f="reps"><div class="l">REPS</div><div>'+valueHTML(p,'reps','v')+'</div></button></div>'+
+        '<div class="act"><button class="skip" data-act="noop">SKIP</button><button class="commit" data-act="log"><span style="display:flex">'+CHECK_DARK+'</span><span class="w">SET DONE</span><span class="p">'+shownKg(p)+' × '+(p.reps||'—')+'</span></button></div>';
+    } else if (k==='a'){
+      ['kg','reps'].forEach(function(f, i){
+        if (i===0) h += '<div class="pair">';
+        h += '<div class="stp'+(p.focus===f?' on':'')+'"><button data-act="step" data-f="'+f+'" data-d="-1" aria-label="'+(f==='kg'?'Less weight':'Fewer reps')+'">−</button>'+
+          '<button class="mid" data-act="focus" data-f="'+f+'">'+valueHTML(p,f,'v')+'<span class="l">'+(f==='kg'?'KG':'REPS')+'</span></button>'+
+          '<button data-act="step" data-f="'+f+'" data-d="1" aria-label="'+(f==='kg'?'More weight':'More reps')+'">+</button></div>';
+        if (i===1) h += '</div>';
+      });
+      h += '<div class="act"><button class="skip" data-act="noop">SKIP</button><button class="commit" data-act="log"><span style="display:flex">'+CHECK_DARK+'</span>'+commitLabel(p)+'</button></div>';
+    } else if (k==='b'){
+      if (!p.open){
+        h += '<button class="commit big" data-act="log"><span style="display:flex">'+CHECK_DARK+'</span><span class="w">SAME AS<br>SUGGESTED</span><span class="p">'+shownKg(p)+' × '+p.reps+'</span></button>'+
+          '<div class="act"><button class="skip" data-act="noop">SKIP</button><button class="change" style="flex:1" data-act="expand">CHANGE…</button></div>';
+      } else {
+        h += '<div class="pair">'+
+          '<button class="fld'+(p.focus==='kg'?' on':'')+'" data-act="focus" data-f="kg"><div class="l">KG</div><div>'+valueHTML(p,'kg','v')+'</div></button>'+
+          '<button class="fld'+(p.focus==='reps'?' on':'')+'" data-act="focus" data-f="reps"><div class="l">REPS</div><div>'+valueHTML(p,'reps','v')+'</div></button></div>'+
+          '<div class="act"><button class="skip" data-act="noop">SKIP</button><button class="commit" data-act="log"><span style="display:flex">'+CHECK_DARK+'</span>'+commitLabel(p)+'</button></div>';
+      }
+    } else {
+      h += '<div class="seg2">'+
+        '<button class="fld'+(p.focus==='kg'?' on':'')+'" data-act="cfocus" data-f="kg"><div class="l">KG</div><div>'+valueHTML(p,'kg','v')+'</div></button>'+
+        '<button class="fld'+(p.focus==='reps'?' on':'')+'" data-act="cfocus" data-f="reps"><div class="l">REPS</div><div>'+valueHTML(p,'reps','v')+'</div></button></div>';
+      var st = p.focus==='kg' ? '2.5' : '1';
+      h += '<div class="pad">'+
+        ['7','8','9','−'+st,'4','5','6','+'+st,'1','2','3','⌫','.','0','C'].map(function(key){
+          var op = key.charAt(0)==='−'||key.charAt(0)==='+'||key==='⌫'||key==='C';
+          return '<button class="'+(op?'op':'')+'" data-act="pad" data-k="'+key+'">'+key+'</button>';
+        }).join('')+
+        '<button class="op" data-act="noop" style="visibility:hidden"></button></div>'+
+        '<div class="act"><button class="skip" data-act="noop">SKIP</button><button class="commit" data-act="log"><span style="display:flex">'+CHECK_DARK+'</span>'+commitLabel(p)+'</button></div>';
+    }
+    return h + '</div>';
+  }
+
+  function keyboard(p){
+    if (p.kind==='c' || !p.focus) return '';
+    var keys = ['1','2','3','4','5','6','7','8','9', p.focus==='kg'?'.':'', '0','⌫'];
+    return '<div class="kb"><div class="note">'+(p.focus==='kg'?'DECIMAL PAD':'NUMBER PAD')+' · NO RETURN KEY</div>'+keys.map(function(k){
+      if (!k) return '<span></span>';
+      return '<button class="'+(k==='⌫'?'fn':'')+'" data-act="key" data-k="'+k+'">'+k+'</button>';
+    }).join('')+'</div>';
+  }
+
+  function render(kind){
+    var p = phones[kind], el = document.querySelector('.phone[data-kind="'+kind+'"]');
+    var html = header()+'<div class="body"><div class="ex">'+exTop()+openRow(p)+tail()+'</div></div>'+keyboard(p);
+    if (p.result){
+      var t = TASKS[task];
+      html += '<div class="done">'+(p.result.ok
+        ? '<div class="big">'+p.taps+'</div><p>taps to log <b>'+t.name.toLowerCase()+'</b></p>'
+        : '<div class="big bad">✗</div><p class="bad">Logged '+p.result.got+' — the task was '+fmt(t.kg)+' × '+t.reps+'</p>')+
+        '<button data-act="reset">TRY AGAIN</button></div>';
+    }
+    el.innerHTML = html;
+    document.querySelector('.meter[data-for="'+kind+'"]').innerHTML = '<span>TAPS <b>'+p.taps+'</b></span><button data-reset="'+kind+'">RESET</button>';
+  }
+
+  function type(p, f, k){
+    var cur = f==='kg' ? p.kg : p.reps;
+    if (p.sel){ cur = ''; p.sel = false; }
+    if (k==='⌫') cur = cur.slice(0,-1);
+    else if (k==='.') { if (cur.indexOf('.')<0) cur = (cur||'0') + '.'; }
+    else cur = (cur==='0'?'':cur) + k;
+    if (f==='kg'){ p.kg = cur; p.tKg = true; } else { p.reps = cur; p.tReps = true; }
+  }
+
+  function act(kind, a, data){
+    var p = phones[kind];
+    if (a==='reset'){ phones[kind] = fresh(kind); render(kind); return; }
+    if (p.result) return;
+    p.taps++;
+    if (a==='focus'){ p.focus = data.f; p.sel = kind!=='now'; }
+    else if (a==='cfocus'){ p.focus = data.f; p.sel = true; }
+    else if (a==='expand'){ p.open = true; }
+    else if (a==='key'){ type(p, p.focus, data.k); }
+    else if (a==='step'){
+      var d = parseInt(data.d,10);
+      if (data.f==='kg'){ p.kg = fmt(Math.max(0, num(p.kg) + d*2.5)); p.tKg = true; }
+      else { p.reps = String(Math.max(1, num(p.reps) + d)); p.tReps = true; }
+      p.focus = null; p.sel = false;
+    }
+    else if (a==='pad'){
+      var k = data.k, f = p.focus;
+      if (k.charAt(0)==='−' || k.charAt(0)==='+'){
+        var step = f==='kg' ? 2.5 : 1, sign = k.charAt(0)==='+' ? 1 : -1;
+        if (f==='kg'){ p.kg = fmt(Math.max(0, num(p.kg)+sign*step)); p.tKg = true; }
+        else { p.reps = String(Math.max(1, num(p.reps)+sign*step)); p.tReps = true; }
+        p.sel = false;
+      } else if (k==='C'){
+        if (f==='kg'){ p.kg=''; p.tKg=true; } else { p.reps=''; p.tReps=true; } p.sel=false;
+      } else type(p, f, k);
+    }
+    else if (a==='log'){
+      var t = TASKS[task], kg = num(p.kg), reps = num(p.reps);
+      var ok = Math.abs(kg - t.kg) < 0.001 && reps === t.reps;
+      p.result = {ok:ok, got:(kg===0?'BW':fmt(kg))+' × '+(p.reps||'—')};
+      p.focus = null;
+    }
+    render(kind);
+  }
+
+  document.getElementById('rail').addEventListener('click', function(e){
+    var r = e.target.closest('[data-reset]');
+    if (r){ phones[r.dataset.reset] = fresh(r.dataset.reset); render(r.dataset.reset); return; }
+    var b = e.target.closest('[data-act]');
+    var ph = e.target.closest('.phone');
+    if (!ph) return;
+    if (!b){ var p = phones[ph.dataset.kind]; if (p.focus && p.kind!=='c'){ p.focus=null; p.sel=false; render(ph.dataset.kind); } return; }
+    if (b.dataset.act==='noop') return;
+    act(ph.dataset.kind, b.dataset.act, b.dataset);
+  });
+
+  function setTask(i){
+    task = i;
+    document.querySelectorAll('.tasks button').forEach(function(b){ b.setAttribute('aria-pressed', String(+b.dataset.task===i)); });
+    var t = TASKS[i];
+    document.getElementById('goal').innerHTML = 'Log set 2 as <b>'+fmt(t.kg)+' kg × '+t.reps+'</b> <span>· the row starts at 80 × 8, from Last Time</span>';
+    Object.keys(phones).forEach(function(k){ phones[k] = fresh(k); render(k); });
+  }
+  document.querySelectorAll('.tasks button').forEach(function(b){ b.addEventListener('click', function(){ setTask(+b.dataset.task); }); });
+  setTask(0);
+
+  // decisions
+  var KEY = 'kaizen-set-input-v1', st = {dir:'', parts:{}, note:''};
+  try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) st = saved; } catch (e) {}
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+  var NAMES = {A:'A · steppers', B:'B · confirm or change', C:'C · own keypad', none:'keep the fields'};
+  function paint(){
+    document.querySelectorAll('.choice button').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.dir===st.dir)); });
+    document.querySelectorAll('[data-part]').forEach(function(c){ if (st.parts[c.dataset.part] !== undefined) c.checked = st.parts[c.dataset.part]; });
+    document.getElementById('note').value = st.note || '';
+    document.getElementById('count').innerHTML = st.dir ? 'DIRECTION <b>'+NAMES[st.dir].toUpperCase()+'</b>' : 'NO DIRECTION PICKED';
+  }
+  document.querySelectorAll('.choice button').forEach(function(b){ b.addEventListener('click', function(){ st.dir = st.dir===b.dataset.dir ? '' : b.dataset.dir; save(); paint(); }); });
+  document.querySelectorAll('[data-part]').forEach(function(c){ c.addEventListener('change', function(){ st.parts[c.dataset.part] = c.checked; save(); }); });
+  document.getElementById('note').addEventListener('input', function(e){ st.note = e.target.value; save(); });
+  document.getElementById('copy').addEventListener('click', function(){
+    var lines = ['Kaizen set input — decisions', 'Direction: ' + (st.dir ? NAMES[st.dir] : 'none picked')];
+    document.querySelectorAll('[data-part]').forEach(function(c){
+      lines.push((c.checked ? '[x] ' : '[ ] ') + c.parentNode.querySelector('b').textContent);
+    });
+    if (st.note) lines.push('Note: ' + st.note);
+    var text = lines.join('\n'), msg = document.getElementById('msg');
+    function done(){ msg.textContent = 'COPIED'; setTimeout(function(){ msg.textContent=''; }, 2000); }
+    function fallback(){ var t=document.createElement('textarea'); t.value=text; document.body.appendChild(t); t.select(); try{ document.execCommand('copy'); done(); }catch(e){ msg.textContent='SELECT + COPY'; } document.body.removeChild(t); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+  });
+  paint();
+})();
+</script>
+</body>
+</html>

@@ -15,7 +15,10 @@ struct KaizenWidgets: WidgetBundle {
 struct WorkoutLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: WorkoutActivityAttributes.self) { context in
+            // Pinned at the default text size: a Live Activity has a fixed
+            // height, and the app's fonts now follow Dynamic Type.
             LockScreenView(routine: context.attributes.routineName, state: context.state)
+                .dynamicTypeSize(.large)
                 .activityBackgroundTint(HUD.panel)
                 .activitySystemActionForegroundColor(HUD.accent)
         } dynamicIsland: { context in
@@ -23,20 +26,23 @@ struct WorkoutLiveActivity: Widget {
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
                     Text(state.exerciseName).hudRowLabel(13, color: HUD.accent).lineLimit(1)
+                        .dynamicTypeSize(.large)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
                     Text(state.setLabel).hudRowLabel(11, color: HUD.secondary)
+                        .dynamicTypeSize(.large)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    if !state.isComplete { SetControls(state: state) }
+                    if !state.isComplete { SetControls(state: state).dynamicTypeSize(.large) }
                 }
             } compactLeading: {
                 // The number alone: `SET 2/4` and `SATZ 2/4` both end in it.
                 Text(state.setLabel.split(separator: " ").last.map(String.init) ?? state.setLabel).hudReadout(13)
+                    .dynamicTypeSize(.large)
             } compactTrailing: {
-                Text(state.summary).hudReadout(13)
+                Text(state.summary).hudReadout(13).dynamicTypeSize(.large)
             } minimal: {
-                Text(verbatim: state.row.map { "\($0.set)" } ?? "✓").hudReadout(13)
+                Text(verbatim: state.row.map { "\($0.set)" } ?? "✓").hudReadout(13).dynamicTypeSize(.large)
             }
         }
     }
@@ -99,7 +105,7 @@ private struct SetControls: View {
             Button(intent: LogSetIntent()) {
                 Text(verbatim: "✓").font(.hudDisplay(20)).foregroundStyle(HUD.background)
                     .frame(width: 52, height: 48)
-                    .background(state.reps == nil ? HUD.dim : HUD.accent, in: RoundedRectangle(cornerRadius: HUD.controlRadius))
+                    .background(state.reps == nil ? HUD.placeholder : HUD.accent, in: RoundedRectangle(cornerRadius: HUD.controlRadius))
             }
             .buttonStyle(.plain)
             .disabled(state.reps == nil)

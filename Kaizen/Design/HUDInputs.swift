@@ -61,7 +61,7 @@ struct HUDNumberField<Focus: Hashable>: View {
                 if text.isEmpty {
                     Text(verbatim: "—")
                         .font(.hudDisplay(size))
-                        .foregroundStyle(HUD.dim)
+                        .foregroundStyle(HUD.placeholder)
                 }
                 TextField("", text: $text)
                     .textFieldStyle(.plain)
@@ -116,11 +116,15 @@ struct HUDTick: View {
             ZStack {
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
                     .fill(HUD.accent)
-                Text(verbatim: "✓")
-                    .font(.hudDisplay(size * 0.45))
+                // Fixed, like the box it sits in: a glyph that grew with
+                // Dynamic Type would spill out of 30pt.
+                Image(systemName: "checkmark")
+                    .font(.system(size: size * 0.45, weight: .bold))
                     .foregroundStyle(HUD.background)
             }
             .frame(width: size, height: size)
+            // The box people see is 30pt; the box people hit is 44pt.
+            .frame(width: HUD.tapTarget, height: HUD.tapTarget)
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
@@ -157,10 +161,10 @@ struct HUDCommitRow: View {
                 // that writes it.
                 Text(preview).font(.hudDisplay(16))
             }
-            .foregroundStyle(isReady ? HUD.background : HUD.dim)
+            .foregroundStyle(isReady ? HUD.background : HUD.tertiary)
             .padding(.horizontal, 14)
             .frame(maxWidth: .infinity)
-            .frame(height: 50)
+            .frame(minHeight: 50)
             .background(
                 isReady ? HUD.accent : HUD.panelRaised,
                 in: RoundedRectangle(cornerRadius: HUD.controlRadius)
@@ -190,7 +194,7 @@ struct HUDFactChip: View {
                 .font(.hudLabel(10, weight: .semibold))
                 .foregroundStyle(isOn ? HUD.background : HUD.secondary)
                 .padding(.horizontal, 8)
-                .frame(height: 30)
+                .frame(minHeight: 30)
                 .background(isOn ? HUD.secondary : .clear, in: RoundedRectangle(cornerRadius: 7))
                 .overlay {
                     RoundedRectangle(cornerRadius: 7)
@@ -223,7 +227,7 @@ struct HUDSmallAction: View {
             .foregroundStyle(HUD.secondary)
             .lineLimit(1)
             .padding(.horizontal, 10)
-            .frame(height: 32)
+            .frame(minHeight: HUD.tapTarget)
             .hudSurface(fill: .clear, stroke: HUD.border, brackets: false, radius: 8)
             .contentShape(.rect)
         }
@@ -258,7 +262,7 @@ struct HUDSearchField: View {
                     Text(placeholder)
                         .font(.hudLabel(10))
                         .tracking(1.4)
-                        .foregroundStyle(HUD.dim)
+                        .foregroundStyle(HUD.tertiary)
                 }
                 TextField("", text: $text)
                     .textFieldStyle(.plain)
@@ -286,7 +290,7 @@ struct HUDSearchField: View {
             }
         }
         .padding(.horizontal, 12)
-        .frame(height: 48)
+        .frame(minHeight: 48)
         .hudSurface(
             fill: HUD.panelRaised,
             stroke: isFocused ? HUD.accent : HUD.border,

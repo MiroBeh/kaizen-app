@@ -1,9 +1,7 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "" : {
-
-    },
+    "" : {},
     "ONE SET FEWER TODAY" : {
       "localizations" : {
         "de" : {
@@ -620,66 +618,66 @@
         }
       }
     },
-    "A PLAN IS NEVER A CAP. NOTHING HERE GRADES YOU." : {
+    "A plan is never a cap. Nothing here grades you." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "EIN PLAN IST NIE EINE GRENZE. HIER WIRD NICHTS BENOTET."
+            "value" : "Ein Plan ist nie eine Grenze. Hier wird nichts benotet."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A PLAN IS NEVER A CAP. NOTHING HERE GRADES YOU."
+            "value" : "A plan is never a cap. Nothing here grades you."
           }
         }
       }
     },
-    "A PLAN, NEVER A CAP — A FOURTH SET OF THREE COSTS ONE TAP. THE WEIGHT AND THE REPS ARE TYPED SET BY SET, WHILE YOU TRAIN." : {
+    "A plan, never a cap — a fourth set of three costs one tap. The weight and the reps are typed set by set, while you train." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "EIN PLAN, NIE EINE GRENZE – EIN VIERTER VON DREI SÄTZEN KOSTET EINEN TIPP. GEWICHT UND WIEDERHOLUNGEN TIPPST DU SATZ FÜR SATZ BEIM TRAINING EIN."
+            "value" : "Ein Plan, nie eine Grenze – ein vierter von drei Sätzen kostet einen Tipp. Gewicht und Wiederholungen tippst du Satz für Satz beim Training ein."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A PLAN, NEVER A CAP — A FOURTH SET OF THREE COSTS ONE TAP. THE WEIGHT AND THE REPS ARE TYPED SET BY SET, WHILE YOU TRAIN."
+            "value" : "A plan, never a cap — a fourth set of three costs one tap. The weight and the reps are typed set by set, while you train."
           }
         }
       }
     },
-    "A ROUTINE IS A LIST OF EXERCISES YOU BUILD ONCE AND TRAIN FROM REPEATEDLY — \"PUSH DAY\". IT PRESCRIBES WHAT TO DO; WHAT YOU ACTUALLY LIFT IS A SESSION." : {
+    "A routine is a list of exercises you build once and train from repeatedly — \"Push Day\". It prescribes what to do; what you actually lift is a session." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "EINE ROUTINE IST EINE LISTE VON ÜBUNGEN, DIE DU EINMAL ANLEGST UND IMMER WIEDER TRAINIERST – „PUSH DAY“. SIE GIBT VOR, WAS ZU TUN IST; WAS DU TATSÄCHLICH HEBST, IST EIN TRAINING."
+            "value" : "Eine Routine ist eine Liste von Übungen, die du einmal anlegst und immer wieder trainierst – „Push Day“. Sie gibt vor, was zu tun ist; was du tatsächlich hebst, ist ein Training."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A ROUTINE IS A LIST OF EXERCISES YOU BUILD ONCE AND TRAIN FROM REPEATEDLY — \"PUSH DAY\". IT PRESCRIBES WHAT TO DO; WHAT YOU ACTUALLY LIFT IS A SESSION."
+            "value" : "A routine is a list of exercises you build once and train from repeatedly — \"Push Day\". It prescribes what to do; what you actually lift is a session."
           }
         }
       }
     },
-    "A ROUTINE IS A LIST OF EXERCISES YOU BUILD ONCE AND TRAIN FROM REPEATEDLY." : {
+    "A routine is a list of exercises you build once and train from repeatedly." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "EINE ROUTINE IST EINE LISTE VON ÜBUNGEN, DIE DU EINMAL ANLEGST UND IMMER WIEDER TRAINIERST."
+            "value" : "Eine Routine ist eine Liste von Übungen, die du einmal anlegst und immer wieder trainierst."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A ROUTINE IS A LIST OF EXERCISES YOU BUILD ONCE AND TRAIN FROM REPEATEDLY."
+            "value" : "A routine is a list of exercises you build once and train from repeatedly."
           }
         }
       }
@@ -780,18 +778,18 @@
         }
       }
     },
-    "ADD AN EXERCISE AND LOG THE SETS YOU DO. A SESSION WITH NO SETS IN IT IS NOT KEPT." : {
+    "Add an exercise and log the sets you do. A session with no sets in it is not kept." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FÜGE EINE ÜBUNG HINZU UND TRAGE DEINE SÄTZE EIN. EIN TRAINING OHNE SÄTZE WIRD NICHT GESPEICHERT."
+            "value" : "Füge eine Übung hinzu und trage deine Sätze ein. Ein Training ohne Sätze wird nicht gespeichert."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ADD AN EXERCISE AND LOG THE SETS YOU DO. A SESSION WITH NO SETS IN IT IS NOT KEPT."
+            "value" : "Add an exercise and log the sets you do. A session with no sets in it is not kept."
           }
         }
       }
@@ -892,18 +890,18 @@
         }
       }
     },
-    "ALREADY LOGGED · DELETE IT TO CHANGE IT" : {
+    "Already logged. Delete it to change it." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SCHON ERFASST · ZUM ÄNDERN ERST LÖSCHEN"
+            "value" : "Schon erfasst. Zum Ändern erst löschen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ALREADY LOGGED · DELETE IT TO CHANGE IT"
+            "value" : "Already logged. Delete it to change it."
           }
         }
       }
@@ -1197,38 +1195,6 @@
         }
       }
     },
-    "DELETE" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "LÖSCHEN"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "DELETE"
-          }
-        }
-      }
-    },
-    "DELETE EXERCISE" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ÜBUNG LÖSCHEN"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "DELETE EXERCISE"
-          }
-        }
-      }
-    },
     "Delete it" : {
       "localizations" : {
         "de" : {
@@ -1273,22 +1239,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "DELETE SESSION"
-          }
-        }
-      }
-    },
-    "Delete set %lld" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Satz %lld löschen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Delete set %lld"
           }
         }
       }
@@ -1429,22 +1379,6 @@
         }
       }
     },
-    "DISCARD SESSION" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "TRAINING VERWERFEN"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "DISCARD SESSION"
-          }
-        }
-      }
-    },
     "Discard this session?" : {
       "localizations" : {
         "de" : {
@@ -1509,18 +1443,18 @@
         }
       }
     },
-    "DRAG TO REORDER · SWIPE TO REMOVE · TAP A ROW FOR ITS SETS" : {
+    "Drag to reorder, swipe to remove, tap a row for its sets." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ZIEHEN ZUM SORTIEREN · WISCHEN ZUM ENTFERNEN · TIPPEN FÜR DIE SÄTZE"
+            "value" : "Ziehen zum Sortieren, wischen zum Entfernen, tippen für die Sätze."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "DRAG TO REORDER · SWIPE TO REMOVE · TAP A ROW FOR ITS SETS"
+            "value" : "Drag to reorder, swipe to remove, tap a row for its sets."
           }
         }
       }
@@ -1557,18 +1491,18 @@
         }
       }
     },
-    "EDITING A FINISHED SESSION. THE EXERCISES NOTHING IS LOGGED AGAINST ARE DROPPED WHEN YOU LEAVE." : {
+    "Editing a finished session. The exercises nothing is logged against are dropped when you leave." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "DU BEARBEITEST EIN BEENDETES TRAINING. ÜBUNGEN OHNE ERFASSTE SÄTZE FALLEN BEIM VERLASSEN WEG."
+            "value" : "Du bearbeitest ein beendetes Training. Übungen ohne erfasste Sätze fallen beim Verlassen weg."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "EDITING A FINISHED SESSION. THE EXERCISES NOTHING IS LOGGED AGAINST ARE DROPPED WHEN YOU LEAVE."
+            "value" : "Editing a finished session. The exercises nothing is logged against are dropped when you leave."
           }
         }
       }
@@ -2029,38 +1963,6 @@
         }
       }
     },
-    "MOVE DOWN" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NACH UNTEN"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MOVE DOWN"
-          }
-        }
-      }
-    },
-    "MOVE UP" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NACH OBEN"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MOVE UP"
-          }
-        }
-      }
-    },
     "MUSCLE GROUP" : {
       "localizations" : {
         "de" : {
@@ -2109,18 +2011,18 @@
         }
       }
     },
-    "NEVER PERFORMED. NOTHING TO READ YET." : {
+    "Never performed. Nothing to read yet." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOCH NIE TRAINIERT. NOCH NICHTS ZU SEHEN."
+            "value" : "Noch nie trainiert. Noch nichts zu sehen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NEVER PERFORMED. NOTHING TO READ YET."
+            "value" : "Never performed. Nothing to read yet."
           }
         }
       }
@@ -2205,34 +2107,34 @@
         }
       }
     },
-    "NO EXERCISES. THE CATALOG SEEDS ITSELF AT LAUNCH — ADD ONE OF YOUR OWN BELOW." : {
+    "No exercises. The catalog seeds itself at launch — add one of your own below." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KEINE ÜBUNGEN. DER KATALOG LÄDT SICH BEIM START – LEG UNTEN EINE EIGENE AN."
+            "value" : "Keine Übungen. Der Katalog lädt sich beim Start – leg unten eine eigene an."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NO EXERCISES. THE CATALOG SEEDS ITSELF AT LAUNCH — ADD ONE OF YOUR OWN BELOW."
+            "value" : "No exercises. The catalog seeds itself at launch — add one of your own below."
           }
         }
       }
     },
-    "NO FINISHED SESSIONS YET. WHAT YOU LOG SHOWS UP HERE, NEWEST FIRST." : {
+    "No finished sessions yet. What you log shows up here, newest first." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOCH KEINE BEENDETEN TRAININGS. WAS DU ERFASST, ERSCHEINT HIER, DAS NEUESTE ZUERST."
+            "value" : "Noch keine beendeten Trainings. Was du erfasst, erscheint hier, das Neueste zuerst."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NO FINISHED SESSIONS YET. WHAT YOU LOG SHOWS UP HERE, NEWEST FIRST."
+            "value" : "No finished sessions yet. What you log shows up here, newest first."
           }
         }
       }
@@ -2253,18 +2155,18 @@
         }
       }
     },
-    "NO LOADED SETS — NOTHING TO PLOT." : {
+    "No loaded sets — nothing to plot." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KEINE SÄTZE MIT GEWICHT – NICHTS ZU ZEICHNEN."
+            "value" : "Keine Sätze mit Gewicht – nichts zu zeichnen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NO LOADED SETS — NOTHING TO PLOT."
+            "value" : "No loaded sets — nothing to plot."
           }
         }
       }
@@ -2285,18 +2187,18 @@
         }
       }
     },
-    "NO PLAN — NOTHING PRESCRIBED THIS. ADD SETS AS YOU DO THEM." : {
+    "No plan — nothing prescribed this. Add sets as you do them." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KEIN PLAN – NICHTS HAT DAS VORGEGEBEN. FÜGE SÄTZE HINZU, WÄHREND DU SIE MACHST."
+            "value" : "Kein Plan – nichts hat das vorgegeben. Füge Sätze hinzu, während du sie machst."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NO PLAN — NOTHING PRESCRIBED THIS. ADD SETS AS YOU DO THEM."
+            "value" : "No plan — nothing prescribed this. Add sets as you do them."
           }
         }
       }
@@ -2397,18 +2299,18 @@
         }
       }
     },
-    "NOTHING STARTS WITH THAT. +  NEW EXERCISE KEEPS WHAT YOU TYPED." : {
+    "Nothing starts with that. +  NEW EXERCISE keeps what you typed." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NICHTS BEGINNT DAMIT. +  NEUE ÜBUNG ÜBERNIMMT, WAS DU GETIPPT HAST."
+            "value" : "Nichts beginnt damit. +  NEUE ÜBUNG übernimmt, was du getippt hast."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOTHING STARTS WITH THAT. +  NEW EXERCISE KEEPS WHAT YOU TYPED."
+            "value" : "Nothing starts with that. +  NEW EXERCISE keeps what you typed."
           }
         }
       }
@@ -2445,18 +2347,18 @@
         }
       }
     },
-    "ONE SESSION SO FAR — A CURVE NEEDS TWO." : {
+    "One session so far — a curve needs two." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ERST EIN TRAINING – EINE KURVE BRAUCHT ZWEI."
+            "value" : "Erst ein Training – eine Kurve braucht zwei."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ONE SESSION SO FAR — A CURVE NEEDS TWO."
+            "value" : "One session so far — a curve needs two."
           }
         }
       }
@@ -2901,66 +2803,50 @@
         }
       }
     },
-    "SWIPE A ROW TO DELETE IT" : {
+    "Swipe a row to delete it." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ZUM LÖSCHEN ZEILE WISCHEN"
+            "value" : "Zum Löschen Zeile wischen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SWIPE A ROW TO DELETE IT"
+            "value" : "Swipe a row to delete it."
           }
         }
       }
     },
-    "SWITCH EXERCISE" : {
+    "Tap LOG WEIGHT and type one. Every figure on this screen comes from 7-day averages, so it takes a week before the trend says anything." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ÜBUNG WECHSELN"
+            "value" : "Tippe auf GEWICHT EINTRAGEN und gib eins ein. Jede Zahl hier stammt aus 7-Tage-Schnitten, daher sagt der Trend erst nach einer Woche etwas."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SWITCH EXERCISE"
+            "value" : "Tap LOG WEIGHT and type one. Every figure on this screen comes from 7-day averages, so it takes a week before the trend says anything."
           }
         }
       }
     },
-    "TAP LOG WEIGHT AND TYPE ONE. EVERY FIGURE ON THIS SCREEN COMES FROM 7-DAY AVERAGES, SO IT TAKES A WEEK BEFORE THE TREND SAYS ANYTHING." : {
+    "Tap to start, drag to reorder." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "TIPPE AUF GEWICHT EINTRAGEN UND GIB EINS EIN. JEDE ZAHL HIER STAMMT AUS 7-TAGE-SCHNITTEN, DAHER SAGT DER TREND ERST NACH EINER WOCHE ETWAS."
+            "value" : "Tippen zum Starten, ziehen zum Sortieren."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "TAP LOG WEIGHT AND TYPE ONE. EVERY FIGURE ON THIS SCREEN COMES FROM 7-DAY AVERAGES, SO IT TAKES A WEEK BEFORE THE TREND SAYS ANYTHING."
-          }
-        }
-      }
-    },
-    "TAP TO START · DRAG TO REORDER" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "TIPPEN ZUM STARTEN · ZIEHEN ZUM SORTIEREN"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "TAP TO START · DRAG TO REORDER"
+            "value" : "Tap to start, drag to reorder."
           }
         }
       }
@@ -3221,18 +3107,18 @@
         }
       }
     },
-    "WHAT YOU TRAIN SHOWS UP HERE, MOST RECENT FIRST." : {
+    "What you train shows up here, most recent first." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "WAS DU TRAINIERST, ERSCHEINT HIER, DAS LETZTE ZUERST."
+            "value" : "Was du trainierst, erscheint hier, das Letzte zuerst."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "WHAT YOU TRAIN SHOWS UP HERE, MOST RECENT FIRST."
+            "value" : "What you train shows up here, most recent first."
           }
         }
       }
@@ -3249,6 +3135,116 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "YESTERDAY"
+          }
+        }
+      }
+    },
+    "Discard Session" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Training verwerfen"
+          }
+        }
+      }
+    },
+    "Move Up" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach oben"
+          }
+        }
+      }
+    },
+    "Move Down" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach unten"
+          }
+        }
+      }
+    },
+    "Switch Exercise" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übung tauschen"
+          }
+        }
+      }
+    },
+    "Delete Exercise" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übung löschen"
+          }
+        }
+      }
+    },
+    "Edit Routine" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Routine bearbeiten"
+          }
+        }
+      }
+    },
+    "Delete Routine" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Routine löschen"
+          }
+        }
+      }
+    },
+    "Back" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zurück"
+          }
+        }
+      }
+    },
+    "Session options" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trainingsoptionen"
+          }
+        }
+      }
+    },
+    "Exercise options" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übungsoptionen"
+          }
+        }
+      }
+    },
+    "Routine options" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Routinenoptionen"
           }
         }
       }

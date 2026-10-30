@@ -11,7 +11,7 @@ struct HUDFilledButtonStyle: ButtonStyle {
             .tracking(fontSize * 0.18)
             .foregroundStyle(HUD.background)
             .frame(maxWidth: .infinity)
-            .frame(height: height)
+            .frame(minHeight: height)
             .background(configuration.isPressed ? HUD.primary : HUD.accent)
             .clipShape(RoundedRectangle(cornerRadius: HUD.controlRadius, style: .continuous))
     }
@@ -29,7 +29,7 @@ struct HUDOutlineButtonStyle: ButtonStyle {
             .tracking(fontSize * 0.12)
             .foregroundStyle(emphasised ? HUD.accent : HUD.primary)
             .frame(maxWidth: .infinity)
-            .frame(height: height)
+            .frame(minHeight: height)
             .background(configuration.isPressed ? HUD.track : .clear)
             .clipShape(RoundedRectangle(cornerRadius: HUD.controlRadius, style: .continuous))
             .overlay {

@@ -34,8 +34,8 @@ struct ExerciseHistoryView: View {
                 }
 
                 if sessions.isEmpty {
-                    Text("NEVER PERFORMED. NOTHING TO READ YET.")
-                        .font(.hudLabel(10))
+                    Text("Never performed. Nothing to read yet.")
+                        .font(.footnote)
                         .foregroundStyle(HUD.secondary)
                 } else {
                     readouts(best: best, series: series)
@@ -99,11 +99,11 @@ struct ExerciseHistoryView: View {
                 } else {
                     Text(
                         weights.isEmpty
-                            ? "NO LOADED SETS — NOTHING TO PLOT."
-                            : "ONE SESSION SO FAR — A CURVE NEEDS TWO."
+                            ? "No loaded sets — nothing to plot."
+                            : "One session so far — a curve needs two."
                     )
-                    .font(.hudLabel(9))
-                    .foregroundStyle(HUD.dim)
+                    .font(.footnote)
+                    .foregroundStyle(HUD.tertiary)
                 }
             }
         }

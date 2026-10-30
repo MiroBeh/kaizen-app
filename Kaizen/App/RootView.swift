@@ -27,8 +27,6 @@ struct RootView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 HUDTabBar(selection: $tab)
             }
-
-            HUDScanlines()
         }
         .task {
             bootstrap()

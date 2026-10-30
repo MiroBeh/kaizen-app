@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kaizen HIG Review</title>
+<style>
+  :root{
+    /* HUD as built (Shared/HUDTheme.swift) */
+    --bg:#0C0C0D; --chrome:#111113; --panel:#161618; --raised:#1D1E21; --track:#26272A;
+    --border:#2C2D30; --dim:#4A4C51; --secondary:#909297; --primary:#E6E6E8; --accent:#FFFFFF;
+    /* proposed */
+    --n-secondary:#AEB0B5; --n-tertiary:#84868B; --n-placeholder:#4A4C51;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+    --sans:-apple-system,system-ui,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
+    --page:#070708; --ink:#E6E6E8; --mute:#A9ABB0; --line:#2C2D30;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--page);color:var(--ink);font-family:var(--sans);line-height:1.5;padding:40px 16px 140px}
+  code{font-family:var(--mono);font-size:.88em;color:#fff;background:#18181B;border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+  pre{font-family:var(--mono);font-size:12px;line-height:1.55;color:#D6D7DA;background:#111113;border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow-x:auto;white-space:pre}
+  a{color:#fff}
+  .wrap{max-width:1180px;margin:0 auto}
+  .kicker{font-family:var(--mono);font-size:11px;letter-spacing:.24em;color:var(--mute);text-transform:uppercase}
+  h1{font-family:var(--mono);font-size:34px;font-weight:700;letter-spacing:.06em;margin:8px 0 14px;color:#fff}
+  h2{font-family:var(--mono);font-size:13px;letter-spacing:.2em;color:var(--mute);font-weight:600;margin:56px 0 16px;display:flex;gap:12px;align-items:center}
+  h2::after{content:"";flex:1;height:1px;background:var(--line)}
+  .lede{max-width:760px;font-size:16px;color:#C9CACE}
+  .lede p+p{margin-top:12px}
+  .verdict{display:inline-block;margin-top:18px;font-family:var(--mono);font-size:12px;letter-spacing:.14em;border:1px solid #fff;border-radius:8px;padding:6px 12px;color:#fff}
+
+  /* ---------- the two phones ---------- */
+  .controls{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin:20px 0 18px}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .seg button{background:transparent;color:var(--mute);border:0;font-family:var(--mono);font-size:11px;letter-spacing:.12em;padding:0 14px;min-height:40px;cursor:pointer}
+  .seg button+button{border-left:1px solid var(--line)}
+  .seg button[aria-pressed="true"]{background:#fff;color:#0C0C0D;font-weight:600}
+  .chk{display:inline-flex;gap:8px;align-items:center;font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--mute);cursor:pointer;min-height:40px}
+  .chk input{width:18px;height:18px;accent-color:#fff}
+  .rail{display:flex;gap:28px;overflow-x:auto;padding:4px 2px 18px}
+  figure{flex:0 0 auto}
+  figcaption{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--mute);margin-bottom:10px;text-transform:uppercase}
+  figcaption b{display:block;min-height:60px;font-family:var(--sans);letter-spacing:0;text-transform:none;font-weight:400;font-size:13px;color:var(--ink);max-width:390px;margin-top:3px}
+
+  .phone{width:390px;height:844px;background:var(--bg);border:1px solid var(--border);border-radius:30px;overflow:hidden;display:flex;flex-direction:column;position:relative;color:var(--primary)}
+  .phone .scroll{flex:1;overflow-y:auto;scrollbar-width:none}
+  .phone .scroll::-webkit-scrollbar{display:none}
+  .phone .status{height:44px;flex-shrink:0}
+  .mono{font-family:var(--mono)}
+  .sans{font-family:var(--sans)}
+  .up{text-transform:uppercase}
+  .scan{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(to bottom,rgba(255,255,255,.012) 0 1px,transparent 1px 3px)}
+  .tabbar{height:60px;flex-shrink:0;display:flex;background:var(--chrome);border-top:1px solid var(--border)}
+  .tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--secondary);text-decoration:none;font-family:var(--mono);font-size:10px;letter-spacing:1.6px;border-top:2px solid transparent}
+  .tabbar a[aria-current]{color:#fff;border-top-color:#fff}
+  .tabbar svg{width:22px;height:22px}
+  .home{height:28px;flex-shrink:0;background:var(--chrome);display:flex;justify-content:center;align-items:center}
+  .home i{width:134px;height:5px;border-radius:3px;background:#fff;opacity:.85}
+
+  /* show hit areas */
+  .hits .hit{outline:1px dashed #FF5A5A;outline-offset:-1px}
+  .hits .hit.ok{outline-color:#5AC8FF}
+
+  /* ---------- AS BUILT: fixed point sizes, as the Swift sets them ---------- */
+  .built .hdr{display:flex;align-items:baseline;gap:10px;padding:0 20px;border-bottom:1px solid var(--border);background:var(--bg)}
+  .built .back{width:24px;height:44px;display:flex;align-items:center;font:22px var(--mono);color:var(--secondary)}
+  .built .ttl{font:700 22px var(--mono);color:#fff;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .built .fin{font:600 12px var(--mono);color:#fff;min-height:44px;display:flex;align-items:center}
+  .built .dots{width:30px;height:44px;display:flex;align-items:center;justify-content:center;font:16px var(--mono);color:var(--secondary)}
+  .built .body{padding:20px;display:flex;flex-direction:column;gap:14px}
+  .built .ex{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+  .built .exh{display:flex;align-items:baseline;gap:8px}
+  .built .exh .i{font:10px var(--mono);color:var(--dim)}
+  .built .exh .n{font:700 15px var(--mono);color:#fff;flex:1}
+  .built .exh .c{font:9px var(--mono);color:var(--secondary)}
+  .built .exh .m{width:30px;height:30px;display:flex;align-items:center;justify-content:center;font:16px var(--mono);color:var(--secondary)}
+  .built .lt{display:flex;flex-direction:column;gap:4px;padding:2px 0}
+  .built .lt .h{display:flex;gap:6px;align-items:center;font:8px var(--mono)}
+  .built .lt .h span:first-child{color:var(--secondary)} .built .lt .h span:nth-child(2){color:var(--dim)}
+  .built .lt .h i{flex:1;height:1px;background:var(--border)}
+  .built .lt .v{font:700 12px var(--mono);color:var(--secondary)}
+  .built .rows{display:flex;flex-direction:column;gap:6px}
+  .built .row{display:flex;align-items:center;gap:8px}
+  .built .row .i{font:10px var(--mono);width:14px;color:var(--secondary)}
+  .built .row.planned .i{color:var(--dim)}
+  .built .tick{width:30px;height:30px;border-radius:8px;background:#fff;color:var(--bg);display:flex;align-items:center;justify-content:center;font:700 13.5px var(--mono);flex-shrink:0}
+  .built .gap30{width:30px;flex-shrink:0}
+  .built .row .s{flex:1;min-height:34px;display:flex;align-items:center;font:700 15px var(--mono);color:var(--primary)}
+  .built .row.planned .s{color:var(--dim)}
+  .built .minus{width:30px;height:34px;display:flex;align-items:center;justify-content:center;font:700 16px var(--mono);color:var(--secondary)}
+  .built .row.planned .minus{color:var(--dim)}
+  .built .open{background:var(--chrome);border:1px solid var(--border);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px}
+  .built .oh{display:flex;align-items:center;gap:8px}
+  .built .oh b{font:600 10px var(--mono);color:#fff;flex:1}
+  .built .oh .r{font:8px var(--mono)} .built .oh .r span:first-child{color:var(--dim)} .built .oh .r span:last-child{color:var(--secondary)}
+  .built .fields{display:flex;gap:8px}
+  .built .f{flex:1;background:var(--raised);border:1px solid var(--border);border-radius:10px;padding:6px 10px}
+  .built .f .l{font:500 9px var(--mono);letter-spacing:1.26px;color:var(--secondary)}
+  .built .f .v{font:700 26px var(--mono);color:#fff;min-height:32px;line-height:32px}
+  .built .act{display:flex;gap:8px}
+  .built .skip{height:50px;padding:0 14px;border:1px solid var(--border);border-radius:10px;display:flex;align-items:center;font:500 10px var(--mono);letter-spacing:1.2px;color:var(--primary)}
+  .built .commit{flex:1;height:50px;border-radius:10px;background:#fff;color:var(--bg);display:flex;align-items:center;gap:10px;padding:0 14px}
+  .built .commit .g{font:700 18px var(--mono)} .built .commit .w{font:600 12px var(--mono);letter-spacing:1.2px;flex:1} .built .commit .p{font:700 16px var(--mono)}
+  .built .small{align-self:flex-start;height:32px;padding:0 10px;border:1px solid var(--border);border-radius:8px;display:flex;align-items:center;gap:6px;color:var(--secondary)}
+  .built .small span:first-child{font:700 13px var(--mono)} .built .small span:last-child{font:500 9px var(--mono);letter-spacing:.8px}
+  .built .add{height:50px;border:1px solid var(--border);border-radius:10px;display:flex;align-items:center;justify-content:center;font:500 12px var(--mono);letter-spacing:1.44px;color:var(--primary)}
+  .built .foot{font:500 9px var(--mono);color:var(--dim);text-align:center;padding-top:4px}
+
+  /* ---------- PROPOSED: Dynamic Type text styles, values from Apple's tables ---------- */
+  .prop{--lt:34px;--t2:22px;--hl:17px;--bd:17px;--fn:13px;--c1:12px;--c2:11px;--num:26px}
+  .prop[data-size="xxxl"]{--lt:40px;--t2:28px;--hl:23px;--bd:23px;--fn:19px;--c1:18px;--c2:17px;--num:33px}
+  .prop[data-size="ax3"]{--lt:52px;--t2:44px;--hl:40px;--bd:40px;--fn:33px;--c1:32px;--c2:29px;--num:52px}
+  .prop .hdr{display:flex;align-items:center;gap:6px;padding:0 12px 0 8px;border-bottom:1px solid var(--border);background:var(--bg)}
+  .prop .back{width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--n-secondary);flex-shrink:0}
+  .prop .ttl{font:700 var(--t2) var(--mono);color:#fff;flex:1;min-width:0;line-height:1.15;padding:6px 0}
+  .prop .fin{font:600 var(--c1) var(--mono);letter-spacing:.1em;color:#fff;min-height:44px;padding:0 6px;display:flex;align-items:center}
+  .prop .dots{width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--n-secondary);flex-shrink:0}
+  .prop .body{padding:20px;display:flex;flex-direction:column;gap:14px}
+  .prop .ex{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+  .prop .exh{display:flex;align-items:center;gap:8px}
+  .prop[data-size="ax3"] .exh{flex-wrap:wrap}
+  .prop .exh .i{font:var(--c2) var(--mono);color:var(--n-tertiary)}
+  .prop .exh .n{font:700 var(--hl) var(--mono);color:#fff;flex:1;min-width:0}
+  .prop .exh .c{font:var(--c1) var(--mono);letter-spacing:.06em;color:var(--n-secondary)}
+  .prop .exh .m{width:44px;height:44px;margin:-8px -8px -8px 0;display:flex;align-items:center;justify-content:center;color:var(--n-secondary)}
+  .prop .lt{display:flex;flex-direction:column;gap:4px;padding:2px 0}
+  .prop .lt .h{display:flex;gap:6px;align-items:center;font:500 var(--c2) var(--mono);letter-spacing:.12em}
+  .prop .lt .h span:first-child{color:var(--n-secondary)} .prop .lt .h span:nth-child(2){color:var(--n-tertiary)}
+  .prop .lt .h i{flex:1;height:1px;background:var(--border)}
+  .prop .lt .v{font:700 var(--fn) var(--mono);color:var(--n-secondary)}
+  .prop .rows{display:flex;flex-direction:column;gap:2px}
+  .prop .row{display:flex;align-items:center;gap:4px;min-height:44px}
+  .prop .row .i{font:var(--c1) var(--mono);min-width:18px;color:var(--n-secondary)}
+  .prop .row.planned .i{color:var(--n-tertiary)}
+  .prop .tickhit{width:44px;height:44px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .prop .tick{width:30px;height:30px;border-radius:8px;background:#fff;color:var(--bg);display:flex;align-items:center;justify-content:center}
+  .prop .row .s{flex:1;min-height:44px;display:flex;align-items:center;font:700 var(--bd) var(--mono);color:var(--primary);padding-left:4px}
+  .prop .row.planned .s{color:var(--n-tertiary)}
+  .prop .minus{width:44px;height:44px;display:flex;align-items:center;justify-content:center;font:700 var(--hl) var(--mono);color:var(--n-tertiary)}
+  .prop .open{position:relative;background:var(--chrome);border:1px solid var(--border);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px;margin:4px 0}
+  .prop .open::before,.prop .open::after{content:"";position:absolute;width:24px;height:24px;border:2px solid #fff;pointer-events:none}
+  .prop .open::before{top:-1px;left:-1px;border-right:0;border-bottom:0;border-top-left-radius:10px}
+  .prop .open::after{bottom:-1px;right:-1px;border-left:0;border-top:0;border-bottom-right-radius:10px}
+  .prop .oh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .prop .oh b{font:600 var(--fn) var(--mono);letter-spacing:.1em;color:#fff;flex:1}
+  .prop .oh .r{font:500 var(--c2) var(--mono);letter-spacing:.1em} .prop .oh .r span:first-child{color:var(--n-tertiary)} .prop .oh .r span:last-child{color:var(--n-secondary)}
+  .prop .fields{display:flex;gap:8px}
+  .prop .f{flex:1;min-width:0;background:var(--raised);border:1px solid var(--border);border-radius:10px;padding:6px 10px}
+  .prop .f .l{font:500 var(--c2) var(--mono);letter-spacing:.14em;color:var(--n-secondary)}
+  .prop .f .v{font:700 var(--num) var(--mono);color:#fff;line-height:1.25}
+  .prop .act{display:flex;gap:8px}
+  .prop .skip{min-height:50px;padding:0 14px;border:1px solid var(--border);border-radius:10px;display:flex;align-items:center;justify-content:center;font:500 var(--c1) var(--mono);letter-spacing:.12em;color:var(--primary)}
+  .prop .commit{flex:1;min-height:50px;border-radius:10px;background:#fff;color:var(--bg);display:flex;align-items:center;gap:10px;padding:8px 14px;flex-wrap:wrap}
+  .prop .commit .w{font:600 var(--c1) var(--mono);letter-spacing:.1em;flex:1} .prop .commit .p{font:700 var(--hl) var(--mono)}
+  .prop[data-size="ax3"] .fields,.prop[data-size="ax3"] .act{flex-direction:column}
+  .prop[data-size="ax3"] .act .skip{order:2}
+  .prop .small{align-self:flex-start;min-height:44px;padding:0 12px;border:1px solid var(--border);border-radius:8px;display:flex;align-items:center;gap:6px;color:var(--n-secondary);font:500 var(--c1) var(--mono);letter-spacing:.08em}
+  .prop .add{min-height:50px;border:1px solid var(--border);border-radius:10px;display:flex;align-items:center;justify-content:center;font:500 var(--c1) var(--mono);letter-spacing:.12em;color:var(--primary)}
+  .prop .foot{font:var(--fn) var(--sans);color:var(--n-tertiary);text-align:center;padding-top:4px}
+
+  /* ---------- proposals ---------- */
+  .legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--mute);margin-bottom:8px}
+  .sev{font-family:var(--mono);font-size:10px;letter-spacing:.14em;padding:3px 7px;border-radius:5px;border:1px solid;white-space:nowrap}
+  .sev.crit{color:#0C0C0D;background:#fff;border-color:#fff}
+  .sev.high{color:#fff;border-color:#fff}
+  .sev.med{color:var(--mute);border-color:#55575C}
+  .sev.low{color:#7E8086;border-color:#3A3B40;border-style:dashed}
+  .card{border:1px solid var(--line);border-radius:16px;background:#0E0E10;padding:20px;margin-bottom:16px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px}
+  .card[data-state="accept"]{border-color:#fff}
+  .card[data-state="skip"]{opacity:.55}
+  .card h3{font-family:var(--mono);font-size:16px;letter-spacing:.04em;color:#fff;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:10px}
+  .card h3 .id{color:var(--mute);font-weight:400}
+  .card p{font-size:14px;color:#C9CACE;margin-bottom:8px}
+  .card .why{font-size:13px;color:var(--mute);border-left:2px solid var(--line);padding-left:10px;margin:10px 0}
+  .card .why code{font-size:11px}
+  .card .where{font-size:12px;color:var(--mute);margin-top:8px}
+  .decide{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;align-items:center}
+  .decide button{font-family:var(--mono);font-size:11px;letter-spacing:.14em;min-height:40px;padding:0 16px;border-radius:9px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--ink)}
+  .decide button[data-v="accept"][aria-pressed="true"]{background:#fff;color:#0C0C0D;border-color:#fff;font-weight:600}
+  .decide button[data-v="skip"][aria-pressed="true"]{border-color:#fff;color:#fff}
+  .decide input{flex:1;min-width:160px;min-height:40px;background:#111113;border:1px solid var(--line);border-radius:9px;color:var(--ink);font:13px var(--sans);padding:0 12px}
+  .decide input::placeholder{color:#84868B}
+  .ba{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start}
+  .ba > div{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px;min-width:0}
+  .ba .tag{font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--mute);margin-bottom:10px}
+  .ba.one{grid-template-columns:1fr}
+  .sw{display:flex;align-items:center;gap:10px;font-size:12px;margin:6px 0}
+  .sw i{width:18px;height:18px;border-radius:4px;border:1px solid #333;flex-shrink:0}
+  .sw b{font-family:var(--mono);font-weight:500}
+  .fail{color:#FF8A8A} .pass{color:#9BE29B}
+  table{border-collapse:collapse;width:100%;font-size:12px}
+  td,th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
+  th{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--mute);font-weight:500}
+  td code{font-size:11px}
+
+  .kept{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+  .kept > div{border:1px solid var(--line);border-radius:14px;padding:16px;font-size:14px;color:#C9CACE}
+  .kept b{display:block;font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:#fff;margin-bottom:6px}
+
+  /* ---------- sticky tally ---------- */
+  .tally{position:fixed;left:0;right:0;bottom:0;background:rgba(12,12,13,.96);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+  .tally .in{max-width:1180px;margin:0 auto;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+  .tally .count{font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:var(--mute);flex:1;min-width:200px}
+  .tally .count b{color:#fff}
+  .tally button{font-family:var(--mono);font-size:11px;letter-spacing:.14em;min-height:44px;padding:0 18px;border-radius:10px;cursor:pointer;border:1px solid #fff;background:#fff;color:#0C0C0D;font-weight:600}
+  .tally button.ghost{background:transparent;color:#fff}
+  .tally .msg{font-family:var(--mono);font-size:11px;color:#9BE29B;min-width:70px}
+
+  @media (max-width:900px){
+    .card{grid-template-columns:1fr}
+  }
+  @media (max-width:520px){
+    body{padding:24px 16px 180px}
+    h1{font-size:26px}
+    .ba{grid-template-columns:1fr}
+    .phone{width:340px;height:760px}
+  }
+  @media (prefers-reduced-motion:no-preference){ .card{transition:border-color .15s,opacity .15s} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">Kaizen · design review against Apple's HIG · 30 Oct 2026</div>
+  <h1>WHAT TO FIX, FOR CONFIRMATION</h1>
+  <div class="lede">
+    <p>The app has a real point of view: a monochrome logbook where nothing grades you, a direction is a glyph
+      rather than a colour, and exactly one row on the logging screen is open. That idea is worth keeping, and
+      none of the changes below touch it.</p>
+    <p>What stands between it and a shippable iOS app is mostly <b>legibility</b>. Every font size is fixed, so
+      nothing follows Dynamic Type. 58 call sites draw text at 8–10&nbsp;pt, below Apple's 11&nbsp;pt floor. The
+      <code>dim</code> grey that carries hints and dates is 2.1:1 on a panel, against a 4.5:1 minimum. There's
+      also no swipe-back on any pushed screen.</p>
+    <p>Mark each proposal <b>Accept</b> or <b>Skip</b>, add a note if you want, then press <b>Copy decisions</b> and paste the result back into the chat.
+      Your choices are kept in this browser only.</p>
+    <div class="verdict">RATING · CRITICAL ISSUES (3) · THEN GOOD</div>
+  </div>
+</header>
+
+<h2>THE LOGGING SCREEN, BEFORE AND AFTER</h2>
+<p class="lede" style="font-size:14px">This is the screen used with a barbell waiting, so it's the one to judge. Both phones
+  show the same moment: bench press done, set 2 of incline press open, with the fields pre-filled from last time as
+  ADR&nbsp;0006 says. On the right, every proposal is applied. Switch the text size to see the main problem: the
+  built screen doesn't move at all.</p>
+
+<div class="controls">
+  <div class="seg" role="group" aria-label="Text size">
+    <button data-size="default" aria-pressed="true">LARGE (DEFAULT)</button>
+    <button data-size="xxxl" aria-pressed="false">XXXLARGE</button>
+    <button data-size="ax3" aria-pressed="false">AX3</button>
+  </div>
+  <label class="chk"><input type="checkbox" id="hits"> SHOW HIT AREAS</label>
+</div>
+
+<div class="rail" id="phones">
+  <figure>
+    <figcaption>As built<b>Fixed sizes from the Swift as it is today. Red outlines are hit areas under 44&nbsp;pt.</b></figcaption>
+    <div class="phone built">
+      <div class="status"></div>
+      <div class="hdr">
+        <span class="back hit">‹</span>
+        <span class="ttl">PUSH DAY</span>
+        <span class="fin hit ok">[ FINISH ]</span>
+        <span class="dots hit">⋯</span>
+      </div>
+      <div class="scroll"><div class="body">
+        <div class="ex">
+          <div class="exh"><span class="i">1</span><span class="n">BARBELL BENCH PRESS</span><span class="c">3 / 3 SETS</span><span class="m hit">⋯</span></div>
+          <div class="rows">
+            <div class="row"><span class="i">1</span><span class="tick hit">✓</span><span class="s">80 × 8</span><span class="minus hit">−</span></div>
+            <div class="row"><span class="i">2</span><span class="tick hit">✓</span><span class="s">80 × 8</span><span class="minus hit">−</span></div>
+            <div class="row"><span class="i">3</span><span class="tick hit">✓</span><span class="s">80 × 6</span><span class="minus hit">−</span></div>
+          </div>
+          <div class="small hit"><span>+</span><span>SET 4</span></div>
+        </div>
+        <div class="ex">
+          <div class="exh"><span class="i">2</span><span class="n">INCLINE DUMBBELL PRESS</span><span class="c">1 / 3 SETS</span><span class="m hit">⋯</span></div>
+          <div class="lt">
+            <div class="h"><span>LAST TIME</span><span>15 OCT</span><i></i></div>
+            <div class="v">24 × 10&nbsp;&nbsp;&nbsp;24 × 10&nbsp;&nbsp;&nbsp;24 × 8</div>
+          </div>
+          <div class="rows">
+            <div class="row"><span class="i">1</span><span class="tick hit">✓</span><span class="s">26 × 10</span><span class="minus hit">−</span></div>
+            <div class="open">
+              <div class="oh"><b>SET 2</b><span class="r"><span>REST</span> <span>1:24</span></span></div>
+              <div class="fields">
+                <div class="f"><div class="l">KG</div><div class="v">24</div></div>
+                <div class="f"><div class="l">REPS</div><div class="v">10</div></div>
+              </div>
+              <div class="act">
+                <span class="skip hit ok">SKIP</span>
+                <span class="commit hit ok"><span class="g">✓</span><span class="w">SET DONE</span><span class="p">24 × 10</span></span>
+              </div>
+            </div>
+            <div class="row planned"><span class="i">3</span><span class="gap30"></span><span class="s">—</span><span class="minus hit">−</span></div>
+          </div>
+          <div class="small hit"><span>+</span><span>SET 4</span></div>
+        </div>
+        <div class="ex">
+          <div class="exh"><span class="i">3</span><span class="n">CABLE FLY</span><span class="c">0 / 3 SETS</span><span class="m hit">⋯</span></div>
+          <div class="rows">
+            <div class="row planned"><span class="i">1</span><span class="gap30"></span><span class="s">—</span></div>
+            <div class="row planned"><span class="i">2</span><span class="gap30"></span><span class="s">—</span></div>
+            <div class="row planned"><span class="i">3</span><span class="gap30"></span><span class="s">—</span><span class="minus hit">−</span></div>
+          </div>
+        </div>
+        <div class="add hit ok">+  ADD EXERCISE</div>
+        <div class="foot">A PLAN IS NEVER A CAP. NOTHING HERE GRADES YOU.</div>
+      </div></div>
+      <nav class="tabbar">
+        <a href="#" onclick="return false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 16l5-6 4 3 5-7 4 4"/></svg><span>WEIGHT</span></a>
+        <a href="#" onclick="return false" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 12h10"/><rect x="3" y="6" width="2" height="12"/><rect x="18" y="6" width="2" height="12"/><rect x="6.25" y="9" width="1.5" height="6"/><rect x="16.25" y="9" width="1.5" height="6"/></svg><span>TRAIN</span></a>
+      </nav>
+      <div class="home"><i></i></div>
+      <div class="scan"></div>
+    </div>
+  </figure>
+
+  <figure>
+    <figcaption>Proposed<b>Text styles that scale, a new grey ladder, 44&nbsp;pt targets, and the brackets used to mark the open row. Blue outlines are hit areas of 44&nbsp;pt or more.</b></figcaption>
+    <div class="phone prop" data-size="default">
+      <div class="status"></div>
+      <div class="hdr">
+        <span class="back hit ok" aria-label="Back"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2L2 10l8 8"/></svg></span>
+        <span class="ttl">PUSH DAY</span>
+        <span class="fin hit ok">[ FINISH ]</span>
+        <span class="dots hit ok" aria-label="More"><svg width="20" height="4" viewBox="0 0 20 4" fill="currentColor"><circle cx="2" cy="2" r="2"/><circle cx="10" cy="2" r="2"/><circle cx="18" cy="2" r="2"/></svg></span>
+      </div>
+      <div class="scroll"><div class="body">
+        <div class="ex">
+          <div class="exh"><span class="i">1</span><span class="n">BARBELL BENCH PRESS</span><span class="c">3 / 3 SETS</span><span class="m hit ok"><svg width="18" height="4" viewBox="0 0 20 4" fill="currentColor"><circle cx="2" cy="2" r="2"/><circle cx="10" cy="2" r="2"/><circle cx="18" cy="2" r="2"/></svg></span></div>
+          <div class="rows">
+            <div class="row"><span class="i">1</span><span class="tickhit hit ok"><span class="tick"><svg width="14" height="11" viewBox="0 0 14 11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 5.5l4 4 7-8"/></svg></span></span><span class="s">80 × 8</span></div>
+            <div class="row"><span class="i">2</span><span class="tickhit hit ok"><span class="tick"><svg width="14" height="11" viewBox="0 0 14 11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 5.5l4 4 7-8"/></svg></span></span><span class="s">80 × 8</span></div>
+            <div class="row"><span class="i">3</span><span class="tickhit hit ok"><span class="tick"><svg width="14" height="11" viewBox="0 0 14 11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 5.5l4 4 7-8"/></svg></span></span><span class="s">80 × 6</span></div>
+          </div>
+          <div class="small hit ok">+ SET 4</div>
+        </div>
+        <div class="ex">
+          <div class="exh"><span class="i">2</span><span class="n">INCLINE DUMBBELL PRESS</span><span class="c">1 / 3 SETS</span><span class="m hit ok"><svg width="18" height="4" viewBox="0 0 20 4" fill="currentColor"><circle cx="2" cy="2" r="2"/><circle cx="10" cy="2" r="2"/><circle cx="18" cy="2" r="2"/></svg></span></div>
+          <div class="lt">
+            <div class="h"><span>LAST TIME</span><span>15 OCT</span><i></i></div>
+            <div class="v">24 × 10&nbsp;&nbsp;&nbsp;24 × 10&nbsp;&nbsp;&nbsp;24 × 8</div>
+          </div>
+          <div class="rows">
+            <div class="row"><span class="i">1</span><span class="tickhit hit ok"><span class="tick"><svg width="14" height="11" viewBox="0 0 14 11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 5.5l4 4 7-8"/></svg></span></span><span class="s">26 × 10</span></div>
+            <div class="open">
+              <div class="oh"><b>SET 2</b><span class="r"><span>REST</span> <span>1:24</span></span></div>
+              <div class="fields">
+                <div class="f"><div class="l">KG</div><div class="v">24</div></div>
+                <div class="f"><div class="l">REPS</div><div class="v">10</div></div>
+              </div>
+              <div class="act">
+                <span class="skip hit ok">SKIP</span>
+                <span class="commit hit ok"><svg width="16" height="13" viewBox="0 0 14 11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 5.5l4 4 7-8"/></svg><span class="w">SET DONE</span><span class="p">24 × 10</span></span>
+              </div>
+            </div>
+            <div class="row planned"><span class="i">3</span><span class="tickhit"></span><span class="s">—</span><span class="minus hit ok">−</span></div>
+          </div>
+          <div class="small hit ok">+ SET 4</div>
+        </div>
+        <div class="ex">
+          <div class="exh"><span class="i">3</span><span class="n">CABLE FLY</span><span class="c">0 / 3 SETS</span><span class="m hit ok"><svg width="18" height="4" viewBox="0 0 20 4" fill="currentColor"><circle cx="2" cy="2" r="2"/><circle cx="10" cy="2" r="2"/><circle cx="18" cy="2" r="2"/></svg></span></div>
+          <div class="rows">
+            <div class="row planned"><span class="i">1</span><span class="tickhit"></span><span class="s">—</span></div>
+            <div class="row planned"><span class="i">2</span><span class="tickhit"></span><span class="s">—</span></div>
+            <div class="row planned"><span class="i">3</span><span class="tickhit"></span><span class="s">—</span><span class="minus hit ok">−</span></div>
+          </div>
+        </div>
+        <div class="add hit ok">+  ADD EXERCISE</div>
+        <div class="foot">A plan is never a cap. Nothing here grades you.</div>
+      </div></div>
+      <nav class="tabbar">
+        <a href="#" onclick="return false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 16l5-6 4 3 5-7 4 4"/></svg><span>WEIGHT</span></a>
+        <a href="#" onclick="return false" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 12h10"/><rect x="3" y="6" width="2" height="12"/><rect x="18" y="6" width="2" height="12"/><rect x="6.25" y="9" width="1.5" height="6"/><rect x="16.25" y="9" width="1.5" height="6"/></svg><span>TRAIN</span></a>
+      </nav>
+      <div class="home"><i></i></div>
+    </div>
+  </figure>
+</div>
+
+<h2>PROPOSALS, IN THE ORDER TO BUILD THEM</h2>
+<div class="legend">
+  <span><span class="sev crit">CRITICAL</span> accessibility failure</span>
+  <span><span class="sev high">HIGH</span> real friction</span>
+  <span><span class="sev med">MEDIUM</span> suboptimal</span>
+  <span><span class="sev low">LOW</span> polish</span>
+</div>
+
+<div id="cards">
+
+<!-- P1 -->
+<article class="card" data-id="P1">
+  <div>
+    <h3><span class="id">P1</span> Text scales with Dynamic Type, nothing below 11 pt <span class="sev crit">CRITICAL</span></h3>
+    <p><code>hudLabel(_:)</code> and <code>hudDisplay(_:)</code> take a fixed point size, so no text in the app follows the
+      system text-size setting. 58 call sites draw text at 8, 9 or 10&nbsp;pt (13 × 8&nbsp;pt, 23 × 9&nbsp;pt, 22 × 10&nbsp;pt), including
+      <code>LAST TIME</code>, <code>REST</code>, the set count and the swipe hint.</p>
+    <p>The fix: both helpers take a <code>Font.TextStyle</code>, and the large numbers use <code>@ScaledMetric</code>. Monospace,
+      tracking and weight stay the same. At accessibility sizes, the two fields and the SKIP/SET DONE pair stack
+      vertically (try AX3 above).</p>
+<pre>static func hudLabel(_ style: Font.TextStyle, weight: Font.Weight = .medium) -&gt; Font {
+    .system(style, design: .monospaced, weight: weight)
+}
+// big readouts keep their size at the default setting and scale from there
+@ScaledMetric(relativeTo: .title2) private var fieldSize: CGFloat = 26
+@Environment(\.dynamicTypeSize) private var typeSize   // .isAccessibilitySize → VStack</pre>
+    <div class="why"><code>typography.md › Ensuring legibility</code> lists iOS as "17 pt" by default and "11 pt" minimum.
+      <code>typography.md › Supporting Dynamic Type</code>: "Make sure your app's layout adapts to all font sizes." For layout, it suggests that at large sizes you "consider using a stacked layout".</div>
+  </div>
+  <div>
+    <table>
+      <tr><th>NOW</th><th>BECOMES</th><th>AT DEFAULT</th></tr>
+      <tr><td><code>8</code> <code>9</code> <code>10</code></td><td><code>.caption2</code></td><td>11 pt</td></tr>
+      <tr><td><code>11</code> <code>12</code></td><td><code>.caption</code></td><td>12 pt</td></tr>
+      <tr><td><code>13</code> <code>14</code></td><td><code>.footnote</code></td><td>13 pt</td></tr>
+      <tr><td><code>15</code> <code>16</code> <code>17</code></td><td><code>.headline</code> / <code>.body</code></td><td>17 pt</td></tr>
+      <tr><td><code>20</code> <code>22</code></td><td><code>.title2</code></td><td>22 pt</td></tr>
+      <tr><td><code>32</code> (screen title)</td><td><code>.largeTitle</code></td><td>34 pt</td></tr>
+      <tr><td><code>26</code> <code>56</code> (numbers)</td><td><code>@ScaledMetric</code></td><td>unchanged</td></tr>
+    </table>
+    <p class="where" style="margin-top:12px">Touches <code>Shared/HUDTheme.swift</code> and every call site. It's mechanical but wide.
+      Run it once at AX3 per screen. The Live Activity stays fixed, since widgets size their own text.</p>
+    <div class="decide"><button data-v="accept" aria-pressed="false">ACCEPT</button><button data-v="skip" aria-pressed="false">SKIP</button><input placeholder="Note (optional)" aria-label="Note for P1"></div>
+  </div>
+</article>
+
+<!-- P2 -->
+<article class="card" data-id="P2">
+  <div>
+    <h3><span class="id">P2</span> A grey ladder that passes 4.5:1 <span class="sev crit">CRITICAL</span></h3>
+    <p><code>HUD.dim</code> (<code>#4A4C51</code>) is used as a <b>text</b> colour: the swipe hint, Last Time's date, the
+      <code>REST</code> label, set numbers, weigh-in deltas, the series labels and footers. On a panel it reaches
+      2.10:1, and 1.94:1 inside a field. Lifting it alone would make it nearly the same grey as <code>secondary</code>, so the proposal moves the whole ladder up one step.</p>
+    <p>Under <b>Increase Contrast</b> (<code>@Environment(\.colorSchemeContrast)</code>), <code>tertiary</code> becomes
+      <code>secondary</code> and <code>border</code> becomes <code>#4A4C51</code>.</p>
+    <div class="why"><code>accessibility.md › Vision</code> sets "Up to 17 pts … 4.5:1". The same section says: "If your app doesn't provide this
+      minimum contrast by default, ensure it at least provides a higher contrast color scheme when the system setting
+      Increase Contrast is turned on."</div>
+  </div>
+  <div class="ba">
+    <div><div class="tag">NOW · ON #161618 PANEL</div>
+      <div class="sw"><i style="background:#E6E6E8"></i><span><b>primary</b> E6E6E8 · 14.50 <span class="pass">✓</span></span></div>
+      <div class="sw"><i style="background:#909297"></i><span><b>secondary</b> 909297 · 5.80 <span class="pass">✓</span></span></div>
+      <div class="sw"><i style="background:#4A4C51"></i><span><b>dim</b> 4A4C51 · 2.10 <span class="fail">✗</span></span></div>
+      <p style="font:8px var(--mono);color:#4A4C51;margin-top:10px">SWIPE A ROW TO DELETE IT</p>
+    </div>
+    <div><div class="tag">PROPOSED · ON #161618 PANEL</div>
+      <div class="sw"><i style="background:#E6E6E8"></i><span><b>primary</b> E6E6E8 · 14.50 <span class="pass">✓</span></span></div>
+      <div class="sw"><i style="background:#AEB0B5"></i><span><b>secondary</b> AEB0B5 · 8.33 <span class="pass">✓</span></span></div>
+      <div class="sw"><i style="background:#84868B"></i><span><b>tertiary</b> 84868B · 4.96 <span class="pass">✓</span> (4.57 on raised)</span></div>
+      <div class="sw"><i style="background:#4A4C51"></i><span><b>placeholder</b> 4A4C51 · empty-field dash only, never words</span></div>
+      <p style="font:500 11px var(--mono);letter-spacing:.12em;color:#84868B;margin-top:10px">SWIPE A ROW TO DELETE IT</p>
+    </div>
+    <div style="grid-column:1/-1">
+      <p class="where" style="margin:0">Changes 3 lines in <code>HUD</code> plus a rename (<code>dim</code> → <code>tertiary</code>, the dash in an empty field → <code>placeholder</code>).
+        The monochrome rule stays: these are still greys.</p>
+      <div class="decide"><button data-v="accept" aria-pressed="false">ACCEPT</button><button data-v="skip" aria-pressed="false">SKIP</button><input placeholder="Note (optional)" aria-label="Note for P2"></div>
+    </div>
+  </div>
+</article>
+
+<!-- P3 -->
+<article class="card" data-id="P3">
+  <div>
+    <h3><span class="id">P3</span> Name the five glyph-only buttons for VoiceOver <span class="sev crit">CRITICAL</span></h3>
+    <p>Five buttons are just a text glyph with no <code>accessibilityLabel</code>. VoiceOver reads out the name of the character, so
+      people hear something like "left-pointing angle quotation mark" or "midline horizontal ellipsis" where they should hear
+      "Back" and "More". Swapping them for SF Symbols gets you the right weight and Dynamic Type sizing too.</p>
+<pre>Button { dismiss() } label: { Image(systemName: "chevron.backward") }
+    .accessibilityLabel("Back")
+Menu { … } label: { Image(systemName: "ellipsis") }
+    .accessibilityLabel("Exercise options")   // "Session options" in the header</pre>
+    <div class="why"><code>accessibility.md › Vision</code>: "Describe your app's interface and content for VoiceOver." The same section on the tick: <code>HUDTick</code>'s label "Logged, tap to undo" is good.</div>
+  </div>
+  <div>
+    <table>
+      <tr><th>WHERE</th><th>GLYPH</th><th>LABEL</th></tr>
+      <tr><td><code>SessionLoggingView.swift:230</code></td><td>‹</td><td>Back</td></tr>
+      <tr><td><code>SessionLoggingView.swift:251</code></td><td>⋯</td><td>Session options</td></tr>
+      <tr><td><code>SessionLoggingView.swift:315</code></td><td>⋯</td><td>Exercise options</td></tr>
+      <tr><td><code>TrainView.swift:216</code></td><td>⋯</td><td>Session options</td></tr>
+      <tr><td><code>TrainView.swift:279</code></td><td>⋯</td><td>Routine options</td></tr>
+    </table>
+    <div class="decide"><button data-v="accept" aria-pressed="false">ACCEPT</button><button data-v="skip" aria-pressed="false">SKIP</button><input placeholder="Note (optional)" aria-label="Note for P3"></div>
+  </div>
+</article>
+
+<!-- P4 -->
+<article class="card" data-id="P4">
+  <div>
+    <h3><span class="id">P4</span> Bring back swipe-to-go-back <span class="sev high">HIGH</span></h3>
+    <p>12 pushed screens set <code>.navigationBarHidden(true)</code> and draw their own header. Hiding the bar this way
+      also turns off the edge-swipe back gesture, and nothing in the repo turns it back on. That leaves a 24&nbsp;pt-wide
+      <code>‹</code> at the top-left of the screen as the only way back, which is the hardest corner to reach one-handed.</p>
+    <p>The smallest fix keeps every custom header and switches the gesture back on once, for the whole app:</p>
+<pre>extension UINavigationController: @retroactive UIGestureRecognizerDelegate {
+    override open func viewDidLoad() {
+        super.viewDidLoad()
+        interactivePopGestureRecognizer?.delegate = self
+    }
+    public func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -&gt; Bool {
+        viewControllers.count &gt; 1
+    }
+}</pre>
+    <div class="why"><code>designing-for-ios.md › Best practices</code>: "it's especially important to let people swipe to navigate back."</div>
+  </div>
+  <div class="ba one">
+    <div><div class="tag">TRADE-OFF</div>
+      <p style="font-size:13px;color:#C9CACE">On the logging screen, swiping back leaves the Session in progress, which is what the <code>‹</code> already does. The RESUME card on Train brings you back, so nothing is lost.
+        The other option is to move to a real navigation bar with custom <code>ToolbarItem</code>s. That's more correct but touches every header, so I'd do it only if the extension misbehaves on iOS&nbsp;27.</p>
+      <p class="where">Verify on a device. The gesture's behaviour with a hidden bar has changed between iOS releases.</p>
+      <div class="decide"><button data-v="accept" aria-pressed="false">ACCEPT</button><button data-v="skip" aria-pressed="false">SKIP</button><input placeholder="Note (optional)" aria-label="Note for P4"></div>
+    </div>
+  </div>
+</article>
+
+<!-- P5 -->
+<article class="card" data-id="P5">
+  <div>
+    <h3><span class="id">P5</span> One control per written set, at 44 pt <span class="sev high">HIGH</span></h3>
+    <p>A written row has a 30×30 tick and a 30×34 <code>−</code> with 8&nbsp;pt between them, and <b>both do the same thing</b>: <code>untick</code>, which deletes the set and
+      sends its numbers back to the open row. That's two small targets for one action, and it gets used with chalky hands.</p>
+    <p>The fix: remove the <code>−</code> from written rows. The tick's hit area grows to 44×44 while the visible box stays 30&nbsp;pt. The
+      planned row's <code>−</code> (drop a set) and the exercise <code>⋯</code> go to 44×44 as well, and so does <code>+ SET</code> (32&nbsp;pt now).</p>
+<pre>.frame(width: 30, height: 30)          // the box people see
+.frame(width: HUD.tapTarget, height: HUD.tapTarget)
+.contentShape(.rect)                   // the box people hit</pre>
+    <div class="why"><code>accessibility.md › Mobility</code> sets "44x44 pt" as the default, and adds: "Consider spacing between controls as important as size."
+      <code>buttons.md › Best practices</code>: "a button needs a hit region of at least 44x44 pt."</div>
+  </div>
+  <div class="ba">
+    <div class="built" style="background:var(--panel)"><div class="tag">NOW</div>
+      <div class="row hits" style="display:flex;align-items:center;gap:8px"><span class="i" style="font:10px var(--mono);color:#909297;width:14px">1</span><span class="tick hit">✓</span><span class="s" style="flex:1;font:700 15px var(--mono)">26 × 10</span><span class="minus hit">−</span></div>
+      <p class="where">Two 30&nbsp;pt targets, 8&nbsp;pt apart, same action</p>
+    </div>
+    <div class="prop" data-size="default" style="background:var(--panel)"><div class="tag">PROPOSED</div>
+      <div class="row hits" style="display:flex;align-items:center;gap:4px;min-height:44px"><span class="i" style="font:12px var(--mono);color:#AEB0B5;min-width:18px">1</span><span class="tickhit hit ok"><span class="tick"><svg width="14" height="11" viewBox="0 0 14 11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 5.5l4 4 7-8"/></svg></span></span><span class="s" style="flex:1;font:700 17px var(--mono);padding-left:4px">26 × 10</span></div>
+      <p class="where">One 44&nbsp;pt target, same look</p>
+    </div>
+    <div style="grid-column:1/-1"><div class="decide"><button data-v="accept" aria-pressed="false">ACCEPT</button><button data-v="skip" aria-pressed="false">SKIP</button><input placeholder="Note (optional)" aria-label="Note for P5"></div></div>
+  </div>
+</article>
+
+<!-- P6 -->
+<article class="card" data-id="P6">
+  <div>
+    <h3><span class="id">P6</span> Uppercase mono for labels, sentence case for sentences <span class="sev high">HIGH</span></h3>
+    <p>The house voice is uppercase tracked monospace, and it's a good voice for <b>labels and numbers</b>. It's a hard one to read for
+      whole sentences, such as the empty states, footers and the "NO PLAN" note. Inside system menus it looks foreign too: <code>MOVE UP</code> and
+      <code>DISCARD SESSION</code> sit in an SF&nbsp;Pro menu, while the confirmation dialogs say "Discard" and "Keep logging".</p>
+    <p>One rule: <b>three words or fewer and no full stop</b> stays <code>UPPERCASE MONO</code>. Anything that reads as a sentence uses
+      <code>.system(.footnote)</code> in sentence case. System menus and dialogs use title case, as Apple does: "Move Up", "Discard Session".</p>
+    <div class="why"><code>writing.md › Best practices</code>: "Choose a style for each UI element type and use it consistently throughout your app."
+      <code>buttons.md › Content</code>: "Using title-style capitalization, consider starting the label with a verb."</div>
+  </div>
+  <div class="ba">
+    <div><div class="tag">NOW</div>
+      <p style="font:500 10px var(--mono);color:#909297">ADD AN EXERCISE AND LOG THE SETS YOU DO. A SESSION WITH NO SETS IN IT IS NOT KEPT.</p>
+      <div style="margin-top:12px;border:1px solid #333;border-radius:12px;background:#252528;font:15px var(--sans)">
+        <div style="padding:10px 14px;border-bottom:1px solid #333">MOVE UP</div><div style="padding:10px 14px;border-bottom:1px solid #333">SWITCH EXERCISE</div><div style="padding:10px 14px;color:#FF6B6B">DELETE EXERCISE</div></div>
+    </div>
+    <div><div class="tag">PROPOSED</div>
+      <p style="font:13px var(--sans);color:#AEB0B5">Add an exercise and log the sets you do. A session with no sets in it isn't kept.</p>
+      <div style="margin-top:12px;border:1px solid #333;border-radius:12px;background:#252528;font:15px var(--sans)">
+        <div style="padding:10px 14px;border-bottom:1px solid #333">Move Up</div><div style="padding:10px 14px;border-bottom:1px solid #333">Switch Exercise</div><div style="padding:10px 14px;color:#FF6B6B">Delete Exercise</div></div>
+    </div>
+    <div style="grid-column:1/-1"><p class="where" style="margin:0">Keeps: <code>SET DONE</code>, <code>LAST TIME</code>, <code>[ FINISH ]</code>, tab labels, every number. Changes copy in
+      <code>Localizable.xcstrings</code> (both languages) and about a dozen <code>Text</code> views.</p>
+      <div class="decide"><button data-v="accept" aria-pressed="false">ACCEPT</button><button data-v="skip" aria-pressed="false">SKIP</button><input placeholder="Note (optional)" aria-label="Note for P6"></div></div>
+  </div>
+</article>
+
+<!-- P7 -->
+<article class="card" data-id="P7">
+  <div>
+    <h3><span class="id">P7</span> The Weight intro plays once, and never under Reduce Motion <span class="sev med">MEDIUM</span></h3>
+    <p><code>RootView</code> switches between tabs with a <code>switch</code>, so each visit to Weight builds a fresh <code>WeightView</code>,
+      and its <code>bootPhase</code> starts at 0 again. Every time you go there, the panels fade and rise in, the sparkline
+      redraws over 0.9&nbsp;s, and the 7-day average counts up from 0.0. Nothing checks Reduce Motion.</p>
+<pre>@Environment(\.accessibilityReduceMotion) private var reduceMotion
+private static var hasBooted = false   // once per launch
+// in runBootSequence(): if reduceMotion || Self.hasBooted { bootPhase = 2; return }</pre>
+    <div class="why"><code>motion.md › Providing feedback</code>: "In apps, generally avoid adding motion to UI interactions that occur frequently."
+      <code>motion.md › Best practices</code>: "Make motion optional."</div>
+  </div>
+  <div class="ba one"><div><div class="tag">ALSO</div>
+    <p style="font-size:13px;color:#C9CACE"><code>HUDTickingNumber</code> should start at <code>value</code> instead of 0 when Reduce Motion is on.
+      Have it read the same environment value.</p>
+    <div class="decide"><button data-v="accept" aria-pressed="false">ACCEPT</button><button data-v="skip" aria-pressed="false">SKIP</button><input placeholder="Note (optional)" aria-label="Note for P7"></div></div></div>
+</article>
+
+<!-- P8 -->
+<article class="card" data-id="P8">
+  <div>
+    <h3><span class="id">P8</span> A tap you can feel when a set is written <span class="sev med">MEDIUM</span></h3>
+    <p>When you tick a set, the only feedback is visual: a row collapses and the next one opens. Between sets you're often not
+      looking at the phone, and one haptic confirms the write without a glance. It's a light impact, not a celebration, because nothing here grades you.</p>
+<pre>.sensoryFeedback(.impact(weight: .medium), trigger: session.setCount)
+// SKIP and UNDO: .sensoryFeedback(.selection, trigger: dropped?.id)</pre>
+    <div class="why"><code>motion.md › Best practices</code>: "supplement visual feedback by also using alternatives like haptics and audio to communicate."</div>
+  </div>
+  <div class="ba one"><div><div class="tag">WHERE</div>
+    <p style="font-size:13px;color:#C9CACE">One modifier on <code>SessionLoggingView</code>'s <code>ScrollView</code>. The system respects the user's own
+      haptics setting, so no toggle is needed.</p>
+    <div class="decide"><button data-v="accept" aria-pressed="false">ACCEPT</button><button data-v="skip" aria-pressed="false">SKIP</button><input placeholder="Note (optional)" aria-label="Note for P8"></div></div></div>
+</article>
+
+<!-- P9 -->
+<article class="card" data-id="P9">
+  <div>
+    <h3><span class="id">P9</span> Brackets mark where you are, nowhere else <span class="sev med">MEDIUM · CRAFT</span></h3>
+    <p>The corner brackets are the app's most recognisable mark, but right now they decorate whatever uses <code>HUDPanel</code>: the
+      weight trend and the resume card. The open row, which is the one thing on the logging screen that's "now", gets none.</p>
+    <p>The proposal gives them one meaning: <b>brackets = you are here</b>. They go on the open row and on the in-progress Session card, and come off the
+      trend panel. That fits the app's own rule that exactly one row is open, and it makes the signature carry information.</p>
+    <div class="why"><code>branding.md</code>: "Ensure branding always defers to content." The skill's craft lens asks whether
+      structure encodes information. Here it would, and that part is my judgment rather than a guideline.</div>
+  </div>
+  <div class="ba">
+    <div><div class="tag">NOW · WEIGHT PANEL</div>
+      <div style="position:relative;background:#161618;border:1px solid #2C2D30;border-radius:16px;padding:14px">
+        <span style="position:absolute;top:-1px;left:-1px;width:26px;height:26px;border:2px solid #fff;border-right:0;border-bottom:0;border-top-left-radius:16px"></span>
+        <span style="position:absolute;bottom:-1px;right:-1px;width:26px;height:26px;border:2px solid #fff;border-left:0;border-top:0;border-bottom-right-radius:16px"></span>
+        <div style="font:500 11px var(--mono);letter-spacing:.18em;color:#909297">7-DAY AVERAGE</div>
+        <div style="font:700 40px var(--mono);color:#fff">82.4 <span style="font:11px var(--mono);color:#909297">KG</span></div>
+      </div>
+    </div>
+    <div><div class="tag">PROPOSED · OPEN ROW</div>
+      <div class="prop" data-size="default"><div class="open" style="margin:0">
+        <div class="oh"><b>SET 2</b><span class="r"><span>REST</span> <span>1:24</span></span></div>
+        <div class="fields"><div class="f"><div class="l">KG</div><div class="v" style="font-size:20px">24</div></div><div class="f"><div class="l">REPS</div><div class="v" style="font-size:20px">10</div></div></div>
+      </div></div>
+    </div>
+    <div style="grid-column:1/-1"><p class="where" style="margin:0"><code>HUDPanel</code>'s <code>brackets</code> default flips to <code>false</code>. The open block and <code>resumeCard</code> pass <code>true</code>.</p>
+      <div class="decide"><button data-v="accept" aria-pressed="false">ACCEPT</button><button data-v="skip" aria-pressed="false">SKIP</button><input placeholder="Note (optional)" aria-label="Note for P9"></div></div>
+  </div>
+</article>
+
+<!-- P10 -->
+<article class="card" data-id="P10">
+  <div>
+    <h3><span class="id">P10</span> Remove the scanlines <span class="sev low">LOW · CRAFT</span></h3>
+    <p>At 1.2% white every 3&nbsp;pt, the texture lifts <code>#0C0C0D</code> to about <code>#0F0F10</code> on one line in three. You can't see that
+      on an OLED at gym brightness, but it still costs a full-screen <code>Canvas</code> layered over every view. It also belongs to a
+      sci-fi HUD, which isn't what ADR&nbsp;0004 chose: the brand is a plate and a logbook.</p>
+    <div class="why">This is the "remove one accessory" check. Removing it loses nothing you can see. My judgment, not a guideline.</div>
+  </div>
+  <div class="ba one"><div><div class="tag">WHERE</div>
+    <p style="font-size:13px;color:#C9CACE">Delete <code>HUDScanlines</code> and its one use in <code>RootView</code>, and change the README line "Corner brackets and a scanline texture".</p>
+    <div class="decide"><button data-v="accept" aria-pressed="false">ACCEPT</button><button data-v="skip" aria-pressed="false">SKIP</button><input placeholder="Note (optional)" aria-label="Note for P10"></div></div></div>
+</article>
+
+</div>
+
+<h2>CONSIDERED AND KEPT</h2>
+<div class="kept">
+  <div><b>DARK ONLY</b>Apple allows it "in rare cases" (<code>dark-mode.md › Best practices</code>), and here the darkness is the brand.
+    I'd keep it. The cost is that Increase Contrast becomes the only adaptation people get, which is why P2 covers it.</div>
+  <div><b>THE CUSTOM TAB BAR</b>Two tabs, always visible (including mid-Session), single-word labels, and a selected state
+    carried by weight and a rule rather than colour. That meets <code>tab-bars.md</code> in spirit. Moving to the system Liquid Glass bar would trade the identity for no usability gain.</div>
+  <div><b>MONOCHROME, DIRECTION AS A GLYPH</b><code>▼ 0.6</code> rather than a green number is exactly what
+    <code>accessibility.md › Vision</code> asks for: "Convey information with more than color alone." Keep it.</div>
+  <div><b>THE OPEN ROW</b>The input and its commit sit in one block that the keyboard can't cover, the commit button previews what
+    it will write, and SKIP uses an undo bar instead of an alert. This is the best screen in the app, so build around it.</div>
+</div>
+
+<h2>ONE THING TO FIX IN THE DOCS</h2>
+<p class="lede" style="font-size:14px">ADR&nbsp;0006 superseded "no number is ever placed in an input", and the code fills the open row from
+  Last Time. But <code>design/README.md</code> still lists the old rule under "What the screens may not do", and <code>current.html</code>
+  still draws the fields empty. The README says a mockup that has drifted "gets believed", and this one has drifted.</p>
+
+</div>
+
+<div class="tally" role="region" aria-label="Decisions">
+  <div class="in">
+    <div class="count" id="count">0 ACCEPTED · 0 SKIPPED · 10 OPEN</div>
+    <span class="msg" id="msg" aria-live="polite"></span>
+    <button class="ghost" id="all">ACCEPT ALL OPEN</button>
+    <button id="copy">COPY DECISIONS</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  var KEY = 'kaizen-hig-review-v1';
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { state = {}; }
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
+
+  function paint(){
+    var a = 0, s = 0;
+    cards.forEach(function(card){
+      var id = card.dataset.id, d = state[id] || {};
+      card.dataset.state = d.v || '';
+      card.querySelectorAll('.decide button').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.v === d.v)); });
+      var input = card.querySelector('.decide input');
+      if (input && document.activeElement !== input) input.value = d.note || '';
+      if (d.v === 'accept') a++; else if (d.v === 'skip') s++;
+    });
+    document.getElementById('count').innerHTML = '<b>' + a + '</b> ACCEPTED · <b>' + s + '</b> SKIPPED · <b>' + (cards.length - a - s) + '</b> OPEN';
+  }
+
+  cards.forEach(function(card){
+    var id = card.dataset.id;
+    card.querySelectorAll('.decide button').forEach(function(b){
+      b.addEventListener('click', function(){
+        var d = state[id] || {};
+        d.v = d.v === b.dataset.v ? '' : b.dataset.v;
+        state[id] = d; save(); paint();
+      });
+    });
+    var input = card.querySelector('.decide input');
+    input.addEventListener('input', function(){
+      var d = state[id] || {}; d.note = input.value; state[id] = d; save();
+    });
+  });
+
+  document.getElementById('all').addEventListener('click', function(){
+    cards.forEach(function(card){
+      var d = state[card.dataset.id] || {};
+      if (!d.v) { d.v = 'accept'; state[card.dataset.id] = d; }
+    });
+    save(); paint();
+  });
+
+  document.getElementById('copy').addEventListener('click', function(){
+    var lines = ['Kaizen HIG review — decisions'];
+    cards.forEach(function(card){
+      var id = card.dataset.id, d = state[id] || {};
+      var title = card.querySelector('h3').childNodes[1].textContent.trim();
+      var verdict = d.v === 'accept' ? 'ACCEPT' : d.v === 'skip' ? 'SKIP' : 'OPEN';
+      lines.push(id + ' ' + verdict + ' — ' + title + (d.note ? ' — note: ' + d.note : ''));
+    });
+    var text = lines.join('\n'), msg = document.getElementById('msg');
+    function done(){ msg.textContent = 'COPIED'; setTimeout(function(){ msg.textContent = ''; }, 2000); }
+    function fallback(){
+      var t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select();
+      try { document.execCommand('copy'); done(); } catch (e) { msg.textContent = 'SELECT + COPY'; }
+      document.body.removeChild(t);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+  });
+
+  // text size + hit areas
+  var prop = document.querySelector('#phones .prop');
+  document.querySelectorAll('.seg button').forEach(function(b){
+    b.addEventListener('click', function(){
+      document.querySelectorAll('.seg button').forEach(function(x){ x.setAttribute('aria-pressed', String(x === b)); });
+      prop.dataset.size = b.dataset.size;
+    });
+  });
+  document.getElementById('hits').addEventListener('change', function(e){
+    document.getElementById('phones').classList.toggle('hits', e.target.checked);
+  });
+
+  paint();
+})();
+</script>
+</body>
+</html>

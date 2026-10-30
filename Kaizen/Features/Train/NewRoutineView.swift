@@ -74,7 +74,7 @@ struct NewRoutineView: View {
                 Spacer(minLength: 0)
                 Text(verbatim: "›")
                     .font(.hudDisplay(16))
-                    .foregroundStyle(HUD.dim)
+                    .foregroundStyle(HUD.tertiary)
             }
             .frame(maxWidth: .infinity, minHeight: HUD.tapTarget, alignment: .leading)
             .padding(.horizontal, 14)

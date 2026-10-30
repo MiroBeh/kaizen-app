@@ -22,7 +22,7 @@ struct RoutineEditorView: View {
                 TextField(
                     "",
                     text: $routine.name,
-                    prompt: Text("ROUTINE NAME").foregroundStyle(HUD.dim)
+                    prompt: Text("ROUTINE NAME").foregroundStyle(HUD.tertiary)
                 )
                 .textFieldStyle(.plain)
                 .font(.hudDisplay(22))
@@ -66,14 +66,14 @@ struct RoutineEditorView: View {
                 .padding(.bottom, 2)
             } footer: {
                 if routine.exercises.isEmpty {
-                    Text("A ROUTINE IS A LIST OF EXERCISES YOU BUILD ONCE AND TRAIN FROM REPEATEDLY.")
-                        .font(.hudLabel(9))
-                        .foregroundStyle(HUD.dim)
+                    Text("A routine is a list of exercises you build once and train from repeatedly.")
+                        .font(.footnote)
+                        .foregroundStyle(HUD.tertiary)
                         .padding(.top, 6)
                 } else {
-                    Text("DRAG TO REORDER · SWIPE TO REMOVE · TAP A ROW FOR ITS SETS")
-                        .font(.hudLabel(8))
-                        .foregroundStyle(HUD.dim)
+                    Text("Drag to reorder, swipe to remove, tap a row for its sets.")
+                        .font(.footnote)
+                        .foregroundStyle(HUD.tertiary)
                         .padding(.top, 6)
                 }
             }
@@ -126,18 +126,18 @@ struct RoutineEditorView: View {
                     // A hidden exercise stays in its Routine, dimmed, and still
                     // becomes a Session Exercise: a hide can never silently
                     // change what a Routine trains.
-                    .foregroundStyle(row.exercise?.isHidden == true ? HUD.dim : HUD.primary)
+                    .foregroundStyle(row.exercise?.isHidden == true ? HUD.tertiary : HUD.primary)
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
 
                 if row.exercise?.isHidden == true {
-                    Text("HIDDEN — STILL TRAINED").font(.hudLabel(8)).foregroundStyle(HUD.dim)
+                    Text("HIDDEN — STILL TRAINED").font(.hudLabel(8)).foregroundStyle(HUD.tertiary)
                 }
             }
             Spacer(minLength: 0)
             Text(row.prescriptionSummary ?? String(localized: "NO SETS"))
                 .font(.hudDisplay(14))
-                .foregroundStyle(row.prescribedSets == nil ? HUD.dim : HUD.accent)
+                .foregroundStyle(row.prescribedSets == nil ? HUD.tertiary : HUD.accent)
         }
         .frame(minHeight: HUD.tapTarget)
         .contentShape(.rect)
@@ -217,11 +217,11 @@ struct PrescribedSetsEditorView: View {
 
                     Text(preview)
                         .font(.hudDisplay(16))
-                        .foregroundStyle(setCount == nil ? HUD.dim : HUD.primary)
+                        .foregroundStyle(setCount == nil ? HUD.tertiary : HUD.primary)
 
-                    Text("A PLAN, NEVER A CAP — A FOURTH SET OF THREE COSTS ONE TAP. THE WEIGHT AND THE REPS ARE TYPED SET BY SET, WHILE YOU TRAIN.")
-                        .font(.hudLabel(9))
-                        .foregroundStyle(HUD.dim)
+                    Text("A plan, never a cap — a fourth set of three costs one tap. The weight and the reps are typed set by set, while you train.")
+                        .font(.footnote)
+                        .foregroundStyle(HUD.tertiary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(HUD.screenPadding)

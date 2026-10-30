@@ -20,14 +20,16 @@ enum HUD {
     /// Unfilled portion of a progress bar.
     static let track = Color(hex: 0x26272A)
     /// Hairline borders and dividers.
-    static let border = Color(hex: 0x2C2D30)
-    /// Placeholder glyphs, and the one tone for anything not yet yours: an
-    /// empty field's `—`, and a planned row on the logging screen that holds no
-    /// set yet. Nothing dim is ever a number the app would write for you —
-    /// there is no such number anywhere in the app.
-    static let dim = Color(hex: 0x4A4C51)
-    /// Labels, units, de-emphasised values.
-    static let secondary = Color(hex: 0x909297)
+    static let border = Color(hex: 0x2C2D30, increasedContrast: 0x4A4C51)
+    /// Never text: an empty field's `—`, an idle status dot, a disabled fill.
+    /// At 2.1:1 on a panel it is below what words need.
+    static let placeholder = Color(hex: 0x4A4C51)
+    /// The quietest text, and the one tone for anything not yet yours: a
+    /// planned row on the logging screen that holds no set yet, hints, dates.
+    /// 4.96:1 on a panel, 4.57:1 on `panelRaised` — the 4.5:1 floor for text.
+    static let tertiary = Color(hex: 0x84868B, increasedContrast: 0xAEB0B5)
+    /// Labels, units, de-emphasised values. 8.33:1 on a panel.
+    static let secondary = Color(hex: 0xAEB0B5)
     /// Body text.
     static let primary = Color(hex: 0xE6E6E8)
     /// Primary values, active states, brackets — and a filled tick, which on
@@ -48,13 +50,37 @@ enum HUD {
 
 extension Font {
     /// Big numeric readouts. Monospaced so digits don't jitter while ticking up.
+    ///
+    /// Up to 34pt the size picks a text style, so it follows Dynamic Type. Past
+    /// it there is no style to follow and the size is used as given — pass a
+    /// `@ScaledMetric` for those.
     static func hudDisplay(_ size: CGFloat, weight: Font.Weight = .bold) -> Font {
-        .system(size: size, weight: weight, design: .monospaced)
+        guard size <= 34 else { return .system(size: size, weight: weight, design: .monospaced) }
+        return .system(Font.TextStyle(hud: size), design: .monospaced, weight: weight)
     }
 
-    /// Labels, units and body copy.
+    /// Labels, units and body copy. Follows Dynamic Type, never below 11pt.
     static func hudLabel(_ size: CGFloat, weight: Font.Weight = .medium) -> Font {
-        .system(size: size, weight: weight, design: .monospaced)
+        .system(Font.TextStyle(hud: size), design: .monospaced, weight: weight)
+    }
+}
+
+extension Font.TextStyle {
+    /// The text style nearest a design size, at the default text size. Under
+    /// 11pt rounds up to `caption2`: Apple's floor for text on iOS.
+    init(hud size: CGFloat) {
+        switch size {
+        case ..<11.5: self = .caption2     // 11
+        case ..<12.5: self = .caption      // 12
+        case ..<14: self = .footnote       // 13
+        case ..<15.5: self = .subheadline  // 15
+        case ..<16.5: self = .callout      // 16
+        case ..<18.5: self = .body         // 17
+        case ..<21: self = .title3         // 20
+        case ..<25: self = .title2         // 22
+        case ..<31: self = .title          // 28
+        default: self = .largeTitle        // 34
+        }
     }
 }
 
