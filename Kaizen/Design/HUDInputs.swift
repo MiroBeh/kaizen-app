@@ -142,6 +142,7 @@ struct HUDTick: View {
 /// the screen, which is the point at 140bpm.
 struct HUDCommitRow: View {
     /// What is about to be written, in the words the written row will use.
+    /// Spoken only: the fields right above already show it to the eye.
     let preview: String
     /// `false` while there is nothing to write.
     let isReady: Bool
@@ -157,9 +158,6 @@ struct HUDCommitRow: View {
                     .font(.hudLabel(12, weight: .semibold))
                     .tracking(1.2)
                 Spacer(minLength: 0)
-                // The screen says what it is about to write, next to the thing
-                // that writes it.
-                Text(preview).font(.hudDisplay(16))
             }
             .foregroundStyle(isReady ? HUD.background : HUD.tertiary)
             .padding(.horizontal, 14)

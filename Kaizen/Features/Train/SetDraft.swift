@@ -60,7 +60,7 @@ struct SetDraft: Equatable {
         return SetValues(reps: reps, weightKilograms: weightKilograms)
     }
 
-    /// What the tick would write, for the readout on the tick itself.
+    /// What the tick would write, for the tick's VoiceOver label.
     var preview: String { resolved()?.summary ?? "—" }
 
     var isReady: Bool { resolved() != nil }
