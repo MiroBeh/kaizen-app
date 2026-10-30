@@ -130,6 +130,16 @@ every planned row is written has none at all. Derived from what is written, neve
 stored, so a cold launch lands on the right row.
 _Avoid_: Cursor, active row, current set, focus
 
+**Rest**:
+The time since the latest set of the Session in progress was ticked, on the
+logging screen or the lock screen. It counts up and never down: a reading, with
+no target, no alert and one tone at any length. Shown quietly on the open row
+and in the corner of the lock screen. Held in memory and in the Live Activity,
+never in the store, so no history surface can show it or add it up. Deleting a
+set stops it until the next tick.
+_Avoid_: Rest timer, countdown, rest target
+_German_: Pause
+
 **Used Before**:
 Every Exercise this store has actually trained, most recent first — what the
 exercise picker puts above the catalog, because at 70 entries a person's own

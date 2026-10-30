@@ -393,6 +393,15 @@ struct SessionLoggingView: View {
                     Text("CORRECTING A WRITTEN SET").font(.hudLabel(8)).foregroundStyle(HUD.secondary)
                 }
                 Spacer(minLength: 0)
+                // Information, not a prompt: as quiet as Last Time's date, and
+                // the same tone at 0:40 as at 9:00.
+                if written == nil, !isEditingHistory, let since = RestClock.shared.since {
+                    HStack(spacing: 4) {
+                        Text("REST").foregroundStyle(HUD.dim)
+                        Text(since, style: .timer).foregroundStyle(HUD.secondary).monospacedDigit()
+                    }
+                    .font(.hudLabel(8))
+                }
             }
 
             HStack(spacing: 8) {

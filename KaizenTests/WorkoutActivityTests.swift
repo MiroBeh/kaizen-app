@@ -98,4 +98,53 @@ struct WorkoutActivityTests {
 
         #expect(state.isComplete)
     }
+
+    @Test("The rest clock runs from the latest tick, stops on a delete, and reaches the lock screen")
+    func restClockFollowsTheTicks() throws {
+        let context = try makeInMemoryContext()
+        let bench = Fixture.exercise(in: context)
+        let routine = Fixture.routine(exercises: [(bench, 3)], in: context)
+        let session = try #require(SessionLifecycle.start(from: routine, in: context))
+        let history = TrainingHistory(context: context)
+        #expect(RestClock.shared.since == nil, "a new Session starts with no clock")
+
+        let entry = SessionLifecycle.log(SetValues(reps: 5, weightKilograms: 60), to: session.orderedExercises[0], in: context)
+        let since = try #require(RestClock.shared.since)
+        #expect(WorkoutActivity.state(for: session, history: history, keeping: nil).restSince == since)
+
+        SessionLifecycle.delete(entry, in: context)
+        #expect(RestClock.shared.since == nil)
+        #expect(WorkoutActivity.state(for: session, history: history, keeping: nil).restSince == nil)
+    }
+
+    @Test("Editing a finished Session does not start the clock")
+    func editingHistoryIsNotResting() throws {
+        let context = try makeInMemoryContext()
+        let bench = Fixture.exercise(in: context)
+        let routine = Fixture.routine(exercises: [(bench, 3)], in: context)
+        let session = try #require(SessionLifecycle.start(from: routine, in: context))
+        SessionLifecycle.log(SetValues(reps: 5, weightKilograms: 60), to: session.orderedExercises[0], in: context)
+        SessionLifecycle.finish(session, in: context)
+        RestClock.shared.reset()
+
+        SessionLifecycle.log(SetValues(reps: 5, weightKilograms: 60), to: session.orderedExercises[0], in: context)
+
+        #expect(RestClock.shared.since == nil)
+    }
+
+    @Test("After a relaunch the clock is taken from the activity once, and never over a newer tick")
+    func restoresOnce() {
+        let killed = Date(timeIntervalSince1970: 1_000)
+        let clock = RestClock()
+        clock.restore(killed)
+        #expect(clock.since == killed)
+        clock.reset()
+        clock.restore(killed)
+        #expect(clock.since == nil, "a stale activity must not revive a clock a delete stopped")
+
+        let ticked = RestClock()
+        ticked.ticked(at: Date(timeIntervalSince1970: 2_000))
+        ticked.restore(killed)
+        #expect(ticked.since == Date(timeIntervalSince1970: 2_000))
+    }
 }

@@ -2477,6 +2477,22 @@
         }
       }
     },
+    "REST" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PAUSE"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "REST"
+          }
+        }
+      }
+    },
     "RESUME SESSION" : {
       "localizations" : {
         "de" : {

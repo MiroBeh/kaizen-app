@@ -28,8 +28,11 @@ struct WorkoutActivityAttributes: ActivityAttributes {
         var repsTouched = false
         /// The Last Time set the row lines up with, e.g. `80 × 8`.
         var lastTime: String?
-        /// The set logged from the lock screen, for `UNDO` and the rest clock.
+        /// The set logged from the lock screen, for `UNDO`.
         var logged: Logged?
+        /// `RestClock.since`: the latest tick on either surface. Also where the
+        /// clock survives the app being killed.
+        var restSince: Date?
 
         /// `nil` row: every planned set is written.
         var isComplete: Bool { row == nil }
@@ -43,7 +46,6 @@ struct WorkoutActivityAttributes: ActivityAttributes {
 
     struct Logged: Codable, Hashable {
         var summary: String
-        var at: Date
         var exercise: Int
     }
 

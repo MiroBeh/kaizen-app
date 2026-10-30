@@ -62,6 +62,7 @@ enum SessionLifecycle {
         guard inProgress(in: context) == nil else { return nil }
         let session = Session(date: .now)
         context.insert(session)
+        RestClock.shared.reset()
         try? context.save()
         return session
     }
@@ -113,6 +114,8 @@ enum SessionLifecycle {
         )
         context.insert(entry)
         entry.sessionExercise = node
+        // Editing a finished Session is not resting.
+        if node.session?.isFinished == false { RestClock.shared.ticked() }
         try? context.save()
         return entry
     }
@@ -139,6 +142,7 @@ enum SessionLifecycle {
         let endsSession = deleteEndsSession(entry)
 
         context.delete(entry)
+        if session?.isFinished == false { RestClock.shared.reset() }
         if let node {
             renumber(node.orderedSets.filter { $0 !== entry })
         }
