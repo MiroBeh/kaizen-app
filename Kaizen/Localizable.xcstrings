@@ -4,6 +4,70 @@
     "" : {
 
     },
+    "ONE SET FEWER TODAY" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HEUTE EIN SATZ WENIGER"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ONE SET FEWER TODAY"
+          }
+        }
+      }
+    },
+    "SKIP SET %lld — ONE FEWER TODAY" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SATZ %lld AUSLASSEN – HEUTE EINER WENIGER"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SKIP SET %lld — ONE FEWER TODAY"
+          }
+        }
+      }
+    },
+    "Skip set %lld, one fewer today" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satz %lld auslassen, heute einer weniger"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skip set %lld, one fewer today"
+          }
+        }
+      }
+    },
+    "UNDO" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RÜCKGÄNGIG"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UNDO"
+          }
+        }
+      }
+    },
     "‹  HISTORY" : {
       "localizations" : {
         "de" : {

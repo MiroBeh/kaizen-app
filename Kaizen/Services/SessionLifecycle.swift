@@ -127,6 +127,22 @@ enum SessionLifecycle {
         try? context.save()
     }
 
+    /// One planned set fewer, for this Session only — a set you are not going
+    /// to do, which would otherwise stay the first row owed and keep pulling
+    /// the open row back to it. Lowers the Session's *copy* of the plan, so the
+    /// Routine still says the old number next time, and a cold launch lands past
+    /// it. Nothing records that a set was skipped.
+    ///
+    /// Never below the sets already written: those rows have their own `−`.
+    /// Returns whether there was a planned row to drop.
+    @discardableResult
+    static func dropPlannedSet(of node: SessionExercise, in context: ModelContext) -> Bool {
+        guard let planned = node.prescribedSets, planned > node.sets.count else { return false }
+        node.prescribedSets = planned - 1
+        try? context.save()
+        return true
+    }
+
     // MARK: - Deleting part of a Session
 
     /// Deletes a Set Entry and renumbers the survivors contiguously.

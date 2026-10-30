@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<!--
+  PROTOTYPE — throwaway. Ways to drop a planned set mid-Session, so the open row stops
+  jumping back to a set you are not going to do. ?variant=NOW|A|B|C|D (D is the default
+  and the recommendation), the arrow keys or the bar at the bottom. Nothing here is
+  compiled, imported or read by the app.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kaizen — Remove a Set</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0C0C0D; --panel:#161618; --panel-2:#1D1E21; --panel-3:#26272A; --rail:#111113;
+    --line:#2C2D30; --line-2:#26272A;
+    --dim:#4A4C51; --mid:#909297; --ink:#E6E6E8; --ink-hi:#FFFFFF;
+    --disp:'Space Grotesk','Helvetica Neue',sans-serif;
+    --body:'IBM Plex Sans','Helvetica Neue',sans-serif;
+    --mono:'IBM Plex Mono',ui-monospace,monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#070708;color:var(--ink);font-family:var(--body);padding:40px 16px 110px}
+  .sheet{max-width:1400px;margin:0 auto}
+  button{font:inherit;color:inherit;cursor:pointer}
+  .num{font-variant-numeric:tabular-nums}
+
+  .sheet > header{max-width:860px;margin:0 0 30px}
+  .kicker{font-family:var(--mono);font-size:11px;letter-spacing:.24em;color:var(--mid);text-transform:uppercase}
+  h1{font-family:var(--disp);font-size:40px;font-weight:700;letter-spacing:.04em;margin:8px 0 16px;color:var(--ink-hi)}
+  .sheet > header p{font-size:15px;line-height:1.65;color:#B9BABE;margin-bottom:12px}
+  b{color:var(--ink-hi);font-weight:600}
+  code{font-family:var(--mono);font-size:.9em;color:var(--ink);background:var(--panel-2);padding:1px 5px;border-radius:4px}
+  .box{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:18px 20px;margin-top:18px}
+  .box h4{font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--mid);text-transform:uppercase;margin-bottom:12px}
+  ul.dots{list-style:none;display:flex;flex-direction:column;gap:9px}
+  ul.dots li{font-size:13.5px;line-height:1.6;color:#B9BABE;padding-left:16px;position:relative}
+  ul.dots li::before{content:'·';position:absolute;left:4px;color:var(--mid)}
+
+  .opt-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:34px 0 6px;border-top:1px solid var(--line);padding-top:30px}
+  .vnum{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--dim)}
+  .opt-head h2{font-family:var(--disp);font-size:27px;font-weight:700;letter-spacing:.04em;color:var(--ink-hi)}
+  .lede{font-size:15px;line-height:1.6;color:#B9BABE;max-width:760px;margin-bottom:22px}
+
+  .stage{display:grid;grid-template-columns:390px minmax(300px,1fr);gap:36px;align-items:start}
+  .side{display:flex;flex-direction:column;gap:22px}
+  .cap{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase;margin-bottom:10px}
+  .prose h3{font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--mid);text-transform:uppercase;
+            margin:0 0 8px;padding-bottom:6px;border-bottom:1px solid var(--line-2)}
+  .prose ul{list-style:none;display:flex;flex-direction:column;gap:8px}
+  .prose li{font-size:14px;line-height:1.65;color:#B9BABE;padding-left:16px;position:relative}
+  .prose li::before{content:'+';position:absolute;left:2px;font-family:var(--mono);font-size:11px;color:var(--mid)}
+  .prose .cost li::before{content:'×'}
+  .prose section{margin-bottom:20px}
+
+  .ctrl{display:flex;flex-wrap:wrap;gap:8px}
+  .cbtn{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 12px;
+        font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--mid)}
+  .cbtn:hover{color:var(--ink-hi);border-color:var(--mid)}
+  .state{font-family:var(--mono);font-size:11px;line-height:1.75;color:var(--mid);background:var(--rail);
+         border:1px solid var(--line);border-radius:10px;padding:12px 14px;white-space:pre-wrap}
+  .state b{color:var(--ink-hi);font-weight:500}
+  .state .warn{color:#FFFFFF;background:#3a1d1d;padding:0 4px;border-radius:3px}
+
+  /* ---- phone ---- */
+  .phone{width:390px;height:844px;background:var(--bg);border:1px solid var(--line);border-radius:28px;
+         overflow:hidden;display:flex;flex-direction:column;position:relative}
+  .hdr{padding:26px 20px 12px;display:flex;justify-content:space-between;align-items:flex-end;flex-shrink:0;gap:12px}
+  .eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--mid)}
+  .title{font-family:var(--disp);font-size:26px;font-weight:700;letter-spacing:.06em;line-height:1.1;color:var(--ink-hi)}
+  .finish{border:1px solid var(--ink-hi);color:var(--ink-hi);background:transparent;border-radius:9px;
+          padding:9px 14px;font-family:var(--mono);font-size:10px;letter-spacing:.16em;flex-shrink:0}
+  .body{flex:1;min-height:0;overflow-y:auto;padding:4px 20px 20px;display:flex;flex-direction:column;gap:12px}
+  .ex{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
+  .exhdr{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+  .exi{font-family:var(--mono);font-size:10px;color:var(--dim)}
+  .exname{font-family:var(--disp);font-size:15px;font-weight:500;color:var(--ink-hi)}
+  .exct{margin-left:auto;font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--mid)}
+  .note{font-family:var(--mono);font-size:8px;letter-spacing:.14em;color:var(--dim)}
+  .set{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;min-height:34px}
+  .set .idx{color:var(--mid);width:14px;font-size:10px}
+  .set.draft .idx{color:var(--dim)}
+  .set .val{flex:1;font-family:var(--disp);font-size:15px;color:var(--ink);background:none;border:0;text-align:left;padding:8px 0}
+  .set.draft .val{color:var(--dim)}
+  .tick{width:22px;height:22px;border:1px solid var(--ink-hi);border-radius:5px;flex-shrink:0;margin:0 4px;
+        background:var(--ink-hi);color:#0C0C0D;display:flex;align-items:center;justify-content:center;font-size:12px}
+  .gap{width:30px;flex-shrink:0}
+  .minus{color:var(--mid);font-family:var(--disp);font-size:16px;width:30px;height:34px;background:none;border:0;flex-shrink:0}
+  .minus.planned{color:var(--dim)}
+  .open{border:1px solid var(--ink-hi);border-radius:11px;padding:12px;display:flex;flex-direction:column;gap:10px;background:var(--panel-2)}
+  .openhd{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:9px;letter-spacing:.18em;color:var(--mid)}
+  .fields{display:flex;gap:10px}
+  .field{flex:1;display:flex;flex-direction:column;gap:5px}
+  .field .fl{font-family:var(--mono);font-size:9px;letter-spacing:.18em;color:var(--mid)}
+  .field .fi{background:#0C0C0D;border:1px solid var(--line);border-radius:9px;padding:11px 12px;
+             font-family:var(--disp);font-size:24px;font-weight:600;color:var(--ink)}
+  .acts{display:flex;gap:8px}
+  .commit{flex:1;background:var(--ink-hi);color:#0C0C0D;border:0;border-radius:9px;padding:13px;
+          font-family:var(--mono);font-size:11px;letter-spacing:.2em;font-weight:600}
+  .skip{background:transparent;color:var(--mid);border:1px solid var(--line);border-radius:9px;padding:13px 14px;
+        font-family:var(--mono);font-size:10px;letter-spacing:.18em}
+  .skip:hover{color:var(--ink-hi);border-color:var(--mid)}
+  .addset{background:transparent;border:0;color:var(--mid);font-family:var(--mono);font-size:10px;letter-spacing:.16em;padding:6px 0 0;text-align:left}
+  .toast{position:absolute;left:16px;right:16px;bottom:80px;background:var(--panel-3);border:1px solid var(--line);border-radius:11px;
+         padding:11px 14px;display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--ink)}
+  .toast button{background:none;border:0;color:var(--ink-hi);font-weight:600;letter-spacing:.16em}
+  .flash{animation:flash .9s ease-out}
+  @keyframes flash{from{box-shadow:0 0 0 3px #fff6}to{box-shadow:0 0 0 0 #fff0}}
+  nav{height:68px;flex-shrink:0;border-top:1px solid var(--line);background:var(--rail);display:flex}
+  nav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+        color:var(--mid);text-decoration:none;font-family:var(--mono);font-size:10px;letter-spacing:.16em;border-top:2px solid transparent}
+  nav a[aria-current]{color:var(--ink-hi);border-top-color:var(--ink-hi)}
+
+  .switch{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;
+          background:#f4f4f5;color:#0C0C0D;border-radius:999px;padding:5px;box-shadow:0 8px 30px rgba(0,0,0,.6);z-index:10}
+  .switch button{border:0;background:transparent;width:36px;height:36px;border-radius:50%;font-size:16px}
+  .switch button:hover{background:#dcdcdf}
+  .switch span{font-family:var(--mono);font-size:11px;letter-spacing:.12em;font-weight:600;padding:0 10px;white-space:nowrap}
+
+  @media (max-width:900px){
+    body{padding:24px 0 110px}
+    .sheet > header,.opt-head,.lede,.side{padding-left:16px;padding-right:16px}
+    .stage{grid-template-columns:1fr;justify-items:center}
+    .phone{width:min(390px,calc(100vw - 32px))}
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header>
+    <div class="kicker">Kaizen · prototype · not built</div>
+    <h1>REMOVE A SET</h1>
+    <p>A Routine says bench press, <b>4 sets</b>. You do three, feel done and move on to the incline. You tick
+      incline set 1, and the open row jumps <b>back up to bench set 4</b>. It does that after every tick,
+      because the open row is "the first row the Session still owes", and nothing lets you say "I'm not doing that one".</p>
+    <p>Today only a <b>written</b> row has a <code>−</code>. A planned row has nothing: you can't tick it, you can't
+      delete it, and it keeps pulling the open row back. Start on <b>NOW</b> below to see the bug, then try A to D.</p>
+    <div class="box">
+      <h4>Same in every variant</h4>
+      <ul class="dots">
+        <li><b>Removing a planned set lowers this Session's plan by one.</b> <code>SessionExercise.prescribedSets</code>
+          is already a per-Session <i>copy</i> of the Routine's number, so 4 → 3 changes this workout only. The Routine
+          still says 4 next time. This is <b>not a schema change</b>, and it survives an app kill because it is stored.</li>
+        <li><b>Nothing records that a set was skipped.</b> Afterwards the count reads <code>3 / 3 SETS</code>, the same tone as
+          always. "Nothing here grades you" holds.</li>
+        <li><b>The plan never goes below the sets already written.</b> Written sets keep their own <code>−</code>, which works as it does today.</li>
+        <li><b>A <code>+ SET</code> row that was never ticked</b> (not stored, only <code>extraRows</code>) is removed by lowering <code>extraRows</code>.
+          It's the same gesture, so the user never has to know which kind of row it is.</li>
+        <li><b>The Live Activity follows for free.</b> It reads <code>prescribedSets</code> for "SET 3/4", so it becomes "SET 1/3" on the next exercise.</li>
+      </ul>
+    </div>
+  </header>
+
+  <div class="opt-head"><span class="vnum" id="vnum"></span><h2 id="vname"></h2></div>
+  <p class="lede" id="vlede"></p>
+
+  <div class="stage">
+    <div>
+      <div class="cap">Logging screen · tick, tap a row, or remove one</div>
+      <div class="phone" id="phone"></div>
+    </div>
+    <div class="side">
+      <div>
+        <div class="cap">Simulator</div>
+        <div class="ctrl"><button class="cbtn" id="reset">RESET SESSION</button></div>
+      </div>
+      <div>
+        <div class="cap">State</div>
+        <div class="state" id="state"></div>
+      </div>
+      <div class="prose" id="prose"></div>
+    </div>
+  </div>
+</div>
+
+<div class="switch" role="group" aria-label="Variant">
+  <button id="prev" aria-label="Previous variant">←</button>
+  <span id="vlabel"></span>
+  <button id="next" aria-label="Next variant">→</button>
+</div>
+
+<script>
+const VARIANTS = {
+  NOW: {
+    name: 'As built',
+    lede: 'Bench set 4 is planned and empty, so it is the open row. Tap incline set 2 and tick it, and the open row goes straight back to bench set 4. Planned rows have no −. The only ways out are to tick a set you didn\'t do, or to finish with bench open.',
+    pros: ['Nothing to build.'],
+    cons: ['Every tick on a later exercise sends you back to the bench. That\'s the bug that came up in a real workout.', 'The only workaround is to log a fake set, and that corrupts Last Time for next week.'],
+    minusPlanned: false, skip: false, follow: false,
+  },
+  A: {
+    name: 'A − on every row',
+    lede: 'Planned rows get the same − as written rows, in a dimmer tone. Tap − on bench set 4 and the row is gone: bench reads 3 / 3 and the open row moves to the incline. There is one gesture and one place, and no mode to enter.',
+    pros: ['Symmetric: every row has a − in the same column. Nothing new to learn.', 'Works for any planned row, not only the open one, so you can drop a set you know you won\'t do before you get there.'],
+    cons: ['The open row is a block with fields, not a line, so it has no − of its own. To drop the set you are on, you first tap the one below it.', 'Two − tones (written vs planned) is a distinction you have to see, and a mis-tap on a written − deletes a real set. That\'s already true today.'],
+    minusPlanned: true, skip: false, follow: false,
+  },
+  B: {
+    name: 'B SKIP in the open row',
+    lede: 'The open row gets a small SKIP next to its tick. It drops the set you are standing on, which is when you decide "no 4th set". Other planned rows stay as they are.',
+    pros: ['The decision happens on the open row, and the button sits right there, next to TICK.', 'Puts nothing new on the collapsed rows, so the list stays as quiet as it is.'],
+    cons: ['Only the open row can be skipped. To drop bench set 4 while the incline is open, tap bench 4 first and then SKIP.', 'SKIP next to TICK is a second button in the block that has the one big commit. Keep it visibly smaller.'],
+    minusPlanned: false, skip: true, follow: false,
+  },
+  C: {
+    name: 'C Don\'t jump back',
+    lede: 'Nothing is removed. The open row stops going back up: after a tick it moves forward from the set just ticked, and an owed row above stays dim and tappable. FINISH ignores leftover planned rows, as it already does.',
+    pros: ['No new control at all. It fixes the jump, which is what actually hurt.', 'The plan is untouched, so the count keeps saying 3 / 4. That\'s honest about what was prescribed.'],
+    cons: ['The derived open row now depends on "which set was ticked last". SetEntry has no timestamp, so that has to be held in memory or inferred, and after an app kill it would go back to the first owed row.', 'The leftover row stays on screen as clutter, and 3 / 4 can read as "unfinished" even though the screen never grades you.'],
+    minusPlanned: false, skip: false, follow: true,
+  },
+  D: {
+    name: 'D A + B — recommended',
+    lede: 'Both entry points, one operation. − on any planned row and SKIP on the open row each lower this Session\'s plan by one. An UNDO toast for a few seconds covers a mis-tap. The open-row rule stays the same: with the row gone, there is nothing left to jump back to.',
+    pros: ['Covers both moments: "not doing this one" (SKIP, on the open row) and "I\'m doing 3 today, not 4" (−, on any row ahead).', 'One model change, stored and with no schema change, so a cold launch lands correctly. C can\'t do that.', 'The open-row derivation doesn\'t change, so the TICK flow, Live Activity and tests stay as they are.'],
+    cons: ['Two controls for one action. That\'s the price of having it where your thumb is in both cases.', 'The undo toast is new UI. Without it a mis-tap costs + SET, which is cheap, so the toast could be cut.'],
+    minusPlanned: true, skip: true, follow: false, undo: true,
+  },
+};
+const KEYS = Object.keys(VARIANTS);
+
+// ---- session state (in memory only) ----
+const seed = () => [
+  { name: 'BARBELL BENCH PRESS', routine: 4, plan: 4, last: [[80,8],[80,8],[80,6],[75,8]], sets: [[80,8],[80,8],[80,6]] },
+  { name: 'INCLINE DB PRESS',    routine: 3, plan: 3, last: [[24,10],[24,10],[24,8]], sets: [[26,10]] },
+  { name: 'CABLE FLY',           routine: 3, plan: 3, last: [[15,12],[15,12],[15,12]], sets: [] },
+];
+let ex, opened, lastTick, toast, jumped, flashKey;
+function reset() {
+  ex = seed();
+  opened = null; toast = null; jumped = false; flashKey = null;
+  lastTick = { i: 1, row: 1 };   // the incline set 1 was the latest tick: the user has moved on
+}
+reset();
+
+const rows = e => Math.max(e.sets.length, e.plan);
+const owes = e => e.sets.length < rows(e);
+function derivedOpen(V) {
+  // C: start looking at the exercise of the latest tick, and wrap around only if nothing owed is ahead
+  const order = V.follow && lastTick ? [...ex.keys()].slice(lastTick.i).concat([...ex.keys()].slice(0, lastTick.i)) : [...ex.keys()];
+  for (const i of order) if (owes(ex[i])) return { i, row: ex[i].sets.length + 1 };
+  return null;
+}
+const openRow = V => opened && opened.row <= rows(ex[opened.i]) ? opened : derivedOpen(V);
+const startFor = (e, row) => e.sets[row - 1] ?? e.last[row - 1] ?? e.sets[e.sets.length - 1] ?? e.last[e.last.length - 1] ?? [0, 0];
+
+function tick(i, row) {
+  const e = ex[i], s = startFor(e, row);
+  if (row <= e.sets.length) e.sets[row - 1] = s; else e.sets.push(s);
+  const before = lastTick?.i;
+  lastTick = { i, row: Math.min(row, e.sets.length) }; opened = null; toast = null;
+  const next = derivedOpen(VARIANTS[v()]);
+  jumped = !!next && next.i < i;   // the open row went back up the screen
+  flashKey = next ? `${next.i}-${next.row}` : null;
+  render();
+}
+function untick(i, row) {
+  ex[i].sets.splice(row - 1, 1); opened = null; toast = null; jumped = false; flashKey = null; render();
+}
+// The new operation: one planned row fewer for this Session only. The Routine keeps its number.
+function removePlanned(i) {
+  const e = ex[i];
+  if (e.plan <= e.sets.length) return;
+  e.plan -= 1;
+  if (opened && opened.i === i) opened = null;
+  toast = VARIANTS[v()].undo ? { i, text: `${e.name.split(' ').slice(-1)[0]} · ${e.sets.length} / ${e.plan} SETS` } : null;
+  jumped = false;
+  const next = derivedOpen(VARIANTS[v()]); flashKey = next ? `${next.i}-${next.row}` : null;
+  render();
+}
+function undoRemove() { if (!toast) return; ex[toast.i].plan += 1; toast = null; flashKey = null; render(); }
+
+// ---- view ----
+const v = () => { const p = new URLSearchParams(location.search).get('variant'); return KEYS.includes(p) ? p : 'D'; };
+
+function phone(V) {
+  const o = openRow(V);
+  const panels = ex.map((e, i) => {
+    const n = rows(e);
+    let body = '';
+    for (let r = 1; r <= n; r++) {
+      const written = r <= e.sets.length ? e.sets[r - 1] : null, key = `${i}-${r}`;
+      if (o && o.i === i && o.row === r) {
+        const st = startFor(e, r), planned = !written;
+        body += `<div class="open ${flashKey === key ? 'flash' : ''}">
+          <div class="openhd"><span>SET ${r}${e.plan ? ' OF ' + e.plan : ''}</span><span>LAST ${e.last[r-1] ? e.last[r-1][1] + ' × ' + e.last[r-1][0] : '—'}</span></div>
+          <div class="fields"><div class="field"><span class="fl">REPS</span><span class="fi num">${st[1]}</span></div>
+          <div class="field"><span class="fl">WEIGHT · KG</span><span class="fi num">${st[0]}</span></div></div>
+          <div class="acts"><button class="commit" data-tick="${i},${r}">TICK SET ${r}</button>
+          ${V.skip && planned && r === n ? `<button class="skip" data-rmp="${i}" aria-label="Skip set ${r}, one set fewer this session">SKIP</button>` : ''}</div></div>`;
+      } else if (written) {
+        body += `<div class="set"><span class="idx">${r}</span><span class="tick">✓</span>
+          <button class="val" data-open="${i},${r}">${written[1]} × ${written[0]} KG</button>
+          <button class="minus" data-rm="${i},${r}" aria-label="Delete set ${r}">−</button></div>`;
+      } else {
+        // only the last planned row carries the −, since planned rows are anonymous: removing any of them removes "one"
+        const canRm = V.minusPlanned && r === n;
+        body += `<div class="set draft ${flashKey === key ? 'flash' : ''}"><span class="idx">${r}</span><span class="gap"></span>
+          <button class="val" data-open="${i},${r}">—</button>
+          ${canRm ? `<button class="minus planned" data-rmp="${i}" aria-label="Remove planned set ${r}, one set fewer this session">−</button>` : '<span class="gap"></span>'}</div>`;
+      }
+    }
+    if (!n) body = `<div class="note">NO SETS PLANNED NOW. + SET TO ADD ONE.</div>`;
+    return `<div class="ex"><div class="exhdr"><span class="exi">${i + 1}</span><span class="exname">${e.name}</span>
+      <span class="exct num">${e.sets.length} / ${e.plan} SETS</span></div>${body}
+      <button class="addset" data-add="${i}">+ SET ${n + 1}</button></div>`;
+  }).join('');
+  const t = toast ? `<div class="toast"><span>ONE SET FEWER · ${toast.text}</span><button data-undo>UNDO</button></div>` : '';
+  return `<div class="hdr"><div><div class="eyebrow">THU 30 OCT · 18:12</div><div class="title">PUSH DAY</div></div><button class="finish">FINISH</button></div>
+    <div class="body">${panels}${o ? '' : '<p class="eyebrow" style="text-align:center;padding:8px 0">ALL SETS LOGGED</p>'}
+    <p class="eyebrow" style="text-align:center;color:var(--dim);font-size:9px">A PLAN IS NEVER A CAP. NOTHING HERE GRADES YOU.</p></div>${t}
+    <nav><a href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 17l5-6 4 3 5-7 4 4"/></svg><span>WEIGHT</span></a>
+    <a href="#" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12h20M6 8v8M18 8v8"/><rect x="8" y="9.5" width="3" height="5"/><rect x="13" y="9.5" width="3" height="5"/></svg><span>TRAIN</span></a></nav>`;
+}
+
+function render() {
+  const K = v(), V = VARIANTS[K], o = openRow(V);
+  document.getElementById('vnum').textContent = K === 'NOW' ? 'TODAY' : `VARIANT ${K}`;
+  document.getElementById('vname').textContent = V.name.toUpperCase();
+  document.getElementById('vlede').textContent = V.lede;
+  document.getElementById('vlabel').textContent = K === 'NOW' ? 'Now — as built' : V.name;
+  document.getElementById('phone').innerHTML = phone(V);
+  document.getElementById('prose').innerHTML =
+    `<section><h3>For</h3><ul>${V.pros.map(p => `<li>${p}</li>`).join('')}</ul></section>
+     <section class="cost"><h3>Against</h3><ul>${V.cons.map(p => `<li>${p}</li>`).join('')}</ul></section>`;
+  document.getElementById('state').innerHTML =
+`open row     <b>${o ? `${ex[o.i].name} set ${o.row}` : 'none: every planned set logged'}</b>${jumped ? '  <span class="warn">JUMPED BACK</span>' : ''}
+because      <b>${opened && o === opened ? 'you tapped it' : o ? (V.follow ? 'first owed row from the latest tick on' : 'first row the Session still owes') : '—'}</b>
+latest tick  <b>${lastTick ? `${ex[lastTick.i].name} set ${lastTick.row}` : '—'}</b>
+${ex.map(e => `${e.name.padEnd(20).slice(0, 20)} <b>plan ${e.plan}</b>${e.plan !== e.routine ? ` (Routine still ${e.routine})` : ''} · ${e.sets.length} written`).join('\n')}
+stored       <b>${K === 'C' ? 'nothing new (latest tick lives in memory)' : 'SessionExercise.prescribedSets'}</b>`;
+}
+
+// ---- wiring ----
+document.addEventListener('click', ev => {
+  const el = ev.target.closest('button'); if (!el) return;
+  const nums = s => s.split(',').map(Number);
+  if (el.dataset.tick) tick(...nums(el.dataset.tick));
+  else if (el.dataset.rm) untick(...nums(el.dataset.rm));
+  else if (el.dataset.rmp) removePlanned(+el.dataset.rmp);
+  else if (el.dataset.open) { const [i, r] = nums(el.dataset.open); opened = { i, row: Math.min(r, ex[i].sets.length + 1) }; jumped = false; flashKey = null; render(); }
+  else if (el.dataset.add) { const i = +el.dataset.add, e = ex[i]; e.plan = rows(e) + 1; opened = { i, row: e.plan }; toast = null; render(); }
+  else if (el.hasAttribute('data-undo')) undoRemove();
+  else if (el.id === 'reset') { reset(); render(); }
+});
+function go(dir) {
+  const i = (KEYS.indexOf(v()) + dir + KEYS.length) % KEYS.length;
+  const u = new URL(location); u.searchParams.set('variant', KEYS[i]); history.replaceState(null, '', u); reset(); render();
+}
+document.getElementById('prev').onclick = () => go(-1);
+document.getElementById('next').onclick = () => go(1);
+document.addEventListener('keydown', e => {
+  if (e.target.closest('input,textarea,[contenteditable]')) return;
+  if (e.key === 'ArrowLeft') go(-1); if (e.key === 'ArrowRight') go(1);
+});
+render();
+</script>
+</body>
+</html>
