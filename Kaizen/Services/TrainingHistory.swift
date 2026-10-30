@@ -133,6 +133,30 @@ struct TrainingHistory {
         return Record(sessions: sessions, topSets: topSets)
     }
 
+    // MARK: - A new Personal Best, as it is ticked
+
+    /// The Personal Best across finished Sessions — the figure a set in the
+    /// Session in progress has to beat. Read once when the logging screen opens.
+    func personalBest(for exercise: Exercise) -> SetEntry? {
+        performedNodes(of: exercise).flatMap(\.sets).max(by: Self.isLighter)
+    }
+
+    /// The one set in `sets` — an exercise's sets in this Session, in order —
+    /// that beat the Personal Best and every set before it here: the last one to
+    /// do so, so a later best takes the mark from an earlier one.
+    ///
+    /// `nil` with no Personal Best to beat: the first time on an exercise every
+    /// set would otherwise be one. Matching a Personal Best is not beating it.
+    static func newBest(in sets: [SetEntry], over best: SetEntry?) -> SetEntry? {
+        guard var standing = best else { return nil }
+        var marked: SetEntry?
+        for set in sets where isLighter(standing, set) {
+            standing = set
+            marked = set
+        }
+        return marked
+    }
+
     // MARK: - What has actually been trained
 
     /// One Exercise, and when it was last performed.

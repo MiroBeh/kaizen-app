@@ -176,6 +176,38 @@ struct TrainingHistoryTests {
         #expect(TrainingHistory(context: context).record(for: pullUp).personalBest?.summary == "10 × 3")
     }
 
+    @Test("A new Personal Best is the last set here to beat the one before it")
+    func newBestMovesToTheLaterBest() throws {
+        let context = try makeInMemoryContext()
+        let bench = Fixture.exercise(in: context)
+        _ = Fixture.session(daysAgo: 7, performed: [(bench, [(5, 82.5), (8, 80)])], in: context)
+        let today = Fixture.session(daysAgo: 0, finished: false, performed: [(bench, [(5, 82.5), (6, 85), (3, 87.5), (8, 80)])], in: context)
+        try context.save()
+
+        let history = TrainingHistory(context: context)
+        let best = history.personalBest(for: bench)
+        // The Session in progress is not part of the figure it is beating.
+        #expect(best?.summary == "82.5 × 5")
+
+        let sets = today.orderedExercises.flatMap(\.orderedSets)
+        // 82.5 × 5 only matches; 85 × 6 beats it; 87.5 × 3 beats that and takes the mark.
+        #expect(TrainingHistory.newBest(in: sets, over: best)?.summary == "87.5 × 3")
+        #expect(TrainingHistory.newBest(in: Array(sets.prefix(2)), over: best)?.summary == "85 × 6")
+        #expect(TrainingHistory.newBest(in: Array(sets.prefix(1)), over: best) == nil)
+    }
+
+    @Test("The first time on an exercise, nothing is a new Personal Best")
+    func noNewBestWithoutHistory() throws {
+        let context = try makeInMemoryContext()
+        let fly = Fixture.exercise("Cable Fly", catalogID: "cable-fly", in: context)
+        let today = Fixture.session(daysAgo: 0, finished: false, performed: [(fly, [(12, 15), (12, 17.5)])], in: context)
+        try context.save()
+
+        let history = TrainingHistory(context: context)
+        #expect(history.personalBest(for: fly) == nil)
+        #expect(TrainingHistory.newBest(in: today.orderedExercises.flatMap(\.orderedSets), over: nil) == nil)
+    }
+
     @Test("The sparkline series is one point per Session, oldest first")
     func topSetsAreOnePointPerSession() throws {
         let context = try makeInMemoryContext()

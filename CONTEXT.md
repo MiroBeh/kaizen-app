@@ -153,8 +153,9 @@ _German_: Zuletzt verwendet
 The heaviest Set Entry ever recorded against an Exercise, ties broken by reps.
 A readout of what happened, never a suggestion of what to do next — the moment
 it recommends, it has become the progression this app does not do. It belongs on
-that Exercise's own history, never on the history list and never in front of
-someone mid-set.
+that Exercise's own history, never on the history list. Mid-Session it is shown
+only after the set that beat it, as `▲ PB` on that row — never before a set, so
+it is never a target.
 _Avoid_: PR, record, target, goal
 _German_: Bestleistung
 

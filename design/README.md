@@ -11,6 +11,7 @@ design/
 ├── remove-set.html  four ways to drop a planned set mid-Session — tappable; D is built
 ├── hig-review.html  an HIG review: ten fixes to accept or skip, the logging screen before and after
 ├── set-input.html  the open row: steppers vs confirm-or-change vs own keypad — tappable, with tap counts
+├── new-best.html  three ways to mark a new Personal Best as the set is ticked — tappable; A is built
 └── README.md
 ```
 
@@ -157,8 +158,9 @@ These are design rules with decisions behind them, not preferences:
   are ahead, level or behind. No deviation marker, no arrow, no second colour.
 - **Nothing is added up.** No volume, no totals, no session duration on any
   history surface.
-- **A Personal Best appears only on an exercise's own history** — never on the
-  history list, and never in front of someone mid-set.
+- **A Personal Best appears on an exercise's own history**, never on the history
+  list — and mid-Session only *after* the set that beat it, as `▲ PB` on that
+  row, never before a set. ([`new-best.html`](new-best.html), A is built.)
 
 ## Deliberate departures from the screens as drawn
 

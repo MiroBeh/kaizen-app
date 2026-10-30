@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<!--
+  PROTOTYPE — throwaway. Three ways to mark a new Personal Best the moment a set is ticked;
+  ?variant=A|B|C, the arrow keys or the bar at the bottom. B is the recommendation (the default).
+  Type a weight and reps into the open row and tick it. Nothing here is compiled, imported or read by the app.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kaizen — New Best</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  /* the HUD tokens as of a8315e1 (Shared/HUDTheme.swift): placeholder is never words */
+  :root{
+    --bg:#0C0C0D; --chrome:#111113; --panel:#161618; --raised:#1D1E21; --track:#26272A;
+    --border:#2C2D30; --placeholder:#4A4C51;
+    --tertiary:#84868B; --secondary:#AEB0B5; --primary:#E6E6E8; --accent:#FFFFFF;
+    --disp:'Space Grotesk','Helvetica Neue',sans-serif;
+    --body:'IBM Plex Sans','Helvetica Neue',sans-serif;
+    --mono:'IBM Plex Mono',ui-monospace,monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#070708;color:var(--primary);font-family:var(--body);padding:40px 16px 110px}
+  .sheet{max-width:1400px;margin:0 auto}
+  button,input{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .num{font-variant-numeric:tabular-nums}
+
+  /* ---- document chrome ---- */
+  .sheet > header{max-width:860px;margin:0 0 30px}
+  .kicker{font-family:var(--mono);font-size:11px;letter-spacing:.24em;color:var(--secondary);text-transform:uppercase}
+  h1{font-family:var(--disp);font-size:40px;font-weight:700;letter-spacing:.04em;margin:8px 0 16px;color:var(--accent)}
+  .sheet > header p{font-size:15px;line-height:1.65;color:var(--secondary);margin-bottom:12px}
+  b{color:var(--accent);font-weight:600}
+  code{font-family:var(--mono);font-size:.9em;color:var(--primary);background:var(--raised);padding:1px 5px;border-radius:4px}
+  .box{border:1px solid var(--border);background:var(--panel);border-radius:14px;padding:18px 20px;margin-top:18px}
+  .box h4{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--secondary);text-transform:uppercase;margin-bottom:12px}
+  ul.dots{list-style:none;display:flex;flex-direction:column;gap:9px}
+  ul.dots li{font-size:13.5px;line-height:1.6;color:var(--secondary);padding-left:16px;position:relative}
+  ul.dots li::before{content:'·';position:absolute;left:4px;color:var(--tertiary)}
+
+  .opt-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:34px 0 6px;border-top:1px solid var(--border);padding-top:30px}
+  .vnum{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--tertiary)}
+  .opt-head h2{font-family:var(--disp);font-size:27px;font-weight:700;letter-spacing:.04em;color:var(--accent)}
+  .rec{font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:#0C0C0D;background:var(--accent);border-radius:999px;padding:3px 9px}
+  .lede{font-size:15px;line-height:1.6;color:var(--secondary);max-width:760px;margin-bottom:22px}
+
+  .stage{display:grid;grid-template-columns:390px minmax(300px,1fr);gap:36px;align-items:start}
+  .side{display:flex;flex-direction:column;gap:22px}
+  .cap{font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--tertiary);text-transform:uppercase;margin-bottom:10px}
+  .prose h3{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--secondary);text-transform:uppercase;
+            margin:0 0 8px;padding-bottom:6px;border-bottom:1px solid var(--track)}
+  .prose ul{list-style:none;display:flex;flex-direction:column;gap:8px}
+  .prose li{font-size:14px;line-height:1.65;color:var(--secondary);padding-left:16px;position:relative}
+  .prose li::before{content:'+';position:absolute;left:2px;font-family:var(--mono);font-size:11px;color:var(--tertiary)}
+  .prose .cost li::before{content:'×'}
+  .prose section{margin-bottom:20px}
+
+  .ctrl{display:flex;flex-wrap:wrap;gap:8px}
+  .cbtn{border:1px solid var(--border);background:var(--panel);border-radius:999px;padding:8px 12px;
+        font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--secondary)}
+  .cbtn:hover{color:var(--accent);border-color:var(--secondary)}
+  .cbtn[aria-pressed="true"]{background:var(--accent);color:#0C0C0D;border-color:var(--accent);font-weight:600}
+  .state{font-family:var(--mono);font-size:11px;line-height:1.75;color:var(--secondary);background:var(--chrome);
+         border:1px solid var(--border);border-radius:10px;padding:12px 14px;white-space:pre-wrap}
+  .state b{font-weight:500}
+  .feed{font-family:var(--mono);font-size:11px;line-height:1.7;color:var(--secondary);background:var(--chrome);
+        border:1px solid var(--border);border-radius:10px;padding:12px 14px;min-height:96px}
+  .feed div{border-bottom:1px solid var(--track);padding:3px 0}
+  .feed div:last-child{border:0}
+  .feed i{font-style:normal;color:var(--tertiary)}
+
+  /* ---- phone ---- */
+  .phone{width:390px;height:844px;background:var(--bg);border:1px solid var(--border);border-radius:28px;
+         overflow:hidden;display:flex;flex-direction:column;position:relative}
+  .hdr{padding:26px 20px 12px;display:flex;justify-content:space-between;align-items:flex-end;flex-shrink:0;gap:12px}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--secondary)}
+  .title{font-family:var(--disp);font-size:26px;font-weight:700;letter-spacing:.06em;line-height:1.1;color:var(--accent)}
+  .finish{border:1px solid var(--accent);color:var(--accent);background:transparent;border-radius:9px;
+          min-height:44px;padding:0 14px;font-family:var(--mono);font-size:11px;letter-spacing:.16em;flex-shrink:0}
+  .body{flex:1;min-height:0;overflow-y:auto;padding:4px 20px 16px;display:flex;flex-direction:column;gap:12px;position:relative}
+  .ex{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+  .exhdr{display:flex;align-items:center;gap:8px}
+  .exname{font-family:var(--disp);font-size:16px;font-weight:500;color:var(--accent)}
+  .exct{margin-left:auto;font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--secondary)}
+  .lastt{display:flex;flex-direction:column;gap:3px;padding:2px 0}
+  .lastt .lt{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--secondary)}
+  .lastt .lt span{color:var(--tertiary)}
+  .lastt .lv{font-family:var(--disp);font-size:13px;color:var(--secondary);word-spacing:.4em}
+  .note{font-size:13px;color:var(--tertiary)}
+
+  .set{display:flex;align-items:center;gap:4px;font-family:var(--disp);font-size:15px;min-height:44px;
+       border-radius:9px;padding:0 6px;margin:0 -6px;position:relative}
+  .set .idx{font-family:var(--mono);font-size:11px;color:var(--secondary);width:14px}
+  .set.draft .idx{color:var(--tertiary)}
+  .set .val{color:var(--primary)}
+  .tickbtn{width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:none;border:0}
+  .tickbtn span{width:22px;height:22px;border-radius:6px;background:var(--accent);color:#0C0C0D;display:flex;align-items:center;justify-content:center;font-size:13px}
+  .gap{width:44px}
+
+  /* the mark: shape and words, never a hue. Brackets stay "you are here" only. */
+  .pb{margin-left:auto;font-family:var(--mono);font-size:11px;letter-spacing:.14em;font-weight:600;color:var(--accent);
+      border:1px solid var(--accent);border-radius:6px;padding:3px 7px;white-space:nowrap}
+  /* B — the flash: one inversion that settles, never a blink */
+  .set.flash{animation:invert 1100ms ease-out both}
+  .set.flash .val,.set.flash .idx,.set.flash .pb{animation:inkflip 1100ms ease-out both}
+  .set.flash .pb{border-color:currentColor}
+  @keyframes invert{0%,45%{background:var(--accent)}100%{background:transparent}}
+  @keyframes inkflip{0%,45%{color:#0C0C0D}100%{color:inherit}}
+  .was{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--secondary);margin:-6px 0 0 62px}
+  .reduce .set.flash,.reduce .set.flash *{animation:none}
+
+  .open{border:1px solid var(--border);border-radius:11px;padding:10px;display:flex;flex-direction:column;gap:8px;
+        background:var(--chrome);position:relative}
+  /* corner brackets: the open row is where you are */
+  .open::before,.open::after{content:'';position:absolute;width:10px;height:10px;border:1.5px solid var(--accent)}
+  .open::before{top:-1px;left:-1px;border-right:0;border-bottom:0;border-top-left-radius:11px}
+  .open::after{bottom:-1px;right:-1px;border-left:0;border-top:0;border-bottom-right-radius:11px}
+  .openhd{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;letter-spacing:.16em}
+  .openhd .s{color:var(--accent);font-weight:600}
+  .openhd .r{margin-left:auto;color:var(--tertiary)} .openhd .r span{color:var(--secondary)}
+  .fields{display:flex;gap:8px}
+  .field{flex:1;display:flex;flex-direction:column;gap:4px}
+  .field label{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--secondary)}
+  .field input{background:var(--bg);border:1px solid var(--border);border-radius:9px;height:50px;padding:0 12px;width:100%;
+               font-family:var(--disp);font-size:24px;font-weight:600;color:var(--accent)}
+  .field input:focus{outline:none;border-color:var(--accent)}
+  .commit{background:var(--accent);color:#0C0C0D;border:0;border-radius:9px;height:50px;width:100%;
+          display:flex;align-items:center;justify-content:center;gap:10px;font-family:var(--mono);font-size:12px;letter-spacing:.2em;font-weight:600}
+  .commit .pv{font-family:var(--disp);font-size:16px;letter-spacing:0}
+  .commit:disabled{background:var(--track);color:var(--tertiary);cursor:default}
+  .addset{background:transparent;border:0;color:var(--secondary);font-family:var(--mono);font-size:11px;letter-spacing:.16em;min-height:44px;text-align:left}
+
+  /* C — the banner */
+  .banner{position:absolute;left:12px;right:12px;top:96px;z-index:5;background:var(--accent);color:#0C0C0D;border-radius:12px;
+          padding:12px 14px;display:flex;flex-direction:column;gap:2px;box-shadow:0 10px 30px rgba(0,0,0,.6);
+          animation:drop 2600ms ease both}
+  .banner .l{font-family:var(--mono);font-size:11px;letter-spacing:.2em;font-weight:600}
+  .banner .v{font-family:var(--disp);font-size:18px;font-weight:700}
+  .banner .w{font-family:var(--mono);font-size:11px;letter-spacing:.1em}
+  @keyframes drop{0%{opacity:0;transform:translateY(-14px)}10%,82%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-14px)}}
+  .reduce .banner{animation:fade 2600ms linear both}
+  @keyframes fade{0%{opacity:0}8%,85%{opacity:1}100%{opacity:0}}
+
+  nav{height:68px;flex-shrink:0;border-top:1px solid var(--border);background:var(--chrome);display:flex}
+  nav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+        color:var(--secondary);text-decoration:none;font-family:var(--mono);font-size:11px;letter-spacing:.16em;border-top:2px solid transparent}
+  nav a[aria-current]{color:var(--accent);border-top-color:var(--accent)}
+
+  .switch{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;
+          background:#f4f4f5;color:#0C0C0D;border-radius:999px;padding:5px;box-shadow:0 8px 30px rgba(0,0,0,.6);z-index:10}
+  .switch button{border:0;background:transparent;width:36px;height:36px;border-radius:50%;font-size:16px}
+  .switch button:hover{background:#dcdcdf}
+  .switch span{font-family:var(--mono);font-size:11px;letter-spacing:.12em;font-weight:600;padding:0 10px;white-space:nowrap}
+
+  @media (prefers-reduced-motion:reduce){ .set.flash,.set.flash *{animation:none} .banner{animation:fade 2600ms linear both} }
+  @media (max-width:900px){
+    body{padding:24px 0 110px}
+    .sheet > header,.opt-head,.lede,.side{padding-left:16px;padding-right:16px}
+    .stage{grid-template-columns:1fr;justify-items:center}
+    .side{width:100%}
+    .phone{width:min(390px,calc(100vw - 32px))}
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header>
+    <div class="kicker">Kaizen · prototype · A is built</div>
+    <h1>THE NEW BEST</h1>
+    <p>When a ticked set is heavier than every set before it on that exercise, the app says so
+      <b>once, right then</b>. It names a fact about the set that was just written, the same way
+      <code>ExerciseHistoryView</code> already does. It never sets a target for the next one.</p>
+    <p>It goes against a rule in <code>design/README.md</code>: <i>"A Personal Best appears only on
+      an exercise's own history … never in front of someone mid-set."</i> If this ships, that line becomes:
+      <i>"A Personal Best is shown <b>after</b> the set that made it, and never <b>before</b> a set."</i> The open row and
+      Last Time stay free of targets, so "nothing says you fell short" still holds.</p>
+    <div class="box">
+      <h4>Same in every variant</h4>
+      <ul class="dots">
+        <li><b>A best is the heaviest set, ties broken by reps</b>, which is the rule <code>TrainingHistory.isLighter</code>
+          already uses. It's compared against every finished Session <b>and the sets already ticked today</b>.
+          Matching your best doesn't count. Bodyweight sets only beat other bodyweight sets.</li>
+        <li><b>The first time on an exercise, nothing happens.</b> With no history to beat, every first set
+          would be a best (try CABLE FLY).</li>
+        <li><b>One mark per exercise per Session.</b> If set 3 beats set 2, the mark moves to set 3.
+          Un-tick the marked set and the mark goes back to the set it beat, or disappears.</li>
+        <li><b>A miss says nothing.</b> There's no "−2.5 kg", no grey-out, no second tone.</li>
+        <li><b>Haptic:</b> <code>.sensoryFeedback(.success)</code> <b>replaces</b> the tick's <code>.impact(weight: .medium)</code>
+          on that one set, so you feel it with the phone on the bench. HIG <i>playing-haptics › Notification</i>: "feedback about the
+          outcome of a task". It's rare, so it stays meaningful ("Avoid overusing haptics").</li>
+        <li><b>VoiceOver</b> announces "New personal best, 85 kilograms, 6 reps", and the marked row's label ends in
+          ", personal best". Feedback goes through sight, touch and speech (HIG <i>feedback › Best practices</i>).</li>
+        <li><b>Not when correcting</b> a written set, and not in a past Session you are editing. A correction is
+          fixing a typo, not lifting.</li>
+        <li><b>Lock screen:</b> a set logged from the Live Activity gets <code>LOGGED 85 × 6 · ▲ PB</code>
+          and the same haptic. That's the only change there.</li>
+      </ul>
+    </div>
+  </header>
+
+  <div class="opt-head"><span class="vnum" id="vnum">A</span><h2 id="vname"></h2><span class="rec" id="vrec" hidden>RECOMMENDED</span></div>
+  <p class="lede" id="vlede"></p>
+
+  <div class="stage">
+    <div>
+      <div class="cap">Logging screen · type weight and reps, tick</div>
+      <div class="phone" id="phone"></div>
+    </div>
+    <div class="side">
+      <div>
+        <div class="cap">Try</div>
+        <div class="ctrl">
+          <button class="cbtn" id="fillBest">FILL 85 × 6 (A BEST)</button>
+          <button class="cbtn" id="fillTie">FILL 82.5 × 5 (A TIE)</button>
+          <button class="cbtn" id="fillMiss">FILL 80 × 6 (A MISS)</button>
+          <button class="cbtn" id="reduce" aria-pressed="false">REDUCE MOTION</button>
+          <button class="cbtn" id="reset">RESET SESSION</button>
+        </div>
+      </div>
+      <div>
+        <div class="cap">What the phone does · haptics and VoiceOver</div>
+        <div class="feed" id="feed"></div>
+      </div>
+      <div>
+        <div class="cap">State</div>
+        <div class="state" id="state"></div>
+      </div>
+      <div class="prose" id="prose"></div>
+    </div>
+  </div>
+</div>
+
+<div class="switch" role="group" aria-label="Variant">
+  <button id="prev" aria-label="Previous variant">←</button>
+  <span id="vlabel"></span>
+  <button id="next" aria-label="Next variant">→</button>
+</div>
+
+<script>
+const VARIANTS = {
+  A: {
+    name: 'The mark',
+    lede: 'The ticked row gets a small outlined ▲ PB tag at its right edge, and it stays there for the rest of the Session. No motion at all: the success haptic and the tag do all the work. It reads like the ✓ beside it, as a fact about the row.',
+    pros: ['The quietest option. Nothing moves on the screen used with a barbell waiting.', 'Still readable minutes later, when you come back to the phone after re-racking.', 'Works the same with Reduce Motion, with nothing to replace.'],
+    cons: ['Easy to miss if you are not looking right when you tick. The haptic has to do the noticing.', 'Doesn\'t say what was beaten. "Best by how much?" needs a trip to the exercise history.'],
+  },
+  B: {
+    name: 'Flash, then the mark',
+    lede: 'The row you just ticked inverts to white for about half a second, the one solid white block on the screen, then fades back and leaves A\'s tag. Under it, for this Session only, a grey line says what it beat: WAS 82.5 × 5. One flash, tied to the tick. With Reduce Motion there is no flash, only the tag.',
+    pros: ['Noticed out of the corner of your eye, from the bench. The inversion uses the HUD\'s own white and adds no colour.', 'It happens exactly where you tapped, so there is nothing to look for (HIG motion › Providing feedback: "brief and precise").', 'WAS … turns "a best" into a fact you can check, without adding anything up.', 'It settles into A, so what stays on screen is as quiet as A.'],
+    cons: ['Motion on the busiest control in the app. It is only acceptable because it is rare: a best is a few times a month, not every set.', 'One more line in the exercise panel until the Session ends.'],
+  },
+  C: {
+    name: 'Banner',
+    lede: 'A white banner drops in under the header for 2.5 seconds: PERSONAL BEST, the exercise, the set and what it beat. Then it leaves, and the row underneath keeps no mark.',
+    pros: ['Impossible to miss.', 'Room for the whole sentence: the exercise, the set, the old best.'],
+    cons: ['Covers the exercise you are on, the next row and Last Time for 2.5 seconds, right when you look to see what is next.', 'Gone if you look away, with nothing left in the row to read later.', 'Reads like a system notification, and auto-dismissing text is hard for anyone who reads slowly.', 'The most "game-like" of the three, which the HUD otherwise avoids.'],
+  },
+};
+const KEYS = Object.keys(VARIANTS);
+
+// best = the heaviest set ever finished, ties by reps (TrainingHistory.isLighter); null = never performed
+const seed = () => [
+  { name: 'BARBELL BENCH PRESS', plan: 3, lastDate: '22 OCT', last: [[80,8],[80,8],[80,6]], best: [82.5,5], sets: [] },
+  { name: 'INCLINE DB PRESS',    plan: 3, lastDate: '22 OCT', last: [[24,10],[24,10],[24,8]], best: [26,10], sets: [] },
+  { name: 'CABLE FLY',           plan: 3, lastDate: null, last: [], best: null, sets: [] },
+];
+let ex, draft, flashKey, bannerFor, feed, reduce = false;
+function reset() { ex = seed(); draft = { w: '', r: '' }; flashKey = null; bannerFor = null; feed = []; }
+reset();
+
+const heavier = (a, b) => { const l = a[0] ?? -1, r = b[0] ?? -1; return l !== r ? l > r : a[1] > b[1]; };
+const fmtW = w => w == null ? 'BW' : String(w);
+const sum = s => `${fmtW(s[0])} × ${s[1]}`;
+const openEx = () => ex.findIndex(e => e.sets.length < e.plan);
+
+// the best before set k of exercise e: history, then today's earlier sets
+function bestBefore(e, k) {
+  let b = e.best;
+  for (let i = 0; i < k; i++) if (b && heavier(e.sets[i].v, b)) b = e.sets[i].v;
+  return b;
+}
+// the one marked set per exercise: the last set that beat everything before it
+function markedIndex(e) {
+  let m = -1;
+  e.sets.forEach((s, k) => { const b = bestBefore(e, k); if (b && heavier(s.v, b)) m = k; });
+  return m;
+}
+
+function say(kind, text) { feed.unshift({ kind, text }); feed = feed.slice(0, 6); }
+
+function tick() {
+  const i = openEx(); if (i < 0) return;
+  const e = ex[i], w = draft.w.trim() === '' ? null : Number(draft.w), r = Number(draft.r);
+  if (!(r > 0) || (w != null && !(w >= 0))) return;
+  const v = [w, r], before = bestBefore(e, e.sets.length), isBest = before && heavier(v, before);
+  e.sets.push({ v, was: isBest ? before : null });
+  draft = { w: '', r: '' };
+  const spoken = `${w == null ? 'body weight' : w + ' kilograms'}, ${r} reps`;
+  if (isBest) {
+    say('haptic', '.success — replaces the tick\'s .impact(.medium)');
+    say('voiceover', `"New personal best, ${spoken}"`);
+    flashKey = `${i}-${e.sets.length - 1}`; bannerFor = { i, v, was: before };
+  } else {
+    say('haptic', '.impact(weight: .medium) — the ordinary tick');
+    say('voiceover', `"Set ${e.sets.length} logged, ${spoken}"`);
+    flashKey = null; bannerFor = null;
+  }
+  render();
+}
+function untick(i, k) {
+  ex[i].sets.splice(k, 1);
+  // the mark falls back by itself: markedIndex re-reads what is left
+  ex[i].sets.forEach((s, j) => { const b = bestBefore(ex[i], j); s.was = b && heavier(s.v, b) ? b : null; });
+  flashKey = null; bannerFor = null;
+  say('haptic', '.impact(weight: .light) — un-tick');
+  render();
+}
+
+const v = () => { const p = new URLSearchParams(location.search).get('variant'); return KEYS.includes(p) ? p : 'B'; };
+
+function phone(V) {
+  const oi = openEx();
+  const rows = ex.map((e, i) => {
+    const marked = V === 'C' ? -1 : markedIndex(e);
+    const done = e.sets.map((s, k) => {
+      const isMark = k === marked, fl = isMark && V === 'B' && flashKey === `${i}-${k}` ? ' flash' : '';
+      const label = `Set ${k + 1}, ${sum(s.v).replace('×', 'times')}${isMark ? ', personal best' : ''}`;
+      return `<div class="set${fl}" aria-label="${label}"><span class="idx num">${k + 1}</span>
+          <button class="tickbtn" data-untick="${i},${k}" aria-label="Un-tick set ${k + 1}"><span>✓</span></button>
+          <span class="val num">${sum(s.v)}</span>${isMark ? '<span class="pb">▲ PB</span>' : ''}</div>
+        ${isMark && V === 'B' && s.was ? `<div class="was num">WAS ${sum(s.was)}</div>` : ''}`;
+    }).join('');
+    let open = '', rest = '';
+    if (i === oi) {
+      const ready = Number(draft.r) > 0;
+      open = `<div class="open"><div class="openhd"><span class="s">SET ${e.sets.length + 1}</span>${e.sets.length || i ? '<span class="r">REST <span class="num">1:12</span></span>' : ''}</div>
+        <div class="fields">
+          <div class="field"><label for="fw">WEIGHT · KG</label><input id="fw" class="num" inputmode="decimal" autocomplete="off" value="${draft.w}"></div>
+          <div class="field"><label for="fr">REPS</label><input id="fr" class="num" inputmode="numeric" autocomplete="off" value="${draft.r}"></div>
+        </div>
+        <button class="commit" data-tick ${ready ? '' : 'disabled'}><span style="font-size:16px">✓</span>SET DONE${ready ? `<span class="pv num">${sum([draft.w.trim() === '' ? null : draft.w, draft.r])}</span>` : ''}</button></div>`;
+    }
+    const from = e.sets.length + (i === oi ? 2 : 1);
+    for (let k = from; k <= e.plan; k++) rest += `<div class="set draft"><span class="idx num">${k}</span><span class="gap"></span></div>`;
+    const lt = e.lastDate
+      ? `<div class="lastt"><span class="lt">LAST TIME <span>${e.lastDate}</span></span><span class="lv num">${e.last.map(sum).join(' ')}</span></div>`
+      : (i === oi ? '<p class="note">First time on this one. Nothing to beat yet.</p>' : '');
+    return `<div class="ex"><div class="exhdr"><span class="exname">${e.name}</span><span class="exct num">${e.sets.length} / ${e.plan} SETS</span></div>
+      ${lt}${done}${open}${rest}${i === oi ? '<button class="addset">+ SET ' + (e.plan + 1) + '</button>' : ''}</div>`;
+  }).join('');
+  const banner = V === 'C' && bannerFor
+    ? `<div class="banner" role="status"><span class="l">▲ PERSONAL BEST</span><span class="v num">${ex[bannerFor.i].name.split(' ').slice(-2).join(' ')} · ${sum(bannerFor.v)}</span><span class="w num">WAS ${sum(bannerFor.was)}</span></div>` : '';
+  return `<div class="hdr"><div><div class="eyebrow">THU 30 OCT · 18:12</div><div class="title">PUSH DAY</div></div><button class="finish">FINISH</button></div>
+    ${banner}<div class="body">${rows}${oi < 0 ? '<p class="eyebrow" style="text-align:center;padding:8px 0">ALL SETS LOGGED</p>' : ''}</div>
+    <nav><a href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 17l5-6 4 3 5-7 4 4"/></svg><span>WEIGHT</span></a>
+    <a href="#" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 12h20M6 8v8M18 8v8"/><rect x="8" y="9.5" width="3" height="5"/><rect x="13" y="9.5" width="3" height="5"/></svg><span>TRAIN</span></a></nav>`;
+}
+
+function render() {
+  const V = v(), d = VARIANTS[V];
+  document.getElementById('vnum').textContent = `VARIANT ${V}`;
+  document.getElementById('vname').textContent = d.name.toUpperCase();
+  document.getElementById('vrec').hidden = V !== 'B';
+  document.getElementById('vlede').textContent = d.lede;
+  document.getElementById('vlabel').textContent = `${V} — ${d.name}`;
+  const ph = document.getElementById('phone');
+  ph.classList.toggle('reduce', reduce);
+  ph.innerHTML = phone(V);
+  flashKey = null; bannerFor = null; // play once: the next render (typing, FILL) must not replay it
+  document.getElementById('prose').innerHTML =
+    `<section><h3>For</h3><ul>${d.pros.map(p => `<li>${p}</li>`).join('')}</ul></section>
+     <section class="cost"><h3>Against</h3><ul>${d.cons.map(p => `<li>${p}</li>`).join('')}</ul></section>`;
+  document.getElementById('feed').innerHTML = feed.length
+    ? feed.map(f => `<div><i>${f.kind.padEnd(10, ' ')}</i> ${f.text}</div>`).join('')
+    : '<div><i>nothing yet: tick a set</i></div>';
+  const oi = openEx(), e = ex[Math.max(oi, 0)];
+  document.getElementById('state').innerHTML = oi < 0 ? 'every planned set logged' :
+`open row    <b>${e.name} set ${e.sets.length + 1}</b>
+to beat     <b>${(b => b ? sum(b) : 'nothing: first time on it')(bestBefore(e, e.sets.length))}</b>
+history     <b>${e.best ? sum(e.best) + ' (heaviest, ties by reps)' : 'none'}</b>
+stored      <b>nothing new: the mark is read off the sets, never saved</b>`;
+  const fw = document.getElementById('fw'), fr = document.getElementById('fr');
+  if (fw) { fw.oninput = () => { draft.w = fw.value; refreshCommit(); }; fr.oninput = () => { draft.r = fr.value; refreshCommit(); };
+            [fw, fr].forEach(n => n.onkeydown = ev => { if (ev.key === 'Enter') tick(); }); }
+}
+// only the button changes while typing, so the input keeps focus
+function refreshCommit() {
+  const b = document.querySelector('[data-tick]'); if (!b) return;
+  const ready = Number(draft.r) > 0; b.disabled = !ready;
+  b.innerHTML = `<span style="font-size:16px">✓</span>SET DONE${ready ? `<span class="pv num">${sum([draft.w.trim() === '' ? null : draft.w, draft.r])}</span>` : ''}`;
+}
+function fill(w, r) { draft = { w: String(w), r: String(r) }; render(); }
+
+document.addEventListener('click', ev => {
+  const el = ev.target.closest('button'); if (!el) return;
+  if (el.hasAttribute('data-tick')) tick();
+  else if (el.dataset.untick) { const [i, k] = el.dataset.untick.split(',').map(Number); untick(i, k); }
+  else if (el.id === 'fillBest') fill(85, 6);
+  else if (el.id === 'fillTie') fill(82.5, 5);
+  else if (el.id === 'fillMiss') fill(80, 6);
+  else if (el.id === 'reduce') { reduce = !reduce; el.setAttribute('aria-pressed', reduce); render(); }
+  else if (el.id === 'reset') { reset(); render(); }
+});
+function go(dir) {
+  const i = (KEYS.indexOf(v()) + dir + KEYS.length) % KEYS.length;
+  const u = new URL(location); u.searchParams.set('variant', KEYS[i]); history.replaceState(null, '', u);
+  flashKey = null; bannerFor = null; render();
+}
+document.getElementById('prev').onclick = () => go(-1);
+document.getElementById('next').onclick = () => go(1);
+document.addEventListener('keydown', e => {
+  if (e.target.closest('input,textarea,[contenteditable]')) return;
+  if (e.key === 'ArrowLeft') go(-1); if (e.key === 'ArrowRight') go(1);
+});
+render();
+
+// self-check: the rules in "Same in every variant"
+(() => {
+  const e = { best: [82.5, 5], sets: [] };
+  console.assert(heavier([85, 6], [82.5, 5]) && !heavier([82.5, 5], [82.5, 5]) && heavier([82.5, 6], [82.5, 5]), 'ties by reps, a tie is not a best');
+  console.assert(!heavier([null, 30], [20, 1]), 'bodyweight never beats a loaded set');
+  e.sets = [{ v: [85, 6] }, { v: [87.5, 3] }];
+  console.assert(markedIndex(e) === 1, 'the mark moves to the later best');
+  e.sets = [{ v: [80, 8] }];
+  console.assert(markedIndex(e) === -1, 'a miss marks nothing');
+  console.assert(markedIndex({ best: null, sets: [{ v: [15, 12] }] }) === -1, 'first time marks nothing');
+})();
+</script>
+</body>
+</html>
