@@ -289,8 +289,8 @@ function phone(V) {
           <div class="openhd"><span>SET ${r}${e.plan ? ' OF ' + e.plan : ''}</span><span>LAST ${e.last[r-1] ? e.last[r-1][1] + ' × ' + e.last[r-1][0] : '—'}</span></div>
           <div class="fields"><div class="field"><span class="fl">REPS</span><span class="fi num">${st[1]}</span></div>
           <div class="field"><span class="fl">WEIGHT · KG</span><span class="fi num">${st[0]}</span></div></div>
-          <div class="acts"><button class="commit" data-tick="${i},${r}">TICK SET ${r}</button>
-          ${V.skip && planned && r === n ? `<button class="skip" data-rmp="${i}" aria-label="Skip set ${r}, one set fewer this session">SKIP</button>` : ''}</div></div>`;
+          <div class="acts">${V.skip && planned && r === n ? `<button class="skip" data-rmp="${i}" aria-label="Skip set ${r}, one set fewer this session">SKIP</button>` : ''}
+          <button class="commit" data-tick="${i},${r}">TICK SET ${r}</button></div></div>`;
       } else if (written) {
         body += `<div class="set"><span class="idx">${r}</span><span class="tick">✓</span>
           <button class="val" data-open="${i},${r}">${written[1]} × ${written[0]} KG</button>

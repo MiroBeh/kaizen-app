@@ -443,17 +443,9 @@ struct SessionLoggingView: View {
             }
 
             HStack(spacing: 8) {
-                HUDCommitRow(
-                    preview: draft.preview,
-                    isReady: draft.isReady,
-                    isCorrection: written != nil
-                ) {
-                    tick(node: node, row: row, key: key, written: written)
-                }
-
                 // Beside the tick, because the set you are standing on is where
-                // you decide not to do it. Sized to its word, so the tick stays
-                // the big target.
+                // you decide not to do it — on the left, away from the thumb.
+                // Sized to its word, so the tick stays the big target.
                 if written == nil, canDropRow(of: node) {
                     Button { dropRow(of: node) } label: {
                         Text("SKIP").padding(.horizontal, 14)
@@ -461,6 +453,14 @@ struct SessionLoggingView: View {
                     .buttonStyle(HUDOutlineButtonStyle(height: 50, fontSize: 10))
                     .fixedSize(horizontal: true, vertical: false)
                     .accessibilityLabel("Skip set \(row), one fewer today")
+                }
+
+                HUDCommitRow(
+                    preview: draft.preview,
+                    isReady: draft.isReady,
+                    isCorrection: written != nil
+                ) {
+                    tick(node: node, row: row, key: key, written: written)
                 }
             }
 
