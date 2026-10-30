@@ -9,8 +9,7 @@ import Foundation
 /// state; every write happens in the app, see `WorkoutActivity`.
 ///
 /// A deliberate exception to "every number in a field was typed": the steppers
-/// start from a set already lifted and the tick logs them as shown. See
-/// [ADR 0005](../docs/adr/0005-the-lock-screen-logs-from-a-suggestion.md).
+/// start from a set already lifted and the tick logs them as shown..
 struct WorkoutActivityAttributes: ActivityAttributes {
     struct ContentState: Codable, Hashable {
         /// The Open Row this state is about, so a sync from the app keeps the

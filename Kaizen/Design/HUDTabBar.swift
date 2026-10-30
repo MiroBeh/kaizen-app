@@ -21,7 +21,7 @@ enum AppTab: String, CaseIterable, Hashable {
 /// question is live — a rejected redesign put both features on one screen with
 /// no bar at all — and the bar won on the logging screen: a Session is a long
 /// stay on `TRAIN` and a weigh-in is a ten-second visit, so the way back has to
-/// be visible rather than remembered. ADR 0001 has the argument. At 187.5pt a
+/// be visible rather than remembered. At 187.5pt a
 /// column the labels are also the widest they have ever been.
 struct HUDTabBar: View {
     @Binding var selection: AppTab

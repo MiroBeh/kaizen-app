@@ -52,8 +52,7 @@ the bottom switch directions; `?variant=A|B|C` is shareable.
 **Direction C — *Iron* — won**, with the icon settled as **C1 Plate** and the
 store name as **Kaizen — Gym Logbook**. That icon is now real, in
 `Kaizen/Assets.xcassets/AppIcon.appiconset/`, and the argument behind it — with
-the store copy and the name check — is
-[ADR 0004](../docs/adr/0004-the-brand-is-a-plate-and-a-logbook.md).
+the store name — is in the root `README.md`.
 
 **Unlike `current.html`, this file does not track the app.** It is a record of a
 decision, dated by the commit
@@ -142,7 +141,6 @@ These are design rules with decisions behind them, not preferences:
   types in it. Screen 03's open row has two empty fields — not ghosted ones —
   because a Routine prescribes a count of sets and nothing else, and Last Time
   is shown above the input, read-only, never written into it.
-  [ADR 0002](../docs/adr/0002-logging-is-ticking-off-the-sets-you-planned.md)
 - **Nothing says you fell short.** `1 / 3 SETS` stays in one tone whether you
   are ahead, level or behind. No deviation marker, no arrow, no second colour.
 - **Nothing is added up.** No volume, no totals, no session duration on any

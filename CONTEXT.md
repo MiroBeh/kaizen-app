@@ -1,8 +1,7 @@
 # Kaizen
 
 A personal iOS progression tracker: what you weigh, and what you lift. Two
-features and nothing else — see
-[ADR 0001](docs/adr/0001-the-mvp-is-body-weight-and-the-lifts.md). Everything
+features and nothing else. Everything
 lives on the device.
 
 ## Language
@@ -50,7 +49,7 @@ There is deliberately **no prescribed weight and no rep target**: both are
 decided set by set, under the bar, and one pair of numbers standing for every set
 of an exercise is a plan that is wrong by the second row — nobody trains
 `3 × 80 × 10`. What a Routine can settle in advance is how many times you are
-going to do it. See [ADR 0002](docs/adr/0002-logging-is-ticking-off-the-sets-you-planned.md).
+going to do it.
 _Avoid_: Goal, target (bare), programming, prescribed weight or prescribed reps
 (neither exists)
 _German_: `3 SÄTZE`
@@ -94,9 +93,7 @@ _Avoid_: Exercise log, slot, block
 
 **Set Entry**:
 One logged set within a Session Exercise: the reps performed and the weight used,
-either typed by the user or started from Last Time and ticked as shown (see
-[ADR 0005](docs/adr/0005-the-lock-screen-logs-from-a-suggestion.md) and
-[ADR 0006](docs/adr/0006-the-open-row-starts-from-last-time.md)).
+either typed by the user or started from Last Time and ticked as shown.
 Always a working set — warm-ups are not logged. A Set Entry only exists once
 performed; there is no blank set waiting to be filled in. The rows the logging
 screen lays out ahead of you are drafts, not Set Entries: they hold no position,
@@ -115,8 +112,7 @@ it there — the reference shown when that Exercise comes up again. Read within
 the Session's Routine first, so arm-day curls are not pull-day curls; when this
 Routine has never performed it, or the Session has no Routine, it is the last
 time the Exercise was done anywhere. Shown whole and verbatim above the open
-row, whose fields start from the set the row lines up with (see
-[ADR 0006](docs/adr/0006-the-open-row-starts-from-last-time.md)). An Exercise
+row, whose fields start from the set the row lines up with. An Exercise
 appearing twice in one Session has two nodes, and Last Time is both.
 _Avoid_: Previous, last set, suggested weight
 _German_: Letztes Mal
@@ -173,8 +169,7 @@ trend read off them, and it is the whole of what the app knows about a body.
 Because nothing else writes one, the list is the only record of a weigh-in there
 is, which is what makes deleting one both possible and the only way to correct
 it — there is no edit. A number the user did not type is not their claim, the
-same rule Last Time holds to on the logging screen. See
-[ADR 0001](docs/adr/0001-the-mvp-is-body-weight-and-the-lifts.md).
+same rule Last Time holds to on the logging screen.
 _Avoid_: Weigh-in, measurement, check-in, import, sync
 _German_: Gewicht; a single weigh-in is a Check-in, counted `1 CHECK-IN` / `3 CHECK-INS`
 
@@ -189,6 +184,6 @@ _Avoid_: Goal weight, target, progress
 > **Gone, and deliberately not vocabulary any more:** *Plan Targets* (calories,
 > macros, steps, cardio), *Check-in*, *Pose*, and anything naming the Apple
 > Health import — *sync*, *imported*, *source* as a thing a user sees. The app
-> had all of them until the MVP cut and ADR 0001; their definitions are in this
+> had all of them until the MVP cut; their definitions are in this
 > file's history and the removed code is on `archive/full-scope-v1`. If one of
 > them comes back, it comes back with a new argument, not by reviving the word.

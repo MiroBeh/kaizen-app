@@ -6,7 +6,7 @@ import SwiftData
 ///
 /// Nothing in the app ever hard-deletes one: removing an exercise is always a
 /// soft hide, because a delete would reach logged history through the Set
-/// Entries that point at it. See `docs/adr/0003-logged-history-is-never-reachable-by-a-delete.md`.
+/// Entries that point at it.
 @Model
 final class Exercise {
     var name: String
