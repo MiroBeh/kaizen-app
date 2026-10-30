@@ -55,6 +55,9 @@ struct HUDTabBar: View {
             }
         }
         .frame(height: HUD.tabBarHeight)
+        // Tab titles stay put as text grows, as Apple's own do: people enlarge
+        // text to read content, not to find the two tabs.
+        .dynamicTypeSize(.large)
         .background(HUD.chrome)
         .overlay(alignment: .top) {
             Rectangle().fill(HUD.border).frame(height: 1)

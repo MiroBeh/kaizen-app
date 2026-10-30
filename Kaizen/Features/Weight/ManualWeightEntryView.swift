@@ -51,9 +51,9 @@ struct ManualWeightEntryView: View {
                             .colorScheme(.dark)
 
                             if dayIsLogged {
-                                Text("ALREADY LOGGED · DELETE IT TO CHANGE IT")
-                                    .font(.hudLabel(9))
-                                    .foregroundStyle(HUD.dim)
+                                Text("Already logged. Delete it to change it.")
+                                    .font(.footnote)
+                                    .foregroundStyle(HUD.tertiary)
                             }
                         }
                     }

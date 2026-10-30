@@ -38,11 +38,13 @@ struct CornerBracketShape: Shape {
     }
 }
 
-/// Bordered, bracketed surface used for every readout block in the app.
+/// Bordered surface used for every readout block in the app. Brackets are
+/// opt-in and mean one thing: you are here — the open row, the Session in
+/// progress.
 struct HUDPanel<Content: View>: View {
     var fill: Color = HUD.panel
     var stroke: Color = HUD.border
-    var brackets: Bool = true
+    var brackets: Bool = false
     var padding: CGFloat = 16
     @ViewBuilder var content: () -> Content
 
@@ -60,7 +62,7 @@ extension View {
     func hudSurface(
         fill: Color = HUD.panel,
         stroke: Color = HUD.border,
-        brackets: Bool = true,
+        brackets: Bool = false,
         radius: CGFloat = HUD.panelRadius
     ) -> some View {
         background(fill, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
@@ -95,6 +97,8 @@ struct HUDRule: View {
         Rectangle()
             .fill(HUD.border)
             .frame(height: 1)
+            // Takes what is left: the label beside it is never squeezed for it.
+            .layoutPriority(-1)
     }
 }
 
@@ -114,36 +118,7 @@ struct HUDStatusDot: View {
 
     var body: some View {
         Circle()
-            .fill(active ? HUD.accent : HUD.dim)
+            .fill(active ? HUD.accent : HUD.placeholder)
             .frame(width: 6, height: 6)
-    }
-}
-
-/// Very subtle horizontal scanline texture, layered over the whole screen.
-///
-/// Kept at a low opacity on purpose: it should read as screen grain, not as
-/// stripes. Set `HUDScanlines.enabled` to `false` to switch it off globally.
-struct HUDScanlines: View {
-    static var enabled = true
-
-    var body: some View {
-        if Self.enabled {
-            GeometryReader { proxy in
-                Canvas { context, size in
-                    let spacing: CGFloat = 3
-                    var y: CGFloat = 0
-                    while y < size.height {
-                        context.fill(
-                            Path(CGRect(x: 0, y: y, width: size.width, height: 1)),
-                            with: .color(.white.opacity(0.012))
-                        )
-                        y += spacing
-                    }
-                }
-                .frame(width: proxy.size.width, height: proxy.size.height)
-            }
-            .allowsHitTesting(false)
-            .ignoresSafeArea()
-        }
     }
 }

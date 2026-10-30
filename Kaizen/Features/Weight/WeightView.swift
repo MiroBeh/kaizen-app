@@ -24,7 +24,14 @@ struct WeightView: View {
     @Query(sort: \WeightEntry.date, order: .reverse) private var weights: [WeightEntry]
 
     /// Drives the staggered boot-up reveal.
-    @State private var bootPhase = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// The intro plays on the first visit of a launch. `RootView` rebuilds this
+    /// view on every tab switch, so the state alone would replay it each time.
+    @MainActor private static var hasBooted = false
+    @State private var bootPhase = WeightView.hasBooted ? 2 : 0
+    /// The big readout's 56pt, grown with Dynamic Type past where any text
+    /// style reaches.
+    @ScaledMetric(relativeTo: .largeTitle) private var readoutSize: CGFloat = 56
     @State private var isLoggingWeight = false
 
     /// The sparkline spans a quarter, where the old Stats panel showed a month.
@@ -70,9 +77,9 @@ struct WeightView: View {
                     }
 
                     if !weights.isEmpty {
-                        Text("SWIPE A ROW TO DELETE IT")
-                            .font(.hudLabel(8))
-                            .foregroundStyle(HUD.dim)
+                        Text("Swipe a row to delete it.")
+                            .font(.footnote)
+                            .foregroundStyle(HUD.tertiary)
                     }
                 }
                 .padding(.horizontal, HUD.screenPadding)
@@ -128,10 +135,17 @@ struct WeightView: View {
     private func trendPanel(_ trend: WeightTrend) -> some View {
         HUDPanel {
             VStack(alignment: .leading, spacing: 12) {
-                HStack {
-                    Text("7-DAY AVERAGE").hudSectionLabel()
-                    Spacer()
-                    weeklyDelta(trend)
+                // Side by side until large text makes them crowd: then stacked.
+                ViewThatFits {
+                    HStack {
+                        Text("7-DAY AVERAGE").hudSectionLabel().fixedSize()
+                        Spacer()
+                        weeklyDelta(trend).fixedSize()
+                    }
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("7-DAY AVERAGE").hudSectionLabel()
+                        weeklyDelta(trend)
+                    }
                 }
 
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -139,10 +153,11 @@ struct WeightView: View {
                         HUDTickingNumber(
                             value: average,
                             format: { String(format: "%.1f", $0) },
-                            size: 56
+                            size: readoutSize,
+                            countsUp: bootPhase < 2
                         )
                     } else {
-                        Text(verbatim: "--").hudReadout(56)
+                        Text(verbatim: "--").hudReadout(readoutSize)
                     }
                     Text("KG").hudUnit()
                 }
@@ -155,9 +170,9 @@ struct WeightView: View {
                 .animation(.easeInOut(duration: 0.9), value: bootPhase)
 
                 HStack {
-                    Text(seriesStartLabel(trend)).hudRowLabel(10, color: HUD.dim)
+                    Text(seriesStartLabel(trend)).hudRowLabel(10, color: HUD.tertiary)
                     Spacer()
-                    Text("LAST \(Self.sparklineDays) DAYS").hudRowLabel(10, color: HUD.dim)
+                    Text("LAST \(Self.sparklineDays) DAYS").hudRowLabel(10, color: HUD.tertiary)
                 }
 
                 HUDDivider()
@@ -172,7 +187,7 @@ struct WeightView: View {
                 Text("CHANGES FROM 7-DAY AVERAGES · KG")
                     .font(.hudLabel(10))
                     .tracking(1.4)
-                    .foregroundStyle(HUD.dim)
+                    .foregroundStyle(HUD.tertiary)
             }
         }
     }
@@ -223,7 +238,7 @@ struct WeightView: View {
             Text(deltaText(entry, previous: previous))
                 .font(.hudLabel(11))
                 .monospacedDigit()
-                .foregroundStyle(HUD.dim)
+                .foregroundStyle(HUD.tertiary)
                 .frame(width: 44, alignment: .trailing)
         }
         .padding(.vertical, 11)
@@ -263,8 +278,8 @@ struct WeightView: View {
     private var emptyState: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("NO WEIGH-INS YET").hudSectionLabel(HUD.primary)
-            Text("TAP LOG WEIGHT AND TYPE ONE. EVERY FIGURE ON THIS SCREEN COMES FROM 7-DAY AVERAGES, SO IT TAKES A WEEK BEFORE THE TREND SAYS ANYTHING.")
-                .font(.hudLabel(10))
+            Text("Tap LOG WEIGHT and type one. Every figure on this screen comes from 7-day averages, so it takes a week before the trend says anything.")
+                .font(.footnote)
                 .foregroundStyle(HUD.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -276,6 +291,14 @@ struct WeightView: View {
     /// Short boot-up: header, then the panels, then the trend line draws in.
     private func runBootSequence() async {
         guard bootPhase == 0 else { return }
+        Self.hasBooted = true
+        if reduceMotion {
+            // Also stops the implicit animations the reveal and sparkline carry.
+            var still = Transaction()
+            still.disablesAnimations = true
+            withTransaction(still) { bootPhase = 2 }
+            return
+        }
         withAnimation(.easeOut(duration: 0.25)) { bootPhase = 1 }
         try? await Task.sleep(for: .milliseconds(180))
         withAnimation(.easeOut(duration: 0.45)) { bootPhase = 2 }

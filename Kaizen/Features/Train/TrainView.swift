@@ -55,9 +55,9 @@ struct TrainView: View {
                         if routines.isEmpty {
                             emptyState
                         } else if resumable == nil {
-                            Text("TAP TO START · DRAG TO REORDER")
-                                .font(.hudLabel(8))
-                                .foregroundStyle(HUD.dim)
+                            Text("Tap to start, drag to reorder.")
+                                .font(.footnote)
+                                .foregroundStyle(HUD.tertiary)
                                 .padding(.top, 6)
                         }
                     }
@@ -166,8 +166,8 @@ struct TrainView: View {
     private var emptyState: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("NO ROUTINES YET").hudSectionLabel(HUD.primary)
-            Text("A ROUTINE IS A LIST OF EXERCISES YOU BUILD ONCE AND TRAIN FROM REPEATEDLY — \"PUSH DAY\". IT PRESCRIBES WHAT TO DO; WHAT YOU ACTUALLY LIFT IS A SESSION.")
-                .font(.hudLabel(10))
+            Text("A routine is a list of exercises you build once and train from repeatedly — \"Push Day\". It prescribes what to do; what you actually lift is a session.")
+                .font(.footnote)
                 .foregroundStyle(HUD.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -204,22 +204,24 @@ struct TrainView: View {
     /// takeover would hide history and the Routines exactly when you may want
     /// them mid-Session.
     private func resumeCard(_ session: Session) -> some View {
-        HUDPanel(fill: HUD.panelRaised) {
+        HUDPanel(fill: HUD.panelRaised, brackets: true) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
                     HUDStatusDot()
                     Text("SESSION IN PROGRESS").hudSectionLabel(HUD.accent)
                     Spacer(minLength: 0)
                     Menu {
-                        Button("DISCARD SESSION", role: .destructive) { confirmingDiscard = true }
+                        Button("Discard Session", systemImage: "trash", role: .destructive) { confirmingDiscard = true }
                     } label: {
-                        Text(verbatim: "⋯")
+                        Image(systemName: "ellipsis")
                             .font(.hudDisplay(16))
                             .foregroundStyle(HUD.secondary)
-                            .frame(width: 30, height: 30)
+                            .frame(width: HUD.tapTarget, height: HUD.tapTarget)
                             .contentShape(.rect)
                     }
                     .buttonStyle(.plain)
+                    .padding(.vertical, -7)
+                    .accessibilityLabel("Session options")
                 }
 
                 // The Routine's name always, and the date whenever it is not
@@ -259,12 +261,12 @@ struct TrainView: View {
                         Text(summary(of: routine))
                             .font(.hudLabel(9))
                             .foregroundStyle(HUD.secondary)
-                            .lineLimit(1)
+                            .lineLimit(3)
                     }
                     Spacer(minLength: 0)
                     Text(verbatim: "›")
                         .font(.hudDisplay(16))
-                        .foregroundStyle(HUD.dim)
+                        .foregroundStyle(HUD.tertiary)
                 }
                 .frame(maxWidth: .infinity, minHeight: HUD.tapTarget, alignment: .leading)
                 .contentShape(.rect)
@@ -272,17 +274,18 @@ struct TrainView: View {
             .buttonStyle(.plain)
 
             Menu {
-                Button("EDIT") { path.append(.routine(routine)) }
+                Button("Edit Routine", systemImage: "pencil") { path.append(.routine(routine)) }
                 Divider()
-                Button("DELETE", role: .destructive) { deletingRoutine = routine }
+                Button("Delete Routine", systemImage: "trash", role: .destructive) { deletingRoutine = routine }
             } label: {
-                Text(verbatim: "⋯")
+                Image(systemName: "ellipsis")
                     .font(.hudDisplay(16))
                     .foregroundStyle(HUD.secondary)
-                    .frame(width: 34, height: 40)
+                    .frame(width: HUD.tapTarget, height: HUD.tapTarget)
                     .contentShape(.rect)
             }
             .buttonStyle(.plain)
+            .accessibilityLabel("Routine options")
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 4)
