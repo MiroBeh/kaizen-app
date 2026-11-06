@@ -196,6 +196,21 @@ struct TrainingHistoryTests {
         #expect(TrainingHistory.newBest(in: Array(sets.prefix(1)), over: best) == nil)
     }
 
+    @Test("A finished Session's new Personal Best is read against the Sessions before it")
+    func newBestInAFinishedSession() throws {
+        let context = try makeInMemoryContext()
+        let bench = Fixture.exercise(in: context)
+        _ = Fixture.session(daysAgo: 14, performed: [(bench, [(5, 80)])], in: context)
+        let past = Fixture.session(daysAgo: 7, performed: [(bench, [(5, 85)])], in: context)
+        _ = Fixture.session(daysAgo: 0, performed: [(bench, [(5, 90)])], in: context)
+        try context.save()
+
+        let best = TrainingHistory(context: context).personalBest(for: bench, before: past.date)
+        // Neither its own set nor the later 90 × 5 is the figure it had to beat.
+        #expect(best?.summary == "80 × 5")
+        #expect(TrainingHistory.newBest(in: past.orderedExercises.flatMap(\.orderedSets), over: best)?.summary == "85 × 5")
+    }
+
     @Test("The first time on an exercise, nothing is a new Personal Best")
     func noNewBestWithoutHistory() throws {
         let context = try makeInMemoryContext()

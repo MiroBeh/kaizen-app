@@ -551,7 +551,7 @@ struct SessionLoggingView: View {
                         .foregroundStyle(written != nil ? HUD.primary : HUD.tertiary)
                     Spacer(minLength: 0)
                     if let written, written === newBest(of: node) {
-                        newBestMark
+                        NewBestMark()
                     }
                 }
                 .frame(minHeight: HUD.tapTarget)
@@ -578,18 +578,6 @@ struct SessionLoggingView: View {
             }
         }
         .id(key)
-    }
-
-    /// A fact about the set beside it, shown after the set and never before
-    /// one: an outline and words, no second colour.
-    private var newBestMark: some View {
-        Text("▲ PB")
-            .font(.hudLabel(9, weight: .semibold))
-            .foregroundStyle(HUD.accent)
-            .padding(.horizontal, 7)
-            .padding(.vertical, 3)
-            .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(HUD.accent, lineWidth: 1))
-            .accessibilityLabel("Personal best")
     }
 
     // MARK: - Writing
@@ -844,5 +832,19 @@ struct SessionLoggingView: View {
         }
         guard sets > 0 else { return "Nothing is logged against it." }
         return "Its \(sets) logged sets go with it."
+    }
+}
+
+/// A fact about the set beside it, shown after the set and never before
+/// one: an outline and words, no second colour.
+struct NewBestMark: View {
+    var body: some View {
+        Text("▲ PB")
+            .font(.hudLabel(9, weight: .semibold))
+            .foregroundStyle(HUD.accent)
+            .padding(.horizontal, 7)
+            .padding(.vertical, 3)
+            .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(HUD.accent, lineWidth: 1))
+            .accessibilityLabel("Personal best")
     }
 }
