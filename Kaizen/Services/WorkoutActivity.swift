@@ -26,7 +26,10 @@ enum WorkoutActivity {
 
     /// Starts, updates or ends the activity to match the store. Starting only
     /// works with the app in the foreground, which is where a Session starts.
-    static func sync(in context: ModelContext) async {
+    ///
+    /// `keepingUndo: false` after the exercises are reordered or removed: the
+    /// undo finds its set by position, which may now be another exercise's.
+    static func sync(in context: ModelContext, keepingUndo: Bool = true) async {
         guard let session = SessionLifecycle.inProgress(in: context) else {
             for activity in Activity<WorkoutActivityAttributes>.activities {
                 await activity.end(nil, dismissalPolicy: .immediate)
@@ -36,7 +39,8 @@ enum WorkoutActivity {
         if let old = current?.content.state { RestClock.shared.restore(old.restSince) }
         let history = TrainingHistory(context: context)
         if let activity = current {
-            let state = state(for: session, history: history, keeping: activity.content.state)
+            var state = state(for: session, history: history, keeping: activity.content.state)
+            if !keepingUndo { state.logged = nil }
             await push(state)
         } else {
             let attributes = WorkoutActivityAttributes(routineName: session.routine?.name ?? String(localized: "SESSION"))

@@ -3149,22 +3149,22 @@
         }
       }
     },
-    "Move Up" : {
+    "Reorder Exercises" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nach oben"
+            "value" : "Übungen sortieren"
           }
         }
       }
     },
-    "Move Down" : {
+    "REORDER EXERCISES" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nach unten"
+            "value" : "ÜBUNGEN SORTIEREN"
           }
         }
       }
