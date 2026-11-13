@@ -137,8 +137,14 @@ struct TrainingHistory {
 
     /// The Personal Best across finished Sessions — the figure a set in the
     /// Session in progress has to beat. Read once when the logging screen opens.
-    func personalBest(for exercise: Exercise) -> SetEntry? {
-        performedNodes(of: exercise).flatMap(\.sets).max(by: Self.isLighter)
+    ///
+    /// `before` is for a finished Session's detail: the best it had to beat is
+    /// the one standing before it, never its own or a later one.
+    func personalBest(for exercise: Exercise, before: Date? = nil) -> SetEntry? {
+        performedNodes(of: exercise)
+            .filter { node in before.map { (node.session?.date ?? .distantFuture) < $0 } ?? true }
+            .flatMap(\.sets)
+            .max(by: Self.isLighter)
     }
 
     /// The one set in `sets` — an exercise's sets in this Session, in order —

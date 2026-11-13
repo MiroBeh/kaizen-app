@@ -169,6 +169,9 @@ struct SessionDetailView: View {
     @State private var editingDate = false
     @State private var date = Date.now
     @State private var hasGone = false
+    /// The Personal Best per exercise standing before this Session, which a
+    /// set here had to beat to carry the mark it got when it was ticked.
+    @State private var personalBests: [PersistentIdentifier: SetEntry] = [:]
 
     var body: some View {
         Group {
@@ -183,7 +186,26 @@ struct SessionDetailView: View {
         // `EDIT SESSION` can delete this Session from the screen above — its
         // last set or its last exercise — and pop back here to a model that
         // is gone.
-        .onAppear { if isDetached { dismiss() } }
+        // Also on the way back from `EDIT SESSION`, whose sets may have changed.
+        .onAppear { if isDetached { dismiss() } else { readPersonalBests() } }
+    }
+
+    private func readPersonalBests() {
+        let history = TrainingHistory(context: context)
+        var bests: [PersistentIdentifier: SetEntry] = [:]
+        for node in session.orderedExercises {
+            guard let exercise = node.exercise, bests[exercise.persistentModelID] == nil else { continue }
+            bests[exercise.persistentModelID] = history.personalBest(for: exercise, before: session.date)
+        }
+        personalBests = bests
+    }
+
+    /// The set here that beat the exercise's Personal Best, across every panel
+    /// it appears in — the same one the logging screen marked.
+    private func newBest(of node: SessionExercise) -> SetEntry? {
+        guard let exercise = node.exercise else { return nil }
+        let sets = session.orderedExercises.filter { $0.exercise === exercise }.flatMap(\.orderedSets)
+        return TrainingHistory.newBest(in: sets, over: personalBests[exercise.persistentModelID])
     }
 
     private var isDetached: Bool { session.modelContext == nil }
@@ -283,6 +305,8 @@ struct SessionDetailView: View {
                     Button("SAVE DATE") {
                         session.date = date
                         try? context.save()
+                        // A new date moves which Sessions came before this one.
+                        readPersonalBests()
                         editingDate = false
                     }
                     .buttonStyle(HUDFilledButtonStyle())
@@ -320,6 +344,9 @@ struct SessionDetailView: View {
                             .font(.hudDisplay(15))
                             .foregroundStyle(HUD.primary)
                         Spacer(minLength: 0)
+                        if entry === newBest(of: node) {
+                            NewBestMark()
+                        }
                     }
                     .frame(minHeight: 28)
                 }
