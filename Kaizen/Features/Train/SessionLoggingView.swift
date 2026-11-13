@@ -148,7 +148,7 @@ struct SessionLoggingView: View {
             // here. On `content` rather than `body`, so they stop reading the
             // Session once `hasEnded` says it is gone.
             .onChange(of: session.setCount) { Task { await WorkoutActivity.sync(in: context) } }
-            .onChange(of: session.orderedExercises.map(\.persistentModelID)) { Task { await WorkoutActivity.sync(in: context) } }
+            .onChange(of: session.orderedExercises.map(\.persistentModelID)) { Task { await WorkoutActivity.sync(in: context, keepingUndo: false) } }
             .onChange(of: session.orderedExercises.map(\.prescribedSets)) { Task { await WorkoutActivity.sync(in: context) } }
             // The keyboard is dismissed by the scroll and by a tap, and no
             // toolbar comes back: `decimalPad` has no return key, and ticking
@@ -698,7 +698,7 @@ struct SessionLoggingView: View {
     /// The panels are tall and full of fields, so they do not drag in place:
     /// the order is changed here, on a list of names, in one gesture. Only
     /// `position` is written — drafts are keyed by Session Exercise, so
-    /// half-typed numbers ride along, and the Open Row is derived, so it
+    /// half-typed numbers ride along, and the Open Row is derived again, so it
     /// follows.
     private var reorderSheet: some View {
         NavigationStack {
@@ -718,6 +718,8 @@ struct SessionLoggingView: View {
                 .onMove { source, destination in
                     reposition(session.exercises, from: source, to: destination)
                     try? context.save()
+                    // A tapped row would hold the Open Row in its old place.
+                    opened = nil
                 }
             }
             .listStyle(.plain)

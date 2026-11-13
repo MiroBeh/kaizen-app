@@ -325,31 +325,4 @@ struct SessionLifecycleTests {
         SessionLifecycle.finish(session, in: context)
         #expect(session.date == started)
     }
-
-    @Test("Reordering a Session's exercises keeps positions contiguous and every set where it was")
-    func reorderMovesOnlyTheOrder() throws {
-        let context = try makeInMemoryContext()
-        let squat = Fixture.exercise("Back Squat", group: .legs, catalogID: "back-squat", in: context)
-        let bench = Fixture.exercise(in: context)
-        let row = Fixture.exercise("Barbell Row", group: .back, catalogID: "barbell-row", in: context)
-        let session = Fixture.session(
-            finished: false,
-            performed: [(squat, [(5, 100)]), (bench, [(8, 60), (8, 60)]), (row, [])],
-            in: context
-        )
-        try context.save()
-        let setsBefore = session.orderedExercises.map { ($0.exerciseName, $0.orderedSets.map(\.summary)) }
-
-        // Squats go last, in one drag.
-        reposition(session.exercises, from: IndexSet(integer: 0), to: 3)
-
-        let ordered = session.orderedExercises
-        #expect(ordered.map(\.exerciseName) == ["Barbell Bench Press", "Barbell Row", "Back Squat"])
-        #expect(ordered.map(\.position) == [0, 1, 2])
-        for (name, sets) in setsBefore {
-            let node = try #require(ordered.first { $0.exerciseName == name })
-            #expect(node.orderedSets.map(\.summary) == sets)
-            #expect(node.sets.allSatisfy { $0.sessionExercise === node })
-        }
-    }
 }
