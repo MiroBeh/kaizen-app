@@ -75,6 +75,7 @@ struct SessionLoggingView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     @State private var showingPicker = false
+    @State private var showingReorder = false
     /// The Session Exercise whose picker is up to switch it for another.
     @State private var switching: SessionExercise?
     @State private var confirmingDiscard = false
@@ -177,6 +178,7 @@ struct SessionLoggingView: View {
                     readHistory()
                 }
             }
+            .sheet(isPresented: $showingReorder) { reorderSheet }
             .sheet(item: $switching) { node in
                 ExercisePickerView { exercise in
                     SessionLifecycle.switchExercise(of: node, to: exercise, in: context)
@@ -320,10 +322,8 @@ struct SessionLoggingView: View {
                 setCount(for: node)
 
                 Menu {
-                    Button("Move Up", systemImage: "arrow.up") { move(node, by: -1) }
-                        .disabled(index == 0)
-                    Button("Move Down", systemImage: "arrow.down") { move(node, by: 1) }
-                        .disabled(index == session.exercises.count - 1)
+                    Button("Reorder Exercises", systemImage: "arrow.up.arrow.down") { showingReorder = true }
+                        .disabled(session.exercises.count < 2)
                     // Only before the first set: logged sets belong to the
                     // exercise they were lifted on.
                     Button("Switch Exercise", systemImage: "arrow.triangle.2.circlepath") { switching = node }
@@ -695,15 +695,53 @@ struct SessionLoggingView: View {
         opened = key
     }
 
-    private func move(_ node: SessionExercise, by offset: Int) {
-        let ordered = session.orderedExercises
-        guard let index = ordered.firstIndex(where: { $0 === node }) else { return }
-        let target = index + offset
-        guard ordered.indices.contains(target) else { return }
-        var reordered = ordered
-        reordered.swapAt(index, target)
-        renumber(reordered)
-        try? context.save()
+    /// The panels are tall and full of fields, so they do not drag in place:
+    /// the order is changed here, on a list of names, in one gesture. Only
+    /// `position` is written — drafts are keyed by Session Exercise, so
+    /// half-typed numbers ride along, and the Open Row is derived, so it
+    /// follows.
+    private var reorderSheet: some View {
+        NavigationStack {
+            List {
+                ForEach(session.orderedExercises, id: \.persistentModelID) { node in
+                    HStack(spacing: 8) {
+                        Text(node.exerciseName.uppercased())
+                            .font(.hudDisplay(15))
+                            .foregroundStyle(HUD.accent)
+                            .lineLimit(2)
+                        Spacer(minLength: 0)
+                        setCount(for: node)
+                    }
+                    .frame(minHeight: HUD.tapTarget)
+                    .listRowBackground(HUD.background)
+                }
+                .onMove { source, destination in
+                    reposition(session.exercises, from: source, to: destination)
+                    try? context.save()
+                }
+            }
+            .listStyle(.plain)
+            .scrollContentBackground(.hidden)
+            // Always in edit mode, so the drag handles show and VoiceOver
+            // offers the standard move actions.
+            .environment(\.editMode, .constant(.active))
+            .safeAreaInset(edge: .top, spacing: 0) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text("REORDER EXERCISES").hudSectionLabel(HUD.accent)
+                    Spacer(minLength: 0)
+                    Button("DONE") { showingReorder = false }
+                        .font(.hudLabel(10))
+                        .foregroundStyle(HUD.secondary)
+                        .frame(minHeight: HUD.tapTarget)
+                }
+                .padding(.horizontal, HUD.screenPadding)
+                .background(HUD.background)
+                .overlay(alignment: .bottom) { HUDDivider() }
+            }
+            .background(HUD.background)
+            .navigationBarHidden(true)
+        }
+        .tint(HUD.accent)
     }
 
     private func finish() {
