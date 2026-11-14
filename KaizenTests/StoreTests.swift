@@ -7,10 +7,11 @@ import Testing
 /// The promises this suite holds the app to are the ones that will decide
 /// whether a month of real weigh-ins and logged Sessions survives a reinstall.
 ///
-/// There is no migration to test yet: there is one schema version. What is
-/// tested is that the version is *declared*, and that V1's stored shape is
-/// pinned — the guard that fails the day a model changes without a new version
-/// and a stage to carry the store already on the phone.
+/// What is tested is that the version is *declared*, that a store
+/// written by the shipped V1 opens under the current version, and that the
+/// current stored shape is pinned — the guard that fails the day a model
+/// changes without a new version and a stage to carry the store already on the
+/// phone.
 @MainActor
 @Suite("Store", .serialized)
 struct StoreTests {
@@ -51,21 +52,50 @@ struct StoreTests {
         #expect(CurrentSchema.models.count == 8)
     }
 
-    @Test("The schema version is declared, and there is nothing yet to migrate from")
+    @Test("The schema version is declared, and V1 is carried up by inference")
     func migrationIsDeclared() {
-        #expect(CurrentSchema.versionIdentifier == Schema.Version(1, 0, 0))
-        // One version and no stages, because nothing has changed yet. The day a
-        // second version is added this must gain a stage with it: one stage per
-        // version step is the rule, and this is where a missing one shows up.
+        #expect(CurrentSchema.versionIdentifier == Schema.Version(2, 0, 0))
+        // No stage for V1 → V2: it is additive and inferred, and
+        // `aV1StoreOpensUnderTheCurrentVersion` is what proves it.
         #expect(KaizenMigrationPlan.schemas.count == 1)
-        #expect(KaizenMigrationPlan.stages.count == KaizenMigrationPlan.schemas.count - 1)
+        #expect(KaizenMigrationPlan.stages.isEmpty)
     }
 
-    /// The version number cannot see a model change, so this pins what V1
-    /// actually stores. A store on the phone was written in this shape: change
-    /// it without a `KaizenSchemaV2` and a stage, and that store is quarantined
-    /// on the next launch. Update this list only together with a new version.
-    @Test("What V1 stores is pinned, so a model change cannot slip past the version")
+    /// 0.3.0 went to TestFlight writing V1, so a store in exactly that shape is
+    /// on real phones. `Fixtures/V1.store` was written by `main` at c629d1f — a
+    /// weigh-in, a Routine, and one Session of two exercises and three sets —
+    /// and is opened here the way the first launch after the update opens it.
+    @Test("A store written by V1 opens under the current version, its sets intact and no note")
+    func aV1StoreOpensUnderTheCurrentVersion() throws {
+        let fixture = try #require(Bundle(for: FixtureBundle.self).url(forResource: "V1", withExtension: "store"))
+        let url = try temporaryStoreURL()
+        try FileManager.default.copyItem(at: fixture, to: url)
+
+        let opened = ModelStore.open(at: url)
+        #expect(opened.quarantine == nil)
+        let context = ModelContext(opened.container)
+
+        let session = try #require(try context.fetch(FetchDescriptor<Session>()).first)
+        #expect(session.routine?.orderedExercises.map(\.prescribedSets) == [3, 3])
+        #expect(session.orderedExercises.map { $0.orderedSets.map(\.summary) } == [["80 × 8", "80 × 7"], ["BW × 10"]])
+        #expect(session.orderedExercises.map(\.note) == [nil, nil])
+        #expect(try context.fetchCount(FetchDescriptor<WeightEntry>()) == 1)
+
+        // And it goes on being written to, relationships and all.
+        let node = try #require(session.orderedExercises.first)
+        SessionLifecycle.setNote("seat height 4", on: node, in: context)
+        let bench = try #require(node.exercise)
+        _ = Fixture.session(performed: [(bench, [(10, 60)])], in: context)
+        try context.save()
+        #expect(try context.fetch(FetchDescriptor<SessionExercise>()).compactMap(\.note) == ["seat height 4"])
+        #expect(try context.fetchCount(FetchDescriptor<SetEntry>()) == 4)
+    }
+
+    /// The version number cannot see a model change, so this pins what the
+    /// current version actually stores. Change it without a new version and a
+    /// stage, and the store on the phone is quarantined on the next launch.
+    /// Update this list only together with a new version.
+    @Test("What the current version stores is pinned, so a model change cannot slip past the version")
     func storedShapeIsPinned() {
         let shape = Schema(CurrentSchema.models).entities
             .map { entity in
@@ -82,7 +112,7 @@ struct StoreTests {
             "Routine: deletedAt?, exercises, name, position",
             "RoutineExercise: exercise?, position, prescribedSets?, routine?",
             "Session: date, exercises, isFinished, routine?",
-            "SessionExercise: exercise?, position, prescribedSets?, session?, sets",
+            "SessionExercise: exercise?, note?, position, prescribedSets?, session?, sets",
             "SetEntry: position, reps, sessionExercise?, weightKilograms?",
             "WeightEntry: date, kilograms, sourceRaw",
         ])
@@ -223,3 +253,6 @@ struct StoreTests {
         #expect(seeded.source == .manual)
     }
 }
+
+/// Finds the test bundle, where `Fixtures/` is copied.
+private final class FixtureBundle {}

@@ -8,17 +8,18 @@ import SwiftData
 /// an existing store on a phone be opened by a newer build instead of being
 /// rejected — see `KaizenMigrationPlan`.
 ///
-/// **There is one version, and nothing to migrate from yet.** Earlier branches
-/// carried three versions and two lightweight stages, built around check-ins
-/// and plan targets that the MVP cut removed before any of it ever ran against
-/// real data.
-///
-/// **V1 is frozen.** The app is not in the App Store, but it runs on the
-/// owner's iPhone with real weigh-ins and Sessions (`scripts/device.sh`), and
-/// that store was written in this shape. `StoreTests.storedShapeIsPinned` holds
-/// the shape fixed, because the version number alone cannot see a model change.
-enum KaizenSchemaV1: VersionedSchema {
-    static var versionIdentifier: Schema.Version { Schema.Version(1, 0, 0) }
+/// **V2 is V1 plus `SessionExercise.note`** (#57). 0.3.0 went to TestFlight
+/// writing V1, so V1 stores are on real phones. They are carried up by
+/// SwiftData's automatic lightweight migration, not a declared stage: a stage
+/// needs V1's shape as nested `@Model` classes named `Session`,
+/// `SessionExercise` and `SetEntry`, and with those in the process every
+/// relationship write on the real models traps. `Fixtures/V1.store`, written by
+/// the 0.3.0 code, is what proves the upgrade — see
+/// `StoreTests.aV1StoreOpensUnderTheCurrentVersion`. `StoreTests.storedShapeIsPinned`
+/// holds V2's shape fixed, because the version number alone cannot see a model
+/// change.
+enum KaizenSchemaV2: VersionedSchema {
+    static var versionIdentifier: Schema.Version { Schema.Version(2, 0, 0) }
 
     static var models: [any PersistentModel.Type] {
         [
@@ -31,30 +32,28 @@ enum KaizenSchemaV1: VersionedSchema {
 }
 
 /// The version this build reads and writes.
-typealias CurrentSchema = KaizenSchemaV1
+typealias CurrentSchema = KaizenSchemaV2
 
 /// How an older store on disk is brought up to `CurrentSchema`.
 ///
-/// Empty until the first model change. **A store on a phone already holds the
-/// only copy of its owner's weigh-ins and logged Sessions** — there is no
-/// backend and no iCloud — so a model change has to be declared here rather
-/// than discovered as a launch failure, which quarantines the store and starts
-/// the app empty:
+/// No stages: V1 to V2 is inferred (see `KaizenSchemaV2`). **A store on a
+/// phone already holds the only copy of its owner's weigh-ins and logged
+/// Sessions** — there is no backend and no iCloud — so a model change has to
+/// be planned and proven against a real old store rather than discovered as a
+/// launch failure, which quarantines the store and starts the app empty:
 ///
 /// - **Additive** changes — a new model, or a new property that is optional or
-///   has a default — are handled by a `.lightweight` stage. Add
-///   `KaizenSchemaV2`, list it in `schemas`, and append
-///   `.lightweight(fromVersion: KaizenSchemaV1.self, toVersion: KaizenSchemaV2.self)`.
+///   has a default — are inferred by SwiftData's automatic lightweight
+///   migration. Raise the version and add a fixture store the old build wrote,
+///   as V2 did; a test opening that file is the proof.
 /// - **Removing** a model is lightweight too: no row that survives has to be
 ///   rewritten.
 /// - **Anything else** — renaming or retyping a property, changing a
 ///   relationship — needs a `.custom` stage that copies the values across.
 ///
-/// A lightweight stage cannot see two shapes of the same class at once, so a
-/// custom stage also means keeping the old shape around: nest the old models
-/// inside the version that had them, as
-/// `enum KaizenSchemaV1 { @Model final class SetEntry ... }`, and let the
-/// top-level types be the new shape.
+/// A custom stage needs the old shape too, and nesting old models beside
+/// same-named current ones is what crashed V2's attempt; the next one will have
+/// to nest every model in every version, as Apple's samples do.
 ///
 /// Either way, update the pinned shape in `StoreTests` in the same change.
 ///
@@ -63,6 +62,6 @@ typealias CurrentSchema = KaizenSchemaV1
 /// the catalog version and have the new entries arrive. In a migration stage the
 /// catalog could only ever arrive once.
 enum KaizenMigrationPlan: SchemaMigrationPlan {
-    static var schemas: [any VersionedSchema.Type] { [KaizenSchemaV1.self] }
+    static var schemas: [any VersionedSchema.Type] { [KaizenSchemaV2.self] }
     static var stages: [MigrationStage] { [] }
 }

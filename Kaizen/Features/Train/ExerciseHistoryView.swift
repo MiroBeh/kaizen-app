@@ -139,6 +139,9 @@ struct ExerciseHistoryView: View {
                                 .foregroundStyle(HUD.accent)
                                 .fixedSize(horizontal: false, vertical: true)
                                 .multilineTextAlignment(.leading)
+                            if let note = node.note {
+                                NoteLine(note: note)
+                            }
                         }
                     }
                 }

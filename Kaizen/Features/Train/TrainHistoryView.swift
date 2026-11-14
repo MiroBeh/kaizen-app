@@ -350,6 +350,11 @@ struct SessionDetailView: View {
                     }
                     .frame(minHeight: 28)
                 }
+
+                // Read-only here; `EDIT SESSION` is where a note is changed.
+                if let note = node.note {
+                    NoteLine(note: note)
+                }
             }
         }
     }

@@ -72,6 +72,11 @@ struct SessionLoggingView: View {
     /// tick's haptic plays `.success` in its place.
     @State private var newBestAtCount: Int?
     @FocusState private var focus: FieldKey?
+    /// The Session Exercise whose note field is open, and what is typed in it.
+    /// Written when the field loses focus, never per keystroke.
+    @State private var editingNote: SessionExercise?
+    @State private var noteDraft = ""
+    @FocusState private var noteFocused: Bool
     @Environment(\.dynamicTypeSize) private var typeSize
 
     @State private var showingPicker = false
@@ -169,8 +174,14 @@ struct SessionLoggingView: View {
             .simultaneousGesture(
                 // Tap outside a field to put the keyboard away. A half-typed row
                 // you decide not to log is the case this exists for.
-                TapGesture().onEnded { focus = nil }
+                TapGesture().onEnded {
+                    focus = nil
+                    noteFocused = false
+                }
             )
+            .onChange(of: noteFocused) { _, focused in
+                if !focused { saveNote() }
+            }
             .sheet(isPresented: $showingPicker) {
                 ExercisePickerView { exercise in
                     SessionLifecycle.add(exercise, to: session, in: context)
@@ -328,6 +339,7 @@ struct SessionLoggingView: View {
                     // exercise they were lifted on.
                     Button("Switch Exercise", systemImage: "arrow.triangle.2.circlepath") { switching = node }
                         .disabled(!node.sets.isEmpty)
+                    Button(node.note == nil ? "Add Note" : "Edit Note", systemImage: "square.and.pencil") { editNote(of: node) }
                     Divider()
                     Button("Delete Exercise", systemImage: "trash", role: .destructive) { pendingExerciseRemoval = node }
                 } label: {
@@ -342,6 +354,8 @@ struct SessionLoggingView: View {
                 .accessibilityLabel("Exercise options")
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+
+            noteBlock(for: node)
 
             // An exercise the Routine never mentioned has no plan at all, so it
             // opens with a single row and says why — otherwise the panel just
@@ -393,6 +407,77 @@ struct SessionLoggingView: View {
             .monospacedDigit()
     }
 
+    /// Today's note: the field while it is open, else a quiet line that reopens
+    /// it, else nothing — an exercise without a note looks as it always did.
+    @ViewBuilder
+    private func noteBlock(for node: SessionExercise) -> some View {
+        if editingNote === node {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Text("NOTE").font(.hudLabel(8)).foregroundStyle(HUD.tertiary)
+                    Spacer(minLength: 0)
+                    // Only near the cap, where it starts to matter.
+                    if noteDraft.count > SessionExercise.noteLimit - 20 {
+                        Text(verbatim: "\(noteDraft.count) / \(SessionExercise.noteLimit)")
+                            .font(.hudLabel(8))
+                            .foregroundStyle(HUD.tertiary)
+                            .monospacedDigit()
+                    }
+                }
+                TextField(
+                    "Note",
+                    text: $noteDraft,
+                    prompt: Text("Seat height, grip, how it felt").foregroundStyle(HUD.tertiary),
+                    axis: .vertical
+                )
+                .textFieldStyle(.plain)
+                .font(.subheadline)
+                .foregroundStyle(HUD.primary)
+                .tint(HUD.accent)
+                .lineLimit(1...4)
+                .submitLabel(.done)
+                .focused($noteFocused)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 10)
+                .frame(minHeight: HUD.tapTarget)
+                .hudSurface(fill: HUD.panelRaised, stroke: HUD.accent, brackets: false, radius: HUD.controlRadius)
+                .onAppear { noteFocused = true }
+                // A vertical field takes Return as a line break; a note has none,
+                // so Return is Done. The cap holds while typing, not just on save.
+                .onChange(of: noteDraft) { _, text in
+                    if text.contains(where: \.isNewline) {
+                        noteDraft = text.filter { !$0.isNewline }
+                        noteFocused = false
+                    } else if text.count > SessionExercise.noteLimit {
+                        noteDraft = String(text.prefix(SessionExercise.noteLimit))
+                    }
+                }
+            }
+        } else if let note = node.note {
+            Button { editNote(of: node) } label: {
+                NoteLine(note: note)
+                    .frame(maxWidth: .infinity, minHeight: HUD.tapTarget, alignment: .leading)
+                    .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .padding(.vertical, -8)
+            .accessibilityHint("Edits the note")
+        }
+    }
+
+    private func editNote(of node: SessionExercise) {
+        // Another panel's open field saves before its draft is replaced.
+        saveNote()
+        noteDraft = node.note ?? ""
+        editingNote = node
+    }
+
+    private func saveNote() {
+        guard let node = editingNote else { return }
+        SessionLifecycle.setNote(noteDraft, on: node, in: context)
+        editingNote = nil
+    }
+
     /// Last Time, verbatim, read-only, every set, above the input — the only
     /// reference block on the screen. Variable height: five rows when the
     /// Routine listed that exercise twice, one row for a single set, and nothing
@@ -412,6 +497,15 @@ struct SessionLoggingView: View {
                         .foregroundStyle(HUD.secondary)
                         .lineLimit(2)
                         .multilineTextAlignment(.leading)
+                    // Under the sets it belongs to: this is where "seat height
+                    // 4" is read, before the first set.
+                    if let note = sets.first?.sessionExercise?.note {
+                        Text(note)
+                            .font(.footnote)
+                            .foregroundStyle(HUD.tertiary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityLabel(Text("Last time's note: \(note)"))
+                    }
                 }
             }
             .padding(.vertical, 2)
@@ -846,5 +940,24 @@ struct NewBestMark: View {
             .padding(.vertical, 3)
             .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(HUD.accent, lineWidth: 1))
             .accessibilityLabel("Personal best")
+    }
+}
+
+/// A Session Exercise's note where it is only read: Session detail and the
+/// exercise's history. Words, so the system face rather than the HUD's mono.
+struct NoteLine: View {
+    let note: String
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text("NOTE").font(.hudLabel(8)).foregroundStyle(HUD.tertiary)
+            Text(note)
+                .font(.footnote)
+                .foregroundStyle(HUD.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .multilineTextAlignment(.leading)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Note: \(note)"))
     }
 }
