@@ -125,7 +125,9 @@ enum SessionLifecycle {
     static func setNote(_ text: String, on node: SessionExercise, in context: ModelContext) {
         let line = text.split(whereSeparator: \.isNewline).joined(separator: " ")
             .trimmingCharacters(in: .whitespaces)
-        node.note = line.isEmpty ? nil : String(line.prefix(SessionExercise.noteLimit))
+        // Trimmed again after the cap, which can land just after a space.
+        let note = line.prefix(SessionExercise.noteLimit).trimmingCharacters(in: .whitespaces)
+        node.note = note.isEmpty ? nil : note
         try? context.save()
     }
 

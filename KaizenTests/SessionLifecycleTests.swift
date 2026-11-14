@@ -355,6 +355,10 @@ struct SessionLifecycleTests {
         SessionLifecycle.setNote(String(repeating: "a", count: 200), on: node, in: context)
 
         #expect(node.note?.count == SessionExercise.noteLimit)
+
+        // A cap landing just after a space leaves no trailing space.
+        SessionLifecycle.setNote(String(repeating: "a", count: 139) + " tail", on: node, in: context)
+        #expect(node.note == String(repeating: "a", count: 139))
     }
 
     @Test("A Session Exercise holding a note but no sets is dropped on finish, note and all")

@@ -74,7 +74,7 @@ struct SessionLoggingView: View {
     @FocusState private var focus: FieldKey?
     /// The Session Exercise whose note field is open, and what is typed in it.
     /// Written when the field loses focus, never per keystroke.
-    @State private var editingNote: SessionExercise?
+    @State private var exerciseEditingNote: SessionExercise?
     @State private var noteDraft = ""
     @FocusState private var noteFocused: Bool
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -110,6 +110,8 @@ struct SessionLoggingView: View {
             await WorkoutActivity.sync(in: context)
         }
         .onDisappear {
+            // Back leaves without the field losing focus first.
+            if !hasEnded { saveNote() }
             // Leaving the edit surface prunes and renumbers exactly as
             // finishing does — the invariant is over finished Sessions, not over
             // the FINISH button.
@@ -174,10 +176,10 @@ struct SessionLoggingView: View {
             .simultaneousGesture(
                 // Tap outside a field to put the keyboard away. A half-typed row
                 // you decide not to log is the case this exists for.
-                TapGesture().onEnded {
-                    focus = nil
-                    noteFocused = false
-                }
+                // Not the note field: this fires on a tap inside it too, and a
+                // note that loses focus is saved and closed. Scrolling, Return
+                // and tapping a set field all still close it.
+                TapGesture().onEnded { focus = nil }
             )
             .onChange(of: noteFocused) { _, focused in
                 if !focused { saveNote() }
@@ -411,17 +413,19 @@ struct SessionLoggingView: View {
     /// it, else nothing — an exercise without a note looks as it always did.
     @ViewBuilder
     private func noteBlock(for node: SessionExercise) -> some View {
-        if editingNote === node {
+        if exerciseEditingNote === node {
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
-                    Text("NOTE").font(.hudLabel(8)).foregroundStyle(HUD.tertiary)
+                    // The field itself is labelled "Note"; this would be read twice.
+                    Text("NOTE").font(.hudLabel(8)).foregroundStyle(HUD.tertiary).accessibilityHidden(true)
                     Spacer(minLength: 0)
-                    // Only near the cap, where it starts to matter.
+                    // Only in the last 20 characters, where it starts to matter.
                     if noteDraft.count > SessionExercise.noteLimit - 20 {
                         Text(verbatim: "\(noteDraft.count) / \(SessionExercise.noteLimit)")
                             .font(.hudLabel(8))
                             .foregroundStyle(HUD.tertiary)
                             .monospacedDigit()
+                            .accessibilityLabel(Text("\(noteDraft.count) of \(SessionExercise.noteLimit) characters"))
                     }
                 }
                 TextField(
@@ -444,9 +448,9 @@ struct SessionLoggingView: View {
                 .onAppear { noteFocused = true }
                 // A vertical field takes Return as a line break; a note has none,
                 // so Return is Done. The cap holds while typing, not just on save.
+                // `setNote` turns a pasted line break into a space.
                 .onChange(of: noteDraft) { _, text in
                     if text.contains(where: \.isNewline) {
-                        noteDraft = text.filter { !$0.isNewline }
                         noteFocused = false
                     } else if text.count > SessionExercise.noteLimit {
                         noteDraft = String(text.prefix(SessionExercise.noteLimit))
@@ -469,13 +473,13 @@ struct SessionLoggingView: View {
         // Another panel's open field saves before its draft is replaced.
         saveNote()
         noteDraft = node.note ?? ""
-        editingNote = node
+        exerciseEditingNote = node
     }
 
     private func saveNote() {
-        guard let node = editingNote else { return }
+        guard let node = exerciseEditingNote else { return }
         SessionLifecycle.setNote(noteDraft, on: node, in: context)
-        editingNote = nil
+        exerciseEditingNote = nil
     }
 
     /// Last Time, verbatim, read-only, every set, above the input — the only
@@ -502,7 +506,7 @@ struct SessionLoggingView: View {
                     if let note = sets.first?.sessionExercise?.note {
                         Text(note)
                             .font(.footnote)
-                            .foregroundStyle(HUD.tertiary)
+                            .foregroundStyle(HUD.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                             .accessibilityLabel(Text("Last time's note: \(note)"))
                     }
@@ -815,6 +819,9 @@ struct SessionLoggingView: View {
     /// Runs a mutation that may delete the Session, and gets off the screen
     /// without reading it again.
     private func end(_ mutation: () -> Void) {
+        // Before the mutation: FINISH prunes, and a note still being typed
+        // belongs to the panel it was typed on.
+        saveNote()
         hasEnded = true
         focus = nil
         mutation()
