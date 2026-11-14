@@ -236,6 +236,9 @@ struct SessionLoggingView: View {
                     if SessionLifecycle.removeEndsSession(node) {
                         end { SessionLifecycle.remove(node, in: context) }
                     } else {
+                        // Before the delete, so no open note field is left
+                        // pointing at it.
+                        saveNote()
                         SessionLifecycle.remove(node, in: context)
                         drafts.removeAll()
                         opened = nil
@@ -806,8 +809,9 @@ struct SessionLoggingView: View {
 
     private func finish() {
         if isEditingHistory {
-            SessionLifecycle.settle(session, in: context)
-            end {}
+            // Inside `end`, so a note still being typed is saved before
+            // settling prunes the exercise it is on.
+            end { SessionLifecycle.settle(session, in: context) }
             return
         }
         // Finishing prunes, shows no summary, and discards the Session outright
