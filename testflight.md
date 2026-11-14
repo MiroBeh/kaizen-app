@@ -6,7 +6,7 @@ Copy-paste inputs for App Store Connect. Each code block is one field.
 
 | Field | Value |
 |---|---|
-| Version (`MARKETING_VERSION`) | `0.3.0` |
+| Version (`MARKETING_VERSION`) | `0.4.0` |
 | Build (`CURRENT_PROJECT_VERSION`) | `1` (may restart at 1 for a new version; raise by 1 for every upload within it) |
 | Bundle ID | `com.miro.kaizen` (widget: `com.miro.kaizen.widgets`) |
 | Minimum iOS | 18.0 |
@@ -58,19 +58,18 @@ Marketing URL: leave empty.
 ## What to Test (per build)
 
 ```
-Kaizen 0.3.0 – A better Session, and easier to read.
+Kaizen 0.4.0 – Notes, reordering, and Personal Bests that stay.
 
 New in this build:
-• Rest clock: after you tick a set, the open row and the lock screen count up quietly from that tick. No countdown, no alarm.
-• Skip a set: SKIP next to the tick, or the − on the last planned row, drops a set for this Session only. Your routine keeps its number. A short UNDO bar covers a mis-tap.
-• Personal Bests: a set that beats your best gets a ▲ PB mark as you tick it, with a haptic.
-• Easier to read: text follows your iPhone's text size, greys have more contrast, buttons are bigger, and swipe back works on every screen.
+• Notes: add one short line to an exercise from its ⋯ menu during a Session. It shows under the exercise's name, and again under Last Time, in the Session's detail and in the exercise's history.
+• Reorder exercises: Reorder Exercises in the ⋯ menu opens a list you drag into the order you want. It replaces Move Up / Move Down.
+• Personal Bests in history: the set that beat your best keeps its ▲ PB mark when you open a finished Session.
 
 Please test:
-• A full Session: tick sets, watch the rest clock in the app and on the lock screen, skip a set, then undo it
-• Beat a previous weight and check the ▲ PB appears on the right set
-• Set a larger text size (Settings → Display & Brightness → Text Size, or Accessibility → Larger Text) and report anything cut off or overlapping
-• If you used 0.2.0: update over it and check that all your weigh-ins, routines and sessions are still there
+• Type a note, then finish the Session or go back while the keyboard is still up, and check the note was kept
+• Reorder exercises in the middle of a Session, then keep ticking sets in the app and on the lock screen
+• Open an older Session where you beat a best and check the ▲ PB is on the right set
+• If you used 0.3.0: update over it and check that all your weigh-ins, routines and sessions are still there
 
 Missing something? Send it as feedback (take a screenshot in the TestFlight app, or reply by email).
 
@@ -136,4 +135,4 @@ Your data stays on your phone. If something breaks or you are missing a feature,
 
 Notes:
 - A build expires after 90 days; upload a new one before then.
-- Every new upload needs a higher build number; a new version (like 0.3.0) goes through Beta App Review again.
+- Every new upload needs a higher build number; a new version (like 0.4.0) goes through Beta App Review again.
