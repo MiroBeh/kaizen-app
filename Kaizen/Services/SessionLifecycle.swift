@@ -120,6 +120,17 @@ enum SessionLifecycle {
         return entry
     }
 
+    /// Writes a Session Exercise's note: one line, trimmed, capped, and no note
+    /// at all when nothing is left.
+    static func setNote(_ text: String, on node: SessionExercise, in context: ModelContext) {
+        let line = text.split(whereSeparator: \.isNewline).joined(separator: " ")
+            .trimmingCharacters(in: .whitespaces)
+        // Trimmed again after the cap, which can land just after a space.
+        let note = line.prefix(SessionExercise.noteLimit).trimmingCharacters(in: .whitespaces)
+        node.note = note.isEmpty ? nil : note
+        try? context.save()
+    }
+
     /// Corrects a written set in place, keeping its position in the order.
     static func update(_ entry: SetEntry, to values: SetValues, in context: ModelContext) {
         entry.reps = values.reps

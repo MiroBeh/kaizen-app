@@ -97,26 +97,29 @@ Four things *do* destroy it, and all four are avoidable:
 `Kaizen/Models/KaizenSchema.swift` declares the store's version, and
 `KaizenMigrationPlan` declares how an older store gets to it.
 
-**Right now there is one version and no stages, and V1 is frozen.** The app
-is not in the App Store, but `scripts/device.sh install` puts it on a real
-iPhone with real data, and that store was written in V1's shape. A model
+**Right now the version is V2 (V1 plus `SessionExercise.note`, #57), with no
+stages.** 0.3.0 went to TestFlight writing V1, and `scripts/device.sh install`
+puts the app on a real iPhone with real data, so V1 stores exist that this build
+has to open. A model
 change without a new version quarantines it and starts the app empty.
 `StoreTests.storedShapeIsPinned` fails on any such change, because the version
 number alone cannot see one.
 
 Before changing a `@Model` (and update the pinned shape in the same change):
 
-- **Adding** a model, or a property that is optional or has a default, is a
-  lightweight migration. Add `KaizenSchemaV2`, list it in `schemas`, and append
-  `.lightweight(fromVersion: KaizenSchemaV1.self, toVersion: KaizenSchemaV2.self)`.
+- **Adding** a model, or a property that is optional or has a default, is
+  inferred by SwiftData's automatic lightweight migration. Raise the version
+  (rename `KaizenSchemaV2` to the next number) and add a fixture store, below.
+  Do not declare a `.lightweight` stage by nesting the old models beside the
+  current ones: same-named `@Model` classes in one process make every
+  relationship write trap, which is what V2's first attempt hit.
 - **Removing** a model is lightweight too — no row that survives has to be
   rewritten.
 - **Renaming or retyping** a property, or changing a relationship, needs a
   `.custom` stage that copies values across, and the old shape has to stay
-  available for it to read from. Nest the old models inside the version that
-  had them, as `enum KaizenSchemaV1 { @Model final class SetEntry ... }`, and
-  let the top-level types be the new shape — SwiftData cannot migrate a shape
-  it has never been told about.
+  available for it to read from. That means nesting *every* model in *every*
+  version, as Apple's samples do, with top-level typealiases to the newest —
+  never a nested old model beside a same-named top-level one (see above).
 - **Capture a fixture store** written by the outgoing version while its shape is
   still in the source, and add a test that opens it under the new schema. That
   is the only migration test that proves anything about data a *build* wrote

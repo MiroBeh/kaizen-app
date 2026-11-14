@@ -88,8 +88,19 @@ comes up, so an exercise reached but not yet started is a real state rather than
 a gap. Its Prescription is a copy taken then, not a live reading, and it may have
 none at all — an exercise in an ad-hoc Session, or one added mid-Session, was
 never prescribed anything, which leaves it with one row instead of a plan's
-worth.
+worth. It may carry one Note.
 _Avoid_: Exercise log, slot, block
+
+**Note**:
+Words about what happened to one Session Exercise on its day — "seat height 4",
+"left shoulder sore". One short line, optional, typed on the logging screen and
+read back with the sets it belongs to, and under Last Time the next time the
+Exercise comes up. Never parsed, never a target, and nothing is derived from it.
+It belongs to the day, not the Exercise: there is no note that sticks to an
+Exercise until changed. A Session Exercise holding a note but no sets is not
+kept, and the note goes with it.
+_Avoid_: Comment, memo, cue
+_German_: Notiz, plural Notizen
 
 **Set Entry**:
 One logged set within a Session Exercise: the reps performed and the weight used,
@@ -113,7 +124,8 @@ the Session's Routine first, so arm-day curls are not pull-day curls; when this
 Routine has never performed it, or the Session has no Routine, it is the last
 time the Exercise was done anywhere. Shown whole and verbatim above the open
 row, whose fields start from the set the row lines up with. An Exercise
-appearing twice in one Session has two nodes, and Last Time is both.
+appearing twice in one Session has two nodes, and Last Time is both, each with
+its Note.
 _Avoid_: Previous, last set, suggested weight
 _German_: Letztes Mal
 

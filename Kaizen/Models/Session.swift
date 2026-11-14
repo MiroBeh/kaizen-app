@@ -71,9 +71,17 @@ final class SessionExercise {
     /// more — no row arrives holding a weight or a rep count, because the
     /// Routine never had one to give.
     var prescribedSets: Int?
+    /// Words about what happened to this exercise that day — "seat height 4".
+    /// Never parsed, never a target, and nothing is derived from it. Last Time
+    /// carries it to the next Session; there is no note on the Exercise itself.
+    /// Written only through `SessionLifecycle.setNote`, which keeps it to one
+    /// trimmed line under `noteLimit`, and `nil` rather than empty.
+    var note: String?
 
     @Relationship(deleteRule: .cascade, inverse: \SetEntry.sessionExercise)
     var sets: [SetEntry]
+
+    static let noteLimit = 140
 
     init(
         position: Int,

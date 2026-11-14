@@ -207,8 +207,17 @@ Ratified, not re-decided. The reasoning is in the ticket named.
   a set count is the only thing that can plan an exercise never performed
   before. A plain `Int?` rather than a value type, because one number needs no
   wrapper to make absence a plain `nil` (§7.1).
-- **No cached counts, no cached `lastPerformed`, no note on anything, no
-  `createdAt`** — #10. One traversal away, and a cached copy drifts.
+- **No cached counts, no cached `lastPerformed`, no `createdAt`** — #10. One
+  traversal away, and a cached copy drifts.
+- **`note: String?` on `SessionExercise`** — #57, reversing #10's "no note on
+  anything". A set says what was lifted and nothing about the conditions it was
+  lifted under, and "seat height 4" is gone by the next time the exercise comes
+  up. One trimmed line of at most 140 characters, `nil` rather than empty, read
+  back through Last Time. It is words: never parsed, never a target, nothing
+  derived from it. Still nothing on `Session`, `Exercise` or `SetEntry`. The
+  first change to meet a store a shipped build wrote (0.3.0), so it is
+  `KaizenSchemaV2`, carried by SwiftData's inferred lightweight migration and
+  proven against a store file the 0.3.0 code wrote.
 
 ### 2.3 The reference fields are optional, and a nil is the safety net firing
 
@@ -747,7 +756,10 @@ progression this app does not do.
   does **deleting its last remaining Session Exercise** via the panel's `⋯`.
   Either confirmation says so *before* it happens — the user tapped "delete this
   set" or "delete this exercise", not "delete this session".
-- A Session carries nothing else. No note, no `createdAt`, no cached counts.
+- A Session carries nothing else. No note, no `createdAt`, no cached counts. A
+  Session *Exercise* may carry a note (§2.2, #57), added from the panel's `⋯`
+  and shown under the exercise's name; one holding a note but no sets is pruned
+  like any other, and the note goes with it.
 
 ### 6.7 The exercise picker and the exercise edit sheet
 

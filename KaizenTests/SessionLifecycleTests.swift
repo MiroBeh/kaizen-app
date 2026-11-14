@@ -325,4 +325,53 @@ struct SessionLifecycleTests {
         SessionLifecycle.finish(session, in: context)
         #expect(session.date == started)
     }
+
+    // MARK: - The note
+
+    @Test("A note is stored trimmed, on one line, and blank stores no note")
+    func noteIsTidied() throws {
+        let context = try makeInMemoryContext()
+        let bench = Fixture.exercise(in: context)
+        let session = Fixture.session(finished: false, performed: [(bench, [(8, 80)])], in: context)
+        let node = try #require(session.orderedExercises.first)
+
+        SessionLifecycle.setNote("  seat height 4 \n", on: node, in: context)
+        #expect(node.note == "seat height 4")
+
+        SessionLifecycle.setNote("grip gave out\nnot the back", on: node, in: context)
+        #expect(node.note == "grip gave out not the back")
+
+        SessionLifecycle.setNote("   ", on: node, in: context)
+        #expect(node.note == nil)
+    }
+
+    @Test("A note never runs past its cap")
+    func noteIsCapped() throws {
+        let context = try makeInMemoryContext()
+        let bench = Fixture.exercise(in: context)
+        let session = Fixture.session(finished: false, performed: [(bench, [(8, 80)])], in: context)
+        let node = try #require(session.orderedExercises.first)
+
+        SessionLifecycle.setNote(String(repeating: "a", count: 200), on: node, in: context)
+
+        #expect(node.note?.count == SessionExercise.noteLimit)
+
+        // A cap landing just after a space leaves no trailing space.
+        SessionLifecycle.setNote(String(repeating: "a", count: 139) + " tail", on: node, in: context)
+        #expect(node.note == String(repeating: "a", count: 139))
+    }
+
+    @Test("A Session Exercise holding a note but no sets is dropped on finish, note and all")
+    func noteAloneDoesNotKeepAnExercise() throws {
+        let context = try makeInMemoryContext()
+        let bench = Fixture.exercise(in: context)
+        let fly = Fixture.exercise("Cable Fly", catalogID: "cable-fly", in: context)
+        let session = Fixture.session(finished: false, performed: [(bench, [(8, 80)]), (fly, [])], in: context)
+        let flyNode = try #require(session.orderedExercises.last)
+        SessionLifecycle.setNote("machine taken", on: flyNode, in: context)
+
+        SessionLifecycle.finish(session, in: context)
+
+        #expect(session.orderedExercises.map(\.exerciseName) == ["Barbell Bench Press"])
+    }
 }
