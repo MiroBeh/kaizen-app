@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<!--
+  PROTOTYPE — throwaway. Three ways to look at the weight trend over a timeframe of your
+  choosing: ?variant=A|B|C, the arrow keys or the bar at the bottom. B is the recommendation
+  and the default. One fake 14-month history, smoothed the way WeightTrend smooths it
+  (centred 7-day mean, gaps carried forward). Nothing here is compiled, imported or read by the app.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kaizen — Weight Chart</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0C0C0D; --panel:#161618; --panel-2:#1D1E21; --panel-3:#26272A; --rail:#111113;
+    --line:#2C2D30; --line-2:#26272A;
+    --dim:#4A4C51; --mid:#909297; --ink:#E6E6E8; --ink-hi:#FFFFFF;
+    --disp:'Space Grotesk','Helvetica Neue',sans-serif;
+    --body:'IBM Plex Sans','Helvetica Neue',sans-serif;
+    --mono:'IBM Plex Mono',ui-monospace,monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#070708;color:var(--ink);font-family:var(--body);padding:40px 16px 110px}
+  .sheet{max-width:1400px;margin:0 auto}
+  button{font:inherit;color:inherit;cursor:pointer}
+  .num{font-variant-numeric:tabular-nums}
+
+  /* ---- document chrome ---- */
+  .sheet > header{max-width:860px;margin:0 0 30px}
+  .kicker{font-family:var(--mono);font-size:11px;letter-spacing:.24em;color:var(--mid);text-transform:uppercase}
+  h1{font-family:var(--disp);font-size:40px;font-weight:700;letter-spacing:.04em;margin:8px 0 16px;color:var(--ink-hi)}
+  .sheet > header p{font-size:15px;line-height:1.65;color:#B9BABE;margin-bottom:12px}
+  b{color:var(--ink-hi);font-weight:600}
+  code{font-family:var(--mono);font-size:.9em;color:var(--ink);background:var(--panel-2);padding:1px 5px;border-radius:4px}
+  .box{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:18px 20px;margin-top:18px}
+  .box h4{font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--mid);text-transform:uppercase;margin-bottom:12px}
+  ul.dots{list-style:none;display:flex;flex-direction:column;gap:9px}
+  ul.dots li{font-size:13.5px;line-height:1.6;color:#B9BABE;padding-left:16px;position:relative}
+  ul.dots li::before{content:'·';position:absolute;left:4px;color:var(--mid)}
+
+  .opt-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:34px 0 6px;border-top:1px solid var(--line);padding-top:30px}
+  .vnum{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--dim)}
+  .opt-head h2{font-family:var(--disp);font-size:27px;font-weight:700;letter-spacing:.04em;color:var(--ink-hi)}
+  .lede{font-size:15px;line-height:1.6;color:#B9BABE;max-width:760px;margin-bottom:22px}
+
+  .stage{display:grid;grid-template-columns:390px minmax(300px,1fr);gap:36px;align-items:start}
+  .side{display:flex;flex-direction:column;gap:22px}
+  .cap{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase;margin-bottom:10px}
+  .prose h3{font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--mid);text-transform:uppercase;
+            margin:0 0 8px;padding-bottom:6px;border-bottom:1px solid var(--line-2)}
+  .prose ul{list-style:none;display:flex;flex-direction:column;gap:8px}
+  .prose li{font-size:14px;line-height:1.65;color:#B9BABE;padding-left:16px;position:relative}
+  .prose li::before{content:'+';position:absolute;left:2px;font-family:var(--mono);font-size:11px;color:var(--mid)}
+  .prose .cost li::before{content:'×'}
+  .prose section{margin-bottom:20px}
+  .state{font-family:var(--mono);font-size:11px;line-height:1.75;color:var(--mid);background:var(--rail);
+         border:1px solid var(--line);border-radius:10px;padding:12px 14px;white-space:pre-wrap}
+  .state b{color:var(--ink-hi);font-weight:500}
+
+  /* ---- phone ---- */
+  .phone{width:390px;height:844px;background:var(--bg);border:1px solid var(--line);border-radius:28px;
+         overflow:hidden;display:flex;flex-direction:column;position:relative}
+  .hdr{padding:26px 20px 14px;display:flex;align-items:flex-end;gap:12px;flex-shrink:0}
+  .eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--mid)}
+  .title{font-family:var(--disp);font-size:26px;font-weight:700;letter-spacing:.06em;line-height:1.1;color:var(--ink-hi)}
+  .back{background:none;border:0;font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--mid);
+        padding:0 0 10px;min-height:44px;display:flex;align-items:flex-end}
+  .body{flex:1;min-height:0;overflow:hidden;padding:0 20px;display:flex;flex-direction:column;gap:14px}
+  .pnl{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:12px}
+  .row{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--mid)}
+  .lbl.hi{color:var(--ink-hi)}
+  .small{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--dim)}
+  .readout{display:flex;align-items:baseline;gap:8px}
+  .readout .n{font-family:var(--disp);font-size:56px;font-weight:700;line-height:1;color:var(--ink-hi)}
+  .readout .u{font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:var(--mid)}
+  .chart{position:relative;display:block;width:100%}
+  .chart.tap{cursor:pointer;border-radius:6px}
+  .chart.tap:hover{outline:1px dashed var(--line);outline-offset:4px}
+  .hr{height:1px;background:var(--line)}
+  .deltas{display:flex;gap:8px}
+  .deltas div{flex:1;display:flex;flex-direction:column;gap:4px}
+  .deltas .v{font-family:var(--disp);font-size:18px;font-weight:600;color:var(--ink-hi)}
+  .seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+  .seg button{flex:1;min-height:44px;background:transparent;border:0;border-left:1px solid var(--line);
+              font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--mid)}
+  .seg button:first-child{border-left:0}
+  .seg button[aria-pressed="true"]{background:var(--ink-hi);color:#0C0C0D;font-weight:600}
+  .entries .e{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:#B9BABE;padding:10px 0;border-bottom:1px solid var(--line-2)}
+  .entries .e b{font-family:var(--disp);font-size:16px}
+  .hint{font-size:12px;color:var(--mid)}
+  .log{flex-shrink:0;border-top:1px solid var(--line);padding:10px 20px 6px}
+  .log button{width:100%;background:var(--ink-hi);color:#0C0C0D;border:0;border-radius:9px;padding:13px;
+              font-family:var(--mono);font-size:11px;letter-spacing:.2em;font-weight:600}
+  .toggle{display:flex;align-items:center;justify-content:space-between;min-height:44px;background:none;border:0;width:100%}
+  .sw{width:40px;height:24px;border-radius:12px;border:1px solid var(--line);position:relative;background:var(--panel-3)}
+  .sw::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--mid);transition:left .15s}
+  .sw.on{background:var(--ink-hi)} .sw.on::after{left:19px;background:#0C0C0D}
+  nav{height:68px;flex-shrink:0;border-top:1px solid var(--line);background:var(--rail);display:flex}
+  nav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+        color:var(--mid);text-decoration:none;font-family:var(--mono);font-size:10px;letter-spacing:.16em;border-top:2px solid transparent}
+  nav a[aria-current]{color:var(--ink-hi);border-top-color:var(--ink-hi)}
+
+  /* ---- floating switcher (prototype chrome, not the design) ---- */
+  .switch{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;
+          background:#f4f4f5;color:#0C0C0D;border-radius:999px;padding:5px;box-shadow:0 8px 30px rgba(0,0,0,.6);z-index:10}
+  .switch button{border:0;background:transparent;width:36px;height:36px;border-radius:50%;font-size:16px}
+  .switch button:hover{background:#dcdcdf}
+  .switch span{font-family:var(--mono);font-size:11px;letter-spacing:.12em;font-weight:600;padding:0 10px;white-space:nowrap}
+
+  @media (max-width:900px){
+    body{padding:24px 0 110px}
+    .sheet > header,.opt-head,.lede,.side{padding-left:16px;padding-right:16px}
+    .stage{grid-template-columns:1fr;justify-items:center}
+    .phone{width:min(390px,calc(100vw - 32px))}
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header>
+    <div class="kicker">Kaizen · prototype · not built</div>
+    <h1>THE WEIGHT CHART</h1>
+    <p>The Weight tab draws a fixed <b>90-day</b> sparkline, 64 pt tall, with no axis and no way to read a
+      single day off it. Ninety days shows a cut. It doesn't show a year, and it doesn't show last week up close.
+      The question here is how you pick a different timeframe, and whether that needs its own screen.</p>
+    <p>The data is already there. <code>WeightTrend</code> takes <code>seriesDays</code>, and the 90 is one
+      constant in <code>WeightView</code>. A timeframe changes that one number. The smoothing, the
+      7-day averages and the three deltas stay exactly as they are.</p>
+    <div class="box">
+      <h4>Same in every variant</h4>
+      <ul class="dots">
+        <li><b>Timeframes: 1M · 3M · 6M · 1Y · ALL.</b> ALL starts at the first weigh-in. A timeframe longer than the
+          history draws what there is, the way the sparkline does today ("12 DAYS AGO").</li>
+        <li><b>The line is still the smoothed series.</b> No raw weigh-in is ever the headline, for the same reason as today:
+          a kilo of water is noise.</li>
+        <li><b>The three deltas don't follow the chart.</b> LAST WEEK, WEEK BEFORE and 30 DAYS stay fixed, as
+          <code>WeightTrend</code>'s docs promise. The range only says how far the line travelled: start, end, change.</li>
+        <li><b>Still a reading, never a target.</b> No goal line, no colour for up or down, only ▲ or ▼.</li>
+        <li><b>Nothing is stored.</b> The chosen timeframe is view state, and it resets on the next launch.</li>
+      </ul>
+    </div>
+  </header>
+
+  <div class="opt-head"><span class="vnum" id="vnum">B</span><h2 id="vname"></h2></div>
+  <p class="lede" id="vlede"></p>
+
+  <div class="stage">
+    <div>
+      <div class="cap" id="phonecap"></div>
+      <div class="phone" id="phone"></div>
+    </div>
+    <div class="side">
+      <div>
+        <div class="cap">State</div>
+        <div class="state" id="state"></div>
+      </div>
+      <div class="prose" id="prose"></div>
+    </div>
+  </div>
+</div>
+
+<div class="switch" role="group" aria-label="Variant">
+  <button id="prev" aria-label="Previous variant">←</button>
+  <span id="vlabel"></span>
+  <button id="next" aria-label="Next variant">→</button>
+</div>
+
+<script>
+const VARIANTS = {
+  A: {
+    name: 'Chips on the panel',
+    cap: 'Weight tab · tap a timeframe under the line',
+    lede: 'No new screen. A row of timeframe chips sits under the sparkline, and the line and its start label redraw for the range you pick. The chart stays 64 pt and stays a sparkline.',
+    pros: ['Smallest change: one control and one state variable, with no navigation.', 'The answer is on the screen you already opened.'],
+    cons: ['A year in 64 pt is a squiggle. More range without more height shows more, but you can read less of it.', 'A fifth row of controls in the trend panel, the one panel that is meant to read at arm\'s length.', 'Still no way to read a single day off the line.'],
+  },
+  B: {
+    name: 'Detail screen',
+    cap: 'Weight tab · tap the chart, then pick a timeframe and drag across it',
+    lede: 'The panel stays as it is. Tapping the sparkline pushes a WEIGHT TREND screen with a tall chart, a min/max scale, the timeframe picker and a scrub: drag across the line and the readout shows that day\'s 7-day average. Let go and it goes back to the range\'s start and end.',
+    pros: ['The home screen doesn\'t change. The 90-day sparkline stays the glance, and the detail is one tap away.', 'Height makes the long ranges readable, and the scrub answers "what was I in March?".', 'The same chart view as today, drawn taller, with a scale and a scrub line added. No Swift Charts.'],
+    cons: ['A new screen. The Weight tab has no NavigationStack yet, so it gets one, just like Train has.', 'The scrub is the one non-trivial piece: a drag gesture mapped to a day index, plus VoiceOver adjustable actions so it isn\'t touch-only.'],
+  },
+  C: {
+    name: 'Detail + weigh-ins',
+    cap: 'Weight tab · tap the chart, then turn on WEIGH-INS',
+    lede: 'B, plus a toggle that draws every raw weigh-in as a dot behind the smoothed line, so you can see how much the average is smoothing out.',
+    pros: ['Honest about the smoothing: the scatter shows why the app averages.', 'Useful when one mistyped entry is pulling the line. The dot sticks out.'],
+    cons: ['Puts single weigh-ins on a chart, the thing the Weight tab avoids headlining.', 'A second series in WeightTrend, plus a toggle nobody asked for.', 'At 1Y it is a few hundred dots on a 390 pt screen.'],
+  },
+};
+const KEYS = Object.keys(VARIANTS);
+const RANGES = { '1M': 30, '3M': 90, '6M': 182, '1Y': 365, 'ALL': null };
+
+// ---- a fake 14-month history: a slow cut, a plateau, a bulk; most days weighed, some skipped ----
+const DAY = 86400000, TODAY = Date.UTC(2026, 10, 17);
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const raw = [];
+for (let d = 430; d >= 0; d--) {
+  if (rnd() < 0.22) continue;
+  const t = 430 - d;
+  const base = t < 200 ? 88 - t * 0.03 : t < 300 ? 82 + Math.sin(t / 9) * 0.3 : 82 + (t - 300) * 0.012;
+  raw.push({ day: -d, kg: +(base + (rnd() - 0.5) * 1.8).toFixed(1) });
+}
+// WeightTrend.smoothedSeries: one point per day, centred 7-day mean, gaps carried forward
+function series(days) {
+  const out = []; let last = null;
+  for (let off = days - 1; off >= 0; off--) {
+    const w = raw.filter(e => e.day >= -off - 3 && e.day < -off + 4);
+    if (w.length) { last = w.reduce((s, e) => s + e.kg, 0) / w.length; out.push({ day: -off, kg: last }); }
+    else if (last !== null) out.push({ day: -off, kg: last });
+  }
+  return out;
+}
+const allDays = -raw[0].day + 1;
+const daysFor = r => RANGES[r] ?? allDays;
+const avg = (a, b) => { const w = raw.filter(e => e.day > -a - 1 && e.day <= -b); return w.length ? w.reduce((s, e) => s + e.kg, 0) / w.length : null; };
+const wk0 = avg(6, 0), wk1 = avg(13, 7), wk2 = avg(20, 14), mo = avg(36, 30);
+const f1 = x => x.toFixed(1);
+const arrow = d => Math.abs(d) < 0.05 ? '0.0' : `${d < 0 ? '▼' : '▲'} ${f1(Math.abs(d))}`;
+const dateOf = day => new Date(TODAY + day * DAY).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: '2-digit', timeZone: 'UTC' }).toUpperCase();
+
+// ---- state ----
+let screen = 'home', range = '3M', scrub = null, dots = false;
+const v = () => { const p = new URLSearchParams(location.search).get('variant'); return KEYS.includes(p) ? p : 'B'; };
+
+// ---- the chart: same drawing as WeightSparkline, plus an optional scale, scrub and dots ----
+function chart(pts, { w = 348, h = 64, scale = false, guides = 2, showDots = false, scrubIdx = null } = {}) {
+  const inset = 4, left = scale ? 36 : 0;
+  const lo = Math.min(...pts.map(p => p.kg)), hi = Math.max(...pts.map(p => p.kg));
+  const span = hi - lo || 1, uw = w - left - inset * 2, uh = h - inset * 2;
+  const x = i => left + inset + uw * i / Math.max(pts.length - 1, 1);
+  const y = kg => inset + uh * (1 - (kg - lo) / span);
+  let s = `<svg class="chart" viewBox="0 0 ${w} ${h}" width="100%" height="${h}" data-left="${left + inset}" data-uw="${uw}" data-n="${pts.length}">`;
+  for (let g = 1; g <= guides; g++) { const gx = left + (w - left) * g / (guides + 1); s += `<line x1="${gx}" y1="0" x2="${gx}" y2="${h}" stroke="#2C2D30" stroke-dasharray="2 3"/>`; }
+  if (scale) s += `<text x="0" y="${y(hi) + 4}" fill="#909297" font-family="IBM Plex Mono" font-size="10">${f1(hi)}</text><text x="0" y="${y(lo)}" fill="#909297" font-family="IBM Plex Mono" font-size="10">${f1(lo)}</text>`;
+  if (showDots) { const first = pts[0].day; raw.filter(e => e.day >= first).forEach(e => { const i = e.day - first; s += `<circle cx="${x(i)}" cy="${Math.max(2, Math.min(h - 2, y(e.kg)))}" r="1.6" fill="#4A4C51"/>`; }); }
+  s += `<polyline fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" points="${pts.map((p, i) => `${x(i)},${y(p.kg)}`).join(' ')}"/>`;
+  const end = pts.length - 1, ci = scrubIdx ?? end;
+  if (scrubIdx !== null) s += `<line x1="${x(ci)}" y1="0" x2="${x(ci)}" y2="${h}" stroke="#909297"/>`;
+  s += `<rect x="${x(ci) - 3}" y="${y(pts[ci].kg) - 3}" width="6" height="6" fill="#fff"/></svg>`;
+  return s;
+}
+
+const navBar = `<nav><a href="#" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 17l5-6 4 3 5-7 4 4"/></svg><span>WEIGHT</span></a>
+  <a href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12h20M6 8v8M18 8v8"/><rect x="8" y="9.5" width="3" height="5"/><rect x="13" y="9.5" width="3" height="5"/></svg><span>TRAIN</span></a></nav>`;
+const seg = () => `<div class="seg" role="group" aria-label="Timeframe">${Object.keys(RANGES).map(r => `<button data-range="${r}" aria-pressed="${r === range}">${r}</button>`).join('')}</div>`;
+
+function home(V) {
+  const pts = series(V === 'A' ? daysFor(range) : 90);
+  const tap = V !== 'A';
+  return `<div class="hdr"><div><div class="eyebrow">TODAY · TUE 17 NOV</div><div class="title">WEIGHT</div></div></div>
+  <div class="body">
+    <div class="pnl">
+      <div class="row"><span class="lbl">7-DAY AVERAGE</span><span class="lbl hi num">${arrow(wk0 - wk1)} / WK</span></div>
+      <div class="readout"><span class="n num">${f1(wk0)}</span><span class="u">KG</span></div>
+      <div ${tap ? 'data-open role="button" tabindex="0" aria-label="Open weight trend" class="chart tap"' : ''}>${chart(pts)}</div>
+      <div class="row"><span class="small num">${f1(pts[0].kg)} · ${pts.length - 1} DAYS AGO</span><span class="small">${V === 'A' ? (range === 'ALL' ? 'ALL WEIGH-INS' : `LAST ${pts.length} DAYS`) : 'LAST 90 DAYS ›'}</span></div>
+      ${V === 'A' ? seg() : ''}
+      <div class="hr"></div>
+      <div class="deltas"><div><span class="lbl">LAST WEEK</span><span class="v num">${arrow(wk0 - wk1)}</span></div>
+        <div><span class="lbl">WEEK BEFORE</span><span class="v num">${arrow(wk1 - wk2)}</span></div>
+        <div><span class="lbl">30 DAYS</span><span class="v num">${arrow(wk0 - mo)}</span></div></div>
+    </div>
+    <div class="row"><span class="lbl">ENTRIES</span><span class="lbl">${raw.length} WEIGH-INS</span></div>
+    <div class="entries">${raw.slice(-4).reverse().map(e => `<div class="e"><span>${dateOf(e.day)}</span><b class="num">${f1(e.kg)}</b></div>`).join('')}</div>
+  </div>
+  <div class="log"><button>+  LOG WEIGHT</button></div>${navBar}`;
+}
+
+function detail(V) {
+  const pts = series(daysFor(range)), first = pts[0], last = pts[pts.length - 1];
+  const shown = scrub !== null ? pts[scrub] : null;
+  const head = shown
+    ? `<div class="row"><span class="lbl">${dateOf(shown.day)}</span><span class="lbl">7-DAY AVERAGE</span></div>
+       <div class="readout"><span class="n num">${f1(shown.kg)}</span><span class="u">KG</span></div>
+       <div class="small num">${arrow(shown.kg - first.kg)} SINCE ${dateOf(first.day)}</div>`
+    : `<div class="row"><span class="lbl">${range === 'ALL' ? 'ALL WEIGH-INS' : `LAST ${pts.length} DAYS`}</span><span class="lbl hi num">${arrow(last.kg - first.kg)} KG</span></div>
+       <div class="readout"><span class="n num">${f1(last.kg)}</span><span class="u">KG</span></div>
+       <div class="small num">FROM ${f1(first.kg)} · ${dateOf(first.day)}</div>`;
+  return `<div class="hdr" style="flex-direction:column;align-items:flex-start;gap:0"><button class="back" data-back>‹ WEIGHT</button><div class="title">WEIGHT TREND</div></div>
+  <div class="body">
+    <div class="pnl">${head}
+      <div data-scrub style="touch-action:none;cursor:crosshair">${chart(pts, { h: 260, scale: true, guides: 3, showDots: V === 'C' && dots, scrubIdx: scrub })}</div>
+      <div class="row"><span class="small">${dateOf(first.day)}</span><span class="small">TODAY</span></div>
+    </div>
+    ${seg()}
+    ${V === 'C' ? `<button class="toggle" data-dots><span class="lbl">WEIGH-INS</span><span class="sw ${dots ? 'on' : ''}"></span></button>` : ''}
+    <p class="hint">Drag across the line to read a day. Every point is a 7-day average, not a single weigh-in.</p>
+  </div>${navBar}`;
+}
+
+function render() {
+  const V = v(), d = VARIANTS[V];
+  if (V === 'A') screen = 'home';
+  document.getElementById('vnum').textContent = `VARIANT ${V}`;
+  document.getElementById('vname').textContent = d.name.toUpperCase();
+  document.getElementById('vlede').textContent = d.lede;
+  document.getElementById('vlabel').textContent = `${V} — ${d.name}`;
+  document.getElementById('phonecap').textContent = d.cap;
+  document.getElementById('phone').innerHTML = screen === 'home' ? home(V) : detail(V);
+  document.getElementById('prose').innerHTML =
+    `<section><h3>For</h3><ul>${d.pros.map(p => `<li>${p}</li>`).join('')}</ul></section>
+     <section class="cost"><h3>Against</h3><ul>${d.cons.map(p => `<li>${p}</li>`).join('')}</ul></section>`;
+  const pts = series(daysFor(range));
+  document.getElementById('state').innerHTML =
+`screen     <b>${screen === 'home' ? 'Weight tab' : 'Weight Trend (pushed)'}</b>
+timeframe  <b>${V === 'A' || screen === 'detail' ? range : '— (home is always 90 days)'}</b>
+points     <b>${pts.length} smoothed days</b>
+scrub      <b>${scrub === null ? 'none' : dateOf(pts[scrub].day)}</b>
+history    <b>${raw.length} weigh-ins over ${allDays} days</b>
+stored     <b>nothing: the timeframe resets on launch</b>`;
+}
+
+// ---- wiring ----
+document.addEventListener('click', ev => {
+  const el = ev.target.closest('button,[data-open]'); if (!el) return;
+  if (el.hasAttribute('data-open')) { screen = 'detail'; scrub = null; }
+  else if (el.hasAttribute('data-back')) { screen = 'home'; scrub = null; }
+  else if (el.dataset.range) { range = el.dataset.range; scrub = null; }
+  else if (el.hasAttribute('data-dots')) dots = !dots;
+  else return;
+  render();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-open]')) e.target.click(); });
+function scrubAt(ev) {
+  // re-rendering replaces the chart mid-drag, so look it up rather than trusting ev.target
+  const host = document.querySelector('[data-scrub]'); if (!host) return;
+  const svg = host.querySelector('svg'), r = svg.getBoundingClientRect(), k = r.width / svg.viewBox.baseVal.width;
+  const n = +svg.dataset.n, rel = ((ev.clientX - r.left) / k - +svg.dataset.left) / +svg.dataset.uw;
+  scrub = Math.max(0, Math.min(n - 1, Math.round(rel * (n - 1)))); render();
+}
+let dragging = false;
+document.addEventListener('pointerdown', e => { if (e.target.closest('[data-scrub]')) { dragging = true; scrubAt(e); } });
+document.addEventListener('pointermove', e => { if (dragging) scrubAt(e); });
+document.addEventListener('pointerup', () => { if (dragging) { dragging = false; scrub = null; render(); } });
+
+function go(dir) {
+  const i = (KEYS.indexOf(v()) + dir + KEYS.length) % KEYS.length;
+  const u = new URL(location); u.searchParams.set('variant', KEYS[i]); history.replaceState(null, '', u);
+  screen = 'home'; scrub = null; render();
+}
+document.getElementById('prev').onclick = () => go(-1);
+document.getElementById('next').onclick = () => go(1);
+document.addEventListener('keydown', e => {
+  if (e.target.closest('input,textarea,[contenteditable]')) return;
+  if (e.key === 'ArrowLeft') go(-1); if (e.key === 'ArrowRight') go(1);
+});
+render();
+</script>
+</body>
+</html>
