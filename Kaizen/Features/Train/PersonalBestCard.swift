@@ -76,10 +76,10 @@ struct PersonalBestCard: View {
     }
 
     /// The card at 3× — 1080 × 1350, what a story takes at full width.
-    @MainActor var image: Image? {
+    @MainActor var uiImage: UIImage? {
         let renderer = ImageRenderer(content: self)
         renderer.scale = 3
-        return renderer.uiImage.map(Image.init(uiImage:))
+        return renderer.uiImage
     }
 }
 
@@ -91,9 +91,12 @@ struct PersonalBestShareSheet: View {
 
     let card: PersonalBestCard
 
+    /// Rendered once when the sheet appears, not on every redraw of it.
+    @State private var image: Image?
+
     var body: some View {
         VStack(spacing: 14) {
-            if let image = card.image {
+            if let image {
                 image
                     .resizable()
                     .scaledToFit()
@@ -101,7 +104,7 @@ struct PersonalBestShareSheet: View {
                     .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(HUD.border, lineWidth: 1))
                     .accessibilityLabel(Text(verbatim: "\(card.exercise), \(card.set)"))
 
-                ShareLink(item: image, preview: SharePreview(Text("Personal best"), image: image)) {
+                ShareLink(item: image, preview: SharePreview(Text(verbatim: "Personal best"), image: image)) {
                     Text("SHARE")
                 }
                 .buttonStyle(HUDFilledButtonStyle())
@@ -114,5 +117,6 @@ struct PersonalBestShareSheet: View {
         .padding(HUD.screenPadding)
         .frame(maxHeight: .infinity, alignment: .bottom)
         .background(HUD.background)
+        .task { image = card.uiImage.map(Image.init(uiImage:)) }
     }
 }
