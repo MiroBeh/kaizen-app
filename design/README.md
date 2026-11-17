@@ -12,6 +12,7 @@ design/
 ├── hig-review.html  an HIG review: ten fixes to accept or skip, the logging screen before and after
 ├── set-input.html  the open row: steppers vs confirm-or-change vs own keypad — tappable, with tap counts
 ├── new-best.html  three ways to mark a new Personal Best as the set is ticked — tappable; A is built
+├── badges.html  the PB mark as a badge you share as a card, in eight tactical styles — tappable; Chevron is built
 └── README.md
 ```
 
@@ -159,8 +160,10 @@ These are design rules with decisions behind them, not preferences:
 - **Nothing is added up.** No volume, no totals, no session duration on any
   history surface.
 - **A Personal Best appears on an exercise's own history**, never on the history
-  list — and mid-Session only *after* the set that beat it, as `▲ PB` on that
-  row, never before a set. ([`new-best.html`](new-best.html), A is built.)
+  list — and mid-Session only *after* the set that beat it, as the chevron `PB`
+  mark on that row, never before a set. ([`new-best.html`](new-best.html), A is
+  built; [`badges.html`](badges.html), Chevron is built and the mark shares as a
+  card from Session detail.)
 
 ## Deliberate departures from the screens as drawn
 

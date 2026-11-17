@@ -172,6 +172,8 @@ struct SessionDetailView: View {
     /// The Personal Best per exercise standing before this Session, which a
     /// set here had to beat to carry the mark it got when it was ticked.
     @State private var personalBests: [PersistentIdentifier: SetEntry] = [:]
+    /// The marked set whose card is open, after its PB mark was tapped.
+    @State private var sharing: SetEntry?
 
     var body: some View {
         Group {
@@ -188,6 +190,13 @@ struct SessionDetailView: View {
         // is gone.
         // Also on the way back from `EDIT SESSION`, whose sets may have changed.
         .onAppear { if isDetached { dismiss() } else { readPersonalBests() } }
+        .sheet(item: $sharing) { entry in
+            PersonalBestShareSheet(card: PersonalBestCard(
+                exercise: entry.sessionExercise?.exerciseName ?? Exercise.missingName,
+                set: entry.summary,
+                date: session.date
+            ))
+        }
     }
 
     private func readPersonalBests() {
@@ -345,7 +354,11 @@ struct SessionDetailView: View {
                             .foregroundStyle(HUD.primary)
                         Spacer(minLength: 0)
                         if entry === newBest(of: node) {
-                            NewBestMark()
+                            // The badge: tapping it shares this best as a card.
+                            Button { sharing = entry } label: { NewBestMark() }
+                                .buttonStyle(.plain)
+                                // 44pt to hit without growing the 28pt row.
+                                .contentShape(.rect.inset(by: -12))
                         }
                     }
                     .frame(minHeight: 28)

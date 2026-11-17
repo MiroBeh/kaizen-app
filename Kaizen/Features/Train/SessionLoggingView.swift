@@ -981,16 +981,23 @@ struct SessionLoggingView: View {
 }
 
 /// A fact about the set beside it, shown after the set and never before
-/// one: an outline and words, no second colour.
+/// one: the chevrons and words, no second colour. The same emblem as the card
+/// it is shared as (`PersonalBestCard`).
 struct NewBestMark: View {
+    @ScaledMetric(relativeTo: .caption2) private var chevrons: CGFloat = 12
+
     var body: some View {
-        Text("▲ PB")
-            .font(.hudLabel(9, weight: .semibold))
-            .foregroundStyle(HUD.accent)
-            .padding(.horizontal, 7)
-            .padding(.vertical, 3)
-            .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(HUD.accent, lineWidth: 1))
-            .accessibilityLabel("Personal best")
+        HStack(spacing: 4) {
+            Chevrons()
+                .stroke(HUD.accent, style: StrokeStyle(lineWidth: 1.8, lineCap: .square))
+                .frame(width: chevrons, height: chevrons)
+            Text(verbatim: "PB")
+                .font(.hudLabel(9, weight: .semibold))
+                .tracking(1.2)
+        }
+        .foregroundStyle(HUD.accent)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Personal best")
     }
 }
 
