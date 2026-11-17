@@ -13,7 +13,7 @@ design/
 ├── set-input.html  the open row: steppers vs confirm-or-change vs own keypad — tappable, with tap counts
 ├── new-best.html  three ways to mark a new Personal Best as the set is ticked — tappable; A is built
 ├── badges.html  the PB mark as a badge you share as a card, in eight tactical styles — tappable; Chevron is built
-├── weight-chart.html  three ways to pick the weight chart's timeframe: chips, a detail screen, detail + weigh-ins — tappable
+├── weight-chart.html  three ways to pick the weight chart's timeframe: chips, a detail screen, detail + weigh-ins — tappable; B is built
 └── README.md
 ```
 
@@ -124,8 +124,10 @@ what D was weighed against.
 pushed **Weight Trend** screen you open by tapping the sparkline, with a tall
 chart, a scale and a drag-to-read scrub; and C, B plus raw weigh-ins as dots.
 In every variant the line stays the smoothed series and the three deltas stay
-fixed. **Nothing is decided yet**: the file recommends B and leaves the 90-day
-sparkline on the Weight tab untouched.
+fixed. **B won and is built** as `WeightTrendView`: the 90-day sparkline on
+the Weight tab is unchanged except that tapping it opens the trend. Like
+`rest-timer.html`, the file does not track the app; A and C are kept as what B
+was weighed against.
 
 ## The four screens (`current.html`)
 

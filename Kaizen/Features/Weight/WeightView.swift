@@ -33,6 +33,7 @@ struct WeightView: View {
     /// style reaches.
     @ScaledMetric(relativeTo: .largeTitle) private var readoutSize: CGFloat = 56
     @State private var isLoggingWeight = false
+    @State private var isShowingTrend = false
 
     /// The sparkline spans a quarter, where the old Stats panel showed a month.
     /// A cut is a three-month shape, and the three deltas under it already
@@ -48,56 +49,60 @@ struct WeightView: View {
         // A `List` rather than a `ScrollView`, for one reason: `onDelete`.
         // Swipe-to-delete is what makes a mistyped weigh-in correctable, and it
         // is not worth hand-rolling on a stack of rows.
-        List {
-            Section {
-                trendPanel(trend)
-                    .hudRow()
-                    .hudBootReveal(step: 1, phase: bootPhase)
-            }
-
-            Section {
-                if weights.isEmpty {
-                    emptyState.hudRow()
-                } else {
-                    ForEach(weights, id: \.persistentModelID) { entry in
-                        entryRow(entry, previous: previousEntry(before: entry))
-                            .hudRow()
-                    }
-                    .onDelete(perform: delete)
+        NavigationStack {
+            List {
+                Section {
+                    trendPanel(trend)
+                        .hudRow()
+                        .hudBootReveal(step: 1, phase: bootPhase)
                 }
-            } header: {
-                // The swipe hint belongs above the rows, not in a footer: it
-                // is the only way to correct a weigh-in, and a footer under a
-                // hundred entries is a hint nobody scrolls far enough to read.
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack(spacing: 8) {
-                        Text("ENTRIES").hudSectionLabel()
-                        HUDRule()
-                        Text(countLabel).hudSectionLabel()
-                    }
 
-                    if !weights.isEmpty {
-                        Text("Swipe a row to delete it.")
-                            .font(.footnote)
-                            .foregroundStyle(HUD.tertiary)
+                Section {
+                    if weights.isEmpty {
+                        emptyState.hudRow()
+                    } else {
+                        ForEach(weights, id: \.persistentModelID) { entry in
+                            entryRow(entry, previous: previousEntry(before: entry))
+                                .hudRow()
+                        }
+                        .onDelete(perform: delete)
                     }
+                } header: {
+                    // The swipe hint belongs above the rows, not in a footer: it
+                    // is the only way to correct a weigh-in, and a footer under a
+                    // hundred entries is a hint nobody scrolls far enough to read.
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack(spacing: 8) {
+                            Text("ENTRIES").hudSectionLabel()
+                            HUDRule()
+                            Text(countLabel).hudSectionLabel()
+                        }
+
+                        if !weights.isEmpty {
+                            Text("Swipe a row to delete it.")
+                                .font(.footnote)
+                                .foregroundStyle(HUD.tertiary)
+                        }
+                    }
+                    .padding(.horizontal, HUD.screenPadding)
+                    .padding(.bottom, 6)
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+                    .background(HUD.background)
                 }
-                .padding(.horizontal, HUD.screenPadding)
-                .padding(.bottom, 6)
-                .listRowInsets(EdgeInsets())
-                .listRowBackground(Color.clear)
-                .background(HUD.background)
+                .hudBootReveal(step: 2, phase: bootPhase)
             }
-            .hudBootReveal(step: 2, phase: bootPhase)
+            .listStyle(.plain)
+            .scrollContentBackground(.hidden)
+            .scrollIndicators(.hidden)
+            .environment(\.defaultMinListRowHeight, 0)
+            .safeAreaInset(edge: .top, spacing: 0) { header }
+            .safeAreaInset(edge: .bottom, spacing: 0) { logAction }
+            .background(HUD.background)
+            .sheet(isPresented: $isLoggingWeight) { ManualWeightEntryView() }
+            .navigationBarHidden(true)
+            .navigationDestination(isPresented: $isShowingTrend) { WeightTrendView() }
         }
-        .listStyle(.plain)
-        .scrollContentBackground(.hidden)
-        .scrollIndicators(.hidden)
-        .environment(\.defaultMinListRowHeight, 0)
-        .safeAreaInset(edge: .top, spacing: 0) { header }
-        .safeAreaInset(edge: .bottom, spacing: 0) { logAction }
-        .background(HUD.background)
-        .sheet(isPresented: $isLoggingWeight) { ManualWeightEntryView() }
         .task { await runBootSequence() }
     }
 
@@ -162,18 +167,27 @@ struct WeightView: View {
                     Text("KG").hudUnit()
                 }
 
-                WeightSparkline(
-                    values: trend.series,
-                    progress: bootPhase >= 2 ? 1 : 0
-                )
-                .frame(height: 64)
-                .animation(.easeInOut(duration: 0.9), value: bootPhase)
+                // The way into other timeframes; the tab itself always shows 90 days.
+                Button { isShowingTrend = true } label: {
+                    VStack(spacing: 12) {
+                        WeightSparkline(
+                            values: trend.series,
+                            progress: bootPhase >= 2 ? 1 : 0
+                        )
+                        .frame(height: 64)
+                        .animation(.easeInOut(duration: 0.9), value: bootPhase)
 
-                HStack {
-                    Text(seriesStartLabel(trend)).hudRowLabel(10, color: HUD.tertiary)
-                    Spacer()
-                    Text("LAST \(Self.sparklineDays) DAYS").hudRowLabel(10, color: HUD.tertiary)
+                        HStack {
+                            Text(seriesStartLabel(trend)).hudRowLabel(10, color: HUD.tertiary)
+                            Spacer()
+                            Text("LAST \(Self.sparklineDays) DAYS").hudRowLabel(10, color: HUD.tertiary)
+                            Text(verbatim: "›").hudRowLabel(10, color: HUD.tertiary)
+                        }
+                    }
+                    .contentShape(.rect)
                 }
+                .buttonStyle(.plain)
+                .accessibilityHint("Opens the weight trend, where you can pick a timeframe")
 
                 HUDDivider()
 

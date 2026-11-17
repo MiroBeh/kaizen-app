@@ -188,6 +188,31 @@ struct WeightTrendTests {
         try expectClose(result.seriesStart, 84, tolerance: 1.5)
     }
 
+    @Test("ALL draws the whole history, from the oldest weigh-in to today")
+    func allSpansTheHistory() throws {
+        let context = try makeInMemoryContext()
+        let entries = Fixture.weights(days: 0...120, kilograms: 80, in: context)
+
+        let days = WeightTrend.daysOfHistory(entries, referenceDate: Fixture.now, calendar: Fixture.calendar)
+
+        #expect(days == 121)
+        #expect(trend(entries, seriesDays: days).series.count == 121)
+        #expect(WeightTrend.daysOfHistory([]) == 0)
+    }
+
+    @Test("A drag across the sparkline reads the day under the finger, clamped to the line")
+    func scrubMapsToADay() {
+        // 11 days across 100pt; the stroke inset is 3.8pt at each end.
+        let sparkline = WeightSparkline(values: Array(repeating: 80, count: 11))
+
+        #expect(sparkline.index(at: 50, width: 100) == 5)
+        #expect(sparkline.index(at: 3.8, width: 100) == 0)
+        #expect(sparkline.index(at: 96.2, width: 100) == 10)
+        #expect(sparkline.index(at: -20, width: 100) == 0)
+        #expect(sparkline.index(at: 140, width: 100) == 10)
+        #expect(WeightSparkline(values: [80]).index(at: 50, width: 100) == nil)
+    }
+
     @Test("An empty history has no series and no start to label it with")
     func anEmptyHistoryLabelsNothing() {
         let result = trend([])
