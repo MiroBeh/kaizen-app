@@ -2723,6 +2723,22 @@
         }
       }
     },
+    "SHARE" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TEILEN"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SHARE"
+          }
+        }
+      }
+    },
     "SET ON" : {
       "localizations" : {
         "de" : {
@@ -3245,22 +3261,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Routinenoptionen"
-          }
-        }
-      }
-    },
-    "▲ PB" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "▲ PB"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "▲ PB"
           }
         }
       }

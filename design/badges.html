@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<!--
+  PROTOTYPE — throwaway. The ▲ PB mark in a Session's detail as a badge you can share as a card.
+  Eight tactical styles for the mark and the card; pick one to wear it in phone A, ?style=chev|rocker|sleeve|tag|pair|black|chevtag|ribbon.
+  Tap any badge to open its share card. Nothing here is compiled, imported or read by the app.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kaizen — Badges</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  /* the HUD tokens, as in new-best.html: placeholder is never words */
+  :root{
+    --bg:#0C0C0D; --chrome:#111113; --panel:#161618; --raised:#1D1E21; --track:#26272A;
+    --border:#2C2D30; --placeholder:#4A4C51;
+    --tertiary:#84868B; --secondary:#AEB0B5; --primary:#E6E6E8; --accent:#FFFFFF;
+    --disp:'Space Grotesk','Helvetica Neue',sans-serif;
+    --body:'IBM Plex Sans','Helvetica Neue',sans-serif;
+    --mono:'IBM Plex Mono',ui-monospace,monospace;
+    --metal:linear-gradient(160deg,var(--primary) 0%,var(--secondary) 40%,var(--tertiary) 75%,var(--secondary));
+    --stripes:linear-gradient(90deg,var(--tertiary) 0 18%,var(--accent) 18% 30%,var(--bg) 30% 42%,var(--accent) 42% 58%,var(--bg) 58% 70%,var(--accent) 70% 82%,var(--tertiary) 82%);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#070708;color:var(--primary);font-family:var(--body);padding:40px 16px 80px}
+  .sheet{max-width:1300px;margin:0 auto}
+  button{font:inherit;color:inherit;cursor:pointer}
+
+  .sheet > header{max-width:860px;margin:0 0 30px}
+  .kicker{font-family:var(--mono);font-size:11px;letter-spacing:.24em;color:var(--secondary);text-transform:uppercase}
+  h1{font-family:var(--disp);font-size:40px;font-weight:700;letter-spacing:.04em;margin:8px 0 16px;color:var(--accent)}
+  p{font-size:15px;line-height:1.65;color:var(--secondary);margin-bottom:12px}
+  b{color:var(--accent);font-weight:600}
+  code{font-family:var(--mono);font-size:.9em;color:var(--primary);background:var(--raised);padding:1px 5px;border-radius:4px}
+  .box{border:1px solid var(--border);background:var(--panel);border-radius:14px;padding:18px 20px;margin-top:18px}
+  .box h4{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--secondary);text-transform:uppercase;margin-bottom:12px}
+  ul.dots{list-style:none;display:flex;flex-direction:column;gap:9px}
+  ul.dots li{font-size:13.5px;line-height:1.6;color:var(--secondary);padding-left:16px;position:relative}
+  ul.dots li::before{content:'·';position:absolute;left:4px;color:var(--tertiary)}
+
+  .row{display:flex;flex-wrap:wrap;gap:28px;margin-top:34px;border-top:1px solid var(--border);padding-top:30px}
+  .col{display:flex;flex-direction:column;gap:12px;width:390px;max-width:100%}
+  .vnum{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--tertiary)}
+  .col h2,.sh2{font-family:var(--disp);font-size:24px;font-weight:700;letter-spacing:.04em;color:var(--accent)}
+  .col p{font-size:13.5px}
+
+  /* ---- style tiles ---- */
+  .styles{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px;margin-top:16px}
+  .tile{border:1px solid var(--border);background:var(--panel);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px;text-align:left}
+  .tile[aria-pressed="true"]{border-color:var(--accent)}
+  .tile h3{font-family:var(--disp);font-size:18px;font-weight:700;letter-spacing:.06em;color:var(--accent)}
+  .tile h3 small{font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--tertiary);font-weight:500;margin-left:8px}
+  .tile p{font-size:13px;margin:0}
+  .tile .pick{font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--secondary)}
+  .tile[aria-pressed="true"] .pick{color:var(--accent)}
+  .sample{background:var(--bg);border:1px solid var(--border);border-radius:11px;padding:6px 12px}
+
+  /* ---- phone ---- */
+  .phone{width:390px;max-width:100%;height:844px;background:var(--bg);border:1px solid var(--border);border-radius:28px;
+         overflow:hidden;display:flex;flex-direction:column;position:relative}
+  .hdr{padding:26px 20px 12px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;border-bottom:1px solid var(--border)}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--secondary)}
+  .title{font-family:var(--disp);font-size:22px;font-weight:700;letter-spacing:.06em;color:var(--accent)}
+  .body{flex:1;overflow-y:auto;padding:14px 20px 16px;display:flex;flex-direction:column;gap:10px}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+  .top{display:flex;align-items:baseline;gap:8px;min-height:34px}
+  .name{font-family:var(--disp);font-size:15px;font-weight:500;color:var(--accent)}
+  .meta{margin-left:auto;font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--secondary)}
+  .sub{font-family:var(--mono);font-size:11px;color:var(--secondary);margin-top:6px}
+  .set{display:flex;align-items:center;gap:10px;min-height:28px}
+  .set .i{font-family:var(--mono);font-size:10px;color:var(--tertiary);width:14px}
+  .set .v{font-family:var(--disp);font-size:15px;color:var(--primary)}
+
+  /* ---- the mark, in eight styles. Shape and words, never a hue; no corner brackets — those mean "you are here". ---- */
+  .pb{margin-left:auto;background:none;border:0;position:relative;display:inline-flex;align-items:center;gap:5px;
+      font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.14em;color:var(--accent);white-space:nowrap;height:22px}
+  .pb::after{content:'';position:absolute;inset:-11px -8px}  /* 44pt to hit on a 28pt row */
+  .pb svg{display:block}
+  /* chev: rank chevrons */
+  .st-chev .pb{padding:0 2px}
+  /* tag: a small stamped dog tag */
+  :is(.st-tag,.st-chevtag) .pb{background:linear-gradient(170deg,var(--primary),var(--tertiary));color:var(--bg);border-radius:11px 4px 4px 11px;padding:0 8px 0 18px;
+              text-shadow:0 1px 0 rgba(255,255,255,.45)}
+  :is(.st-tag,.st-chevtag) .pb::before{content:'';position:absolute;left:6px;top:7px;width:7px;height:7px;border-radius:50%;background:var(--bg);box-shadow:inset 0 1px 1px rgba(0,0,0,.7)}
+  /* pair: the tag with its twin showing behind it */
+  .st-pair .pb{box-shadow:3px -3px 0 -1px var(--tertiary)}
+  :is(.st-pair,.st-black) .pb{background:linear-gradient(170deg,var(--primary),var(--tertiary));color:var(--bg);border-radius:11px 4px 4px 11px;padding:0 8px 0 18px;
+              text-shadow:0 1px 0 rgba(255,255,255,.45)}
+  :is(.st-pair,.st-black) .pb::before{content:'';position:absolute;left:6px;top:7px;width:7px;height:7px;border-radius:50%;background:var(--bg);box-shadow:inset 0 1px 1px rgba(0,0,0,.7)}
+  /* black: subdued steel, laser-etched, in a rubber silencer */
+  .st-black .pb{background:var(--track);color:var(--accent);text-shadow:none;box-shadow:0 0 0 2px var(--placeholder)}
+  /* rocker, sleeve: the chevrons as sergeant's stripes and as a sleeve patch */
+  :is(.st-rocker,.st-sleeve) .pb{padding:0 2px}
+  /* ribbon: a service ribbon bar */
+  .st-ribbon .pb > i{width:26px;height:12px;background:var(--stripes);border:1px solid var(--tertiary);border-radius:1px}
+
+  /* ---- share sheet ---- */
+  .scrim{position:absolute;inset:0;background:rgba(0,0,0,.72);display:none;flex-direction:column;justify-content:flex-end;z-index:9}
+  .scrim.on{display:flex}
+  .sheetup{background:var(--chrome);border-top:1px solid var(--border);border-radius:22px 22px 0 0;padding:18px 20px 26px;display:flex;flex-direction:column;gap:10px}
+  .btns{display:flex;gap:8px}
+  .btn{flex:1;min-height:50px;border-radius:9px;font-family:var(--mono);font-size:12px;letter-spacing:.2em;font-weight:600;border:1px solid var(--border);background:transparent;color:var(--secondary)}
+  .btn.go{background:var(--accent);color:var(--bg);border:0}
+
+  /* ---- the card, in eight styles. 4:5, the shape a story or a chat preview crops least ---- */
+  .sc{aspect-ratio:4/5;width:100%;background:var(--bg);border:1px solid var(--border);border-radius:16px;position:relative;overflow:hidden;
+      display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding:22px}
+  .sc .k{font-family:var(--mono);font-size:10px;letter-spacing:.3em;color:var(--secondary)}
+  .sc .ex{font-family:var(--disp);font-size:18px;font-weight:700;letter-spacing:.08em;color:var(--accent)}
+  .sc .val{font-family:var(--disp);font-size:52px;font-weight:700;line-height:1;color:var(--accent)}
+  .sc .ft{position:absolute;left:18px;right:18px;bottom:14px;display:flex;justify-content:space-between;font-family:var(--mono);font-size:9px;letter-spacing:.22em;color:var(--tertiary)}
+
+  .sc.chev{background:radial-gradient(circle at 50% 30%,var(--raised),var(--bg) 70%)}
+  .sc.chev svg{margin-bottom:8px}
+
+  .sc.tag{background:var(--chrome)}
+  .sc.tag .chain{position:absolute;top:-4px;left:50%;width:2px;height:68px;border-left:4px dotted var(--tertiary)}
+  .sc.tag .plate{position:relative;width:78%;aspect-ratio:1.6/1;margin-top:34px;border-radius:30px;padding:22px 18px 14px 26px;
+                 background:var(--metal);box-shadow:0 14px 30px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.6);
+                 display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:1px}
+  .sc.tag .plate::before{content:'';position:absolute;left:50%;top:9px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--chrome);box-shadow:inset 0 2px 2px rgba(0,0,0,.6)}
+  .sc.tag .plate::after{content:'';position:absolute;right:-9px;top:42%;width:18px;height:22px;border-radius:50%;background:var(--chrome)}
+  .sc.tag .plate span{font-family:var(--mono);font-weight:600;color:var(--track);text-shadow:0 1px 0 rgba(255,255,255,.55),0 -1px 0 rgba(0,0,0,.25);letter-spacing:.12em;font-size:11px;line-height:1.55}
+  .sc.tag .plate .big{font-size:24px;letter-spacing:.04em;line-height:1.2}
+
+  /* chevtag: the dog tag, embossed with the chevron emblem beside the stamped lines */
+  .sc.chevtag .plate{flex-direction:row;align-items:center;gap:14px;padding:26px 22px 18px}
+  .sc.chevtag .emb{color:var(--track);filter:drop-shadow(0 1px 0 rgba(255,255,255,.55)) drop-shadow(0 -1px 0 rgba(0,0,0,.25));flex-shrink:0}
+  .sc.chevtag .txt{display:flex;flex-direction:column;gap:1px;padding-left:14px;border-left:1px solid var(--tertiary)}
+  .sc.chevtag .txt .big{font-size:20px}
+
+  /* ribbon: a medal hanging from its ribbon */
+  .sc.ribbon{justify-content:flex-start;padding-top:0;background:radial-gradient(circle at 50% 45%,var(--raised),var(--bg) 70%)}
+  .sc.ribbon .drape{width:34%;height:84px;background:var(--stripes);clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);flex-shrink:0}
+  .sc.ribbon .medal{width:96px;height:96px;margin-top:-14px;border-radius:50%;background:var(--metal);flex-shrink:0;
+                    box-shadow:0 10px 24px rgba(0,0,0,.6),inset 0 0 0 5px var(--tertiary),inset 0 0 0 7px var(--primary);
+                    display:flex;align-items:center;justify-content:center;color:var(--track);margin-bottom:14px}
+
+  /* rocker: three chevrons over a rocker lettered PERSONAL BEST, the set beneath like a name tape */
+  .sc.rocker{background:radial-gradient(circle at 50% 32%,var(--raised),var(--bg) 70%)}
+  .sc.rocker svg{margin-bottom:6px}
+  .sc.rocker .tape{border:1px solid var(--tertiary);padding:6px 14px 4px;margin-top:6px;font-family:var(--mono);font-size:11px;letter-spacing:.26em;color:var(--secondary)}
+
+  /* sleeve: a merrowed shield patch, the chevrons in solid thread */
+  .sc.sleeve{background:var(--chrome)}
+  .sc.sleeve svg{filter:drop-shadow(0 12px 22px rgba(0,0,0,.7));margin-bottom:10px}
+
+  /* pair: the two tags a soldier wears, overlapping on one chain */
+  .sc.pair .plate{width:70%;margin-top:24px}
+  .sc.pair .back{transform:rotate(-7deg) translateX(-12%);filter:brightness(.78)}
+  .sc.pair .front{transform:rotate(5deg) translateX(10%);margin-top:-22%}
+  .sc.pair .plate .big{font-size:20px}
+
+  /* black: subdued steel in a rubber silencer, the lines laser-etched rather than stamped */
+  .sc.black{background:var(--bg)}
+  .sc.black .chain{border-left-color:var(--placeholder)}
+  .sc.black .plate{background:linear-gradient(160deg,var(--track),var(--chrome) 70%);border:7px solid var(--panel);
+                   box-shadow:0 0 0 1px var(--placeholder),0 14px 30px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.08)}
+  .sc.black .plate::before{background:var(--bg);top:4px}
+  .sc.black .plate::after{background:var(--bg)}
+  .sc.black .plate span{color:var(--primary);text-shadow:none;font-weight:500}
+  .sc.black .plate span:first-child{color:var(--secondary)}
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header>
+    <div class="kicker">Proposal · not built · branch badges</div>
+    <h1>BADGES</h1>
+    <p>A Session's detail, opened from History, already draws <code>▲ PB</code> on the set that beat the best (#56). This makes that mark <b>a badge you can tap</b>. Tapping turns it into <b>a card you can send</b> through the iOS share sheet. Nobody needs an account and nothing goes to a server: the image is drawn on the phone and leaves only when you send it.</p>
+    <p><b>Eight tactical styles</b> are up for the decision, in two families. <b>Chevron</b>, plus two new takes on it: <b>Rocker</b> and <b>Sleeve patch</b>. <b>Dog tag</b>, plus two new takes on it: <b>Tag pair</b> and <b>Blackout tag</b>. Then <b>Chevron tag</b>, which combines the two, and <b>Ribbon</b>. Pick one and phone A wears it. Every style stays monochrome on the HUD greys, because the brand has no colour of its own and a hue would be the first one.</p>
+
+    <div class="box">
+      <h4>Rules the styles keep</h4>
+      <ul class="dots">
+        <li><b>No corner brackets.</b> In this app they mean "you are here", so the styles use chevrons, chains, stitching and stripes instead.</li>
+        <li><b>No reticle or crosshair</b>, even though it is the most tactical shape. A Personal Best is a readout and <i>never a target</i>.</li>
+        <li><b>No rank that grows.</b> One chevron or one ribbon per best would add bests up into a career, and <i>nothing is added up</i>. Every emblem here is fixed, not a count. Rocker is always three chevrons and one rocker, never promoted.</li>
+        <li><b>Not on the history list.</b> The rows there stay unmarked, and the badge appears one tap deeper. A mark is read only against earlier Sessions, so a later best never takes it away.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h4>Leaning</h4>
+      <ul class="dots">
+        <li><b>Blackout tag</b> among the tags. It keeps the dog tag's "stamped with what happened" and drops the bright metal, so the card looks like it belongs to the app rather than to a souvenir shop. <b>Tag pair</b> is the most authentic, but it splits one fact across two plates.</li>
+        <li><b>Rocker</b> among the chevrons. The rocker says <i>PERSONAL BEST</i> in the insignia itself, so the card needs no separate caption. <b>Sleeve patch</b> is the strongest mark in the row, but its solid fill weighs more than the set it marks.</li>
+        <li>None of them needs a new dependency. The card is a SwiftUI view, rendered with <code>ImageRenderer</code> and handed to <code>ShareLink</code>. The metal gradient (Dog tag, Tag pair, Ribbon) would be added to <code>HUD</code>, so no screen hard-codes it.</li>
+      </ul>
+    </div>
+  </header>
+
+  <div class="sh2" style="margin-top:34px">Eight styles</div>
+  <div class="styles" id="styles"></div>
+
+  <div class="row">
+    <div class="col">
+      <div class="vnum">A — IN THE SESSION DETAIL</div>
+      <h2>The mark you already have</h2>
+      <p>History → a Session. Each set that beat the best carries the badge. Tap it to share.</p>
+      <div class="phone" id="phoneA">
+        <div class="hdr"><span class="eyebrow">‹ HISTORY</span><span class="eyebrow">9 SETS</span></div>
+        <div class="body" id="sessionBody"></div>
+
+        <div class="scrim" id="scrim">
+          <div class="sheetup">
+            <div id="cardSlot"></div>
+            <div class="btns"><button class="btn" id="cancel">CANCEL</button><button class="btn go" id="send">SHARE…</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const STYLES = {
+    chev:    { name:'Chevron',      fam:'CHEVRON · KEPT', blurb:'Rank insignia: three stacked chevrons, a fixed emblem rather than a count. The quietest mark in the row.' },
+    rocker:  { name:'Rocker',       fam:'CHEVRON · NEW',  blurb:'Sergeant\'s stripes: the three chevrons over a curved rocker lettered PERSONAL BEST, the set beneath on a name tape.' },
+    sleeve:  { name:'Sleeve patch', fam:'CHEVRON · NEW',  blurb:'The chevrons in solid thread on a merrowed shield patch. The most physical of the chevrons, and the boldest at row size.' },
+    tag:     { name:'Dog tag',      fam:'DOG TAG · KEPT', blurb:'A stamped steel tag on a ball chain. The card is the tag itself, embossed with exercise, set and date.' },
+    pair:    { name:'Tag pair',     fam:'DOG TAG · NEW',  blurb:'The two tags a soldier really wears, overlapping on one chain: the exercise on the back tag, the set and date on the front one.' },
+    black:   { name:'Blackout tag', fam:'DOG TAG · NEW',  blurb:'Subdued matte steel in a rubber silencer, the lines laser-etched. The darkest card, and the one that sits most naturally on the HUD.' },
+    chevtag: { name:'Chevron tag',  fam:'BOTH · KEPT',    blurb:'The two favourites in one: the dog tag, with the chevron emblem struck into the steel beside the stamped lines.' },
+    ribbon:  { name:'Ribbon',       fam:'KEPT',           blurb:'A service ribbon bar in the row. The card hangs a medal from that ribbon. The most "decorated", and close to a trophy.' },
+  };
+  let uid = 0;
+  const chevSVG = (s, w) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="square" aria-hidden="true">
+      <path d="M3 10 12 4l9 6"/><path d="M3 15 12 9l9 6"/><path d="M3 20 12 14l9 6"/></svg>`;
+  // three chevrons and a rocker; the rocker is lettered only when it is big enough to read
+  const rockerSVG = (s, label) => { const id = 'rk' + (uid++); return `<svg width="${s}" height="${s}" viewBox="0 0 100 100" aria-hidden="true">
+      <g fill="none" stroke="currentColor" stroke-width="${label ? 7 : 10}" stroke-linejoin="miter"><path d="M14 30 50 8l36 22"/><path d="M14 46 50 24l36 22"/><path d="M14 62 50 40l36 22"/></g>
+      <path d="M10 68Q50 100 90 68V80Q50 112 10 80Z" fill="currentColor"/>
+      ${label ? `<defs><path id="${id}" d="M12 75Q50 105 88 75"/></defs>
+      <text font-family="IBM Plex Mono" font-size="6.4" font-weight="600" letter-spacing="1.4" fill="var(--bg)" text-anchor="middle"><textPath href="#${id}" startOffset="50%">${label}</textPath></text>` : ''}</svg>`; };
+  // a merrowed shield with solid chevrons; fill and ink swap so the row mark reads white
+  const sleeveSVG = (s, fill, ink, stitch) => `<svg width="${s}" height="${s * 1.1}" viewBox="0 0 100 110" aria-hidden="true">
+      <path d="M8 6H92V62Q92 90 50 104Q8 90 8 62Z" fill="${fill}" stroke="${stitch ? 'var(--accent)' : fill}" stroke-width="${stitch ? 5 : 1}" stroke-linejoin="round"/>
+      ${stitch ? `<path d="M16 14H84V61Q84 83 50 95Q16 83 16 61Z" fill="none" stroke="var(--tertiary)" stroke-width="1.2" stroke-dasharray="3 2.5"/>` : ''}
+      <g fill="${ink}"><path d="M22 40 50 22 78 40V52L50 34 22 52Z"/><path d="M22 60 50 42 78 60V72L50 54 22 72Z"/><path d="M26 78 50 62 74 78V86L50 72 26 86Z"/></g></svg>`;
+
+  const mark = st => ({
+    chev:    `${chevSVG(15, 2.6)}PB`,
+    rocker:  `${rockerSVG(17)}PB`,
+    sleeve:  `${sleeveSVG(15, 'var(--accent)', 'var(--bg)')}PB`,
+    tag:     `PB`,
+    pair:    `PB`,
+    black:   `PB`,
+    chevtag: `${chevSVG(11, 3)}PB`,
+    ribbon:  `<i></i>PB`,
+  })[st];
+
+  const card = (st, d) => {
+    switch (st) {
+      case 'chev': return `<div class="sc chev">${chevSVG(64, 2)}<div class="k">PERSONAL BEST</div>
+          <div class="ex">${d.ex}</div><div class="val">${d.v}</div>
+          <div class="ft"><span>${d.d}</span><span>KAIZEN</span></div></div>`;
+      case 'tag': return `<div class="sc tag"><div class="chain"></div><div class="plate">
+          <span>▲ PERSONAL BEST</span><span class="big">${d.ex}</span><span class="big">${d.v}</span>
+          <span>${d.d} · KAIZEN</span></div></div>`;
+      case 'chevtag': return `<div class="sc tag chevtag"><div class="chain"></div><div class="plate">
+          <span class="emb">${chevSVG(58, 2.6)}</span>
+          <span class="txt"><span>PERSONAL BEST</span><span class="big">${d.ex}</span><span class="big">${d.v}</span>
+          <span>${d.d} · KAIZEN</span></span></div></div>`;
+      case 'ribbon': return `<div class="sc ribbon"><div class="drape"></div><div class="medal">${chevSVG(44, 2.4)}</div>
+          <div class="k">PERSONAL BEST</div><div class="ex">${d.ex}</div><div class="val" style="font-size:44px">${d.v}</div>
+          <div class="ft"><span>${d.d}</span><span>KAIZEN</span></div></div>`;
+      case 'rocker': return `<div class="sc rocker">${rockerSVG(150, 'PERSONAL BEST')}
+          <div class="ex">${d.ex}</div><div class="val">${d.v}</div><div class="tape">${d.d}</div>
+          <div class="ft"><span>▲</span><span>KAIZEN</span></div></div>`;
+      case 'sleeve': return `<div class="sc sleeve">${sleeveSVG(150, 'var(--raised)', 'var(--accent)', true)}
+          <div class="k">PERSONAL BEST</div><div class="ex">${d.ex}</div><div class="val" style="font-size:46px">${d.v}</div>
+          <div class="ft"><span>${d.d}</span><span>KAIZEN</span></div></div>`;
+      case 'pair': return `<div class="sc tag pair"><div class="chain"></div>
+          <div class="plate back"><span>▲ PERSONAL BEST</span><span class="big">${d.ex}</span></div>
+          <div class="plate front"><span>&nbsp;</span><span class="big">${d.v}</span><span>${d.d} · KAIZEN</span></div></div>`;
+      case 'black': return `<div class="sc tag black"><div class="chain"></div><div class="plate">
+          <span>▲ PERSONAL BEST</span><span class="big">${d.ex}</span><span class="big">${d.v}</span>
+          <span>${d.d} · KAIZEN</span></div></div>`;
+    }
+  };
+
+  const SESSION = [
+    { ex:'BENCH PRESS',    sets:['80 × 5','85 × 5','82.5 × 4'], best:1 },
+    { ex:'OVERHEAD PRESS', sets:['50 × 6','52.5 × 5','50 × 5'], best:1 },
+    { ex:'DIPS',           sets:['12 reps','10 reps','9 reps'], best:-1 },
+  ];
+  const DATE = '11 NOV 2026';
+  const sample = { ex:'BENCH PRESS', v:'85 × 5', d:DATE };
+
+  const params = new URLSearchParams(location.search);
+  let style = STYLES[params.get('style')] ? params.get('style') : 'tag';
+  let current = sample;
+  const $ = id => document.getElementById(id);
+
+  function renderSession() {
+    const phone = $('phoneA');
+    phone.className = 'phone st-' + style;
+    $('sessionBody').innerHTML =
+      `<div><div class="title">Push Day</div><div class="sub">${DATE} · 18:40 <span style="font-size:8px;color:var(--tertiary)">EDIT</span></div></div>` +
+      SESSION.map(n => `<div class="card"><div class="top"><span class="name">${n.ex}</span><span class="meta">${n.sets.length} SETS ›</span></div>` +
+        n.sets.map((s, i) => `<div class="set"><span class="i">${i + 1}</span><span class="v">${s}</span>` +
+          (i === n.best ? `<button class="pb" aria-label="Personal Best, share" data-ex="${n.ex}" data-v="${s}">${mark(style)}</button>` : '') +
+          `</div>`).join('') + `</div>`).join('');
+    phone.querySelectorAll('.pb').forEach(b => b.onclick = () => {
+      current = { ex:b.dataset.ex, v:b.dataset.v, d:DATE };
+      paintCard(); $('scrim').classList.add('on');
+    });
+  }
+  function paintCard() { $('cardSlot').innerHTML = card(style, current); }
+
+  function renderTiles() {
+    $('styles').innerHTML = Object.entries(STYLES).map(([k, s]) =>
+      `<button class="tile st-${k}" data-k="${k}" aria-pressed="${k === style}">
+        <h3>${s.name}<small>${s.fam}</small></h3><p>${s.blurb}</p>
+        <div class="sample"><div class="set"><span class="i">2</span><span class="v">85 × 5</span><span class="pb">${mark(k)}</span></div></div>
+        ${card(k, sample)}
+        <span class="pick">${k === style ? '● WORN IN A' : '○ WEAR IN A'}</span>
+      </button>`).join('');
+    document.querySelectorAll('.tile').forEach(t => t.onclick = () => {
+      style = t.dataset.k;
+      history.replaceState(null, '', '?style=' + style);
+      renderTiles(); renderSession(); paintCard();
+    });
+  }
+
+  $('cancel').onclick = $('send').onclick = () => $('scrim').classList.remove('on');  // the real one is ShareLink
+  $('scrim').onclick = e => { if (e.target === $('scrim')) $('scrim').classList.remove('on'); };
+  renderTiles(); renderSession();
+</script>
+</body>
+</html>
