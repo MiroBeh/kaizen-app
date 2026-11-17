@@ -97,6 +97,20 @@ struct WeightTrend: Sendable {
         )
     }
 
+    /// Days from the oldest weigh-in to today, both counted: the `seriesDays`
+    /// that draws the whole history. Zero with no entries.
+    static func daysOfHistory(
+        _ entries: [WeightEntry],
+        referenceDate: Date = .now,
+        calendar: Calendar = .current
+    ) -> Int {
+        guard let oldest = entries.map(\.date).min() else { return 0 }
+        let days = calendar.dateComponents(
+            [.day], from: calendar.startOfDay(for: oldest), to: calendar.startOfDay(for: referenceDate)
+        ).day ?? 0
+        return max(days, 0) + 1
+    }
+
     private static func difference(_ newer: Double?, _ older: Double?) -> Double? {
         guard let newer, let older else { return nil }
         return newer - older
